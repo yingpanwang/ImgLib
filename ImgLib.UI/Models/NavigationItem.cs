@@ -11,7 +11,7 @@ public partial class NavigationItem : CommunityToolkit.Mvvm.ComponentModel.Obser
     /// <summary>显示名称</summary>
     public string Name { get; }
 
-    /// <summary>图标字符（如 "🎨"）</summary>
+    /// <summary>语义图标资源键（如 "IconBrush"，由 Themes/Icons.axaml 提供矢量几何）</summary>
     public string Icon { get; }
 
     [CommunityToolkit.Mvvm.ComponentModel.ObservableProperty]

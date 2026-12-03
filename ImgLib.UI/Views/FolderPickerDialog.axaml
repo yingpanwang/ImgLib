@@ -12,7 +12,17 @@
     CanResize="False"
     ShowInTaskbar="False"
     x:DataType="vm:OpenFolderDialogViewModel">
-
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        文件夹选择对话框（任务 6.5）
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.7.4 / §7.4；design §2.4.6 风险③。
+        图标：浏览按钮由 emoji 改为矢量 IconFolder，保持 36×36（≥20 合规）并补可访问名称。
+        Esc：按 Esc 安全取消，返回值语义与「取消」按钮一致（ShowDialog 返回 null），见代码后置。
+        约束：瞬态对话框，保持 CanResize=False 与既有返回语义不变。
+        令牌：输入框/按钮/边框颜色引用语义令牌，禁止裸色。
+        ════════════════════════════════════════════════════════════════════════
+    -->
     <Grid RowDefinitions="Auto,Auto"
           Margin="20,16">
 
@@ -21,7 +31,7 @@
             <TextBlock
                 FontSize="13"
                 FontWeight="Medium"
-                Foreground="{StaticResource TextPrimary}"
+                Foreground="{DynamicResource ContentPrimaryBrush}"
                 Text="选择图片文件夹路径" />
 
             <DockPanel>
@@ -35,7 +45,7 @@
                     FontSize="13"
                     VerticalAlignment="Center" />
 
-                <!-- 文件夹浏览按钮 -->
+                <!-- 文件夹浏览按钮：矢量图标，36×36，补可访问名称 -->
                 <Button
                     DockPanel.Dock="Right"
                     Command="{Binding BrowseFolderCommand}"
@@ -44,14 +54,18 @@
                     Margin="8,0,0,0"
                     Padding="0"
                     ToolTip.Tip="浏览文件夹"
+                    AutomationProperties.Name="浏览文件夹"
                     Cursor="Hand"
                     Background="Transparent"
-                    BorderBrush="{StaticResource InputBorder}"
+                    BorderBrush="{DynamicResource BorderStrongBrush}"
                     BorderThickness="1"
                     CornerRadius="6">
-                    <TextBlock
-                        Text="📂"
-                        FontSize="18"
+                    <Path
+                        Data="{DynamicResource IconFolder}"
+                        Fill="{DynamicResource ContentSecondaryBrush}"
+                        Width="{DynamicResource IconMd}"
+                        Height="{DynamicResource IconMd}"
+                        Stretch="Uniform"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center" />
                 </Button>

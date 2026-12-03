@@ -2,183 +2,44 @@
     x:Class="ImgLib.UI.App"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    RequestedThemeVariant="Light">
-    <!--  "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options.  -->
+    RequestedThemeVariant="Default">
+    <!--  RequestedThemeVariant="Default"：跟随系统外观（不提供应用内外观开关，尊重系统设置）。
+          若需固定外观可改 "Light"/"Dark"，但按设计规范默认跟随系统。  -->
 
     <Application.Resources>
-        <!-- ═══ Flat Design Color Palette ═══ -->
-        <SolidColorBrush x:Key="SidebarBg" Color="#F7F8FA" />
-        <SolidColorBrush x:Key="ContentBg" Color="#FFFFFF" />
-        <SolidColorBrush x:Key="PanelBg" Color="#FAFBFC" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#4F6BED" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#3B55D9" />
-        <SolidColorBrush x:Key="AccentPressedBrush" Color="#2E45B8" />
-        <SolidColorBrush x:Key="TextPrimary" Color="#1F2937" />
-        <SolidColorBrush x:Key="TextSecondary" Color="#6B7280" />
-        <SolidColorBrush x:Key="TextTertiary" Color="#9CA3AF" />
-        <SolidColorBrush x:Key="BorderSubtle" Color="#E5E7EB" />
-        <SolidColorBrush x:Key="HoverBg" Color="#EEF0F7" />
-        <SolidColorBrush x:Key="SelectedBg" Color="#E8ECFB" />
-        <SolidColorBrush x:Key="ThumbPlaceholderBg" Color="#F0F1F3" />
-        <SolidColorBrush x:Key="InputBg" Color="#F9FAFB" />
-        <SolidColorBrush x:Key="InputBorder" Color="#D1D5DB" />
+        <!-- ═══ 合并设计令牌字典（B0 冻结资源键，供后续所有批次引用）═══
+             ColorTokens：语义色 Light/Dark 双变体（含旧键兼容别名、材质半透明底）。
+             Metrics    ：间距/圆角/阴影/动效/焦点/图标尺寸。
+             Icons      ：StreamGeometry 矢量图标（AOT 安全）。
+             说明：资源以字典合并进入应用资源，视图通过 DynamicResource 引用以随外观切换；
+                   旧键（SidebarBg/TextPrimary/HoverBg…）由独立的扁平 LegacyAliases 字典提供兼容别名，
+                   未迁移视图（仍用 StaticResource）暂不受影响。 -->
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://ImgLib.UI/Themes/ColorTokens.axaml" />
+                <ResourceInclude Source="avares://ImgLib.UI/Themes/Metrics.axaml" />
+                <ResourceInclude Source="avares://ImgLib.UI/Themes/Icons.axaml" />
+                <!-- 旧键兼容别名（扁平资源）：StaticResource 无法解析 ThemeDictionaries，故单列扁平别名保证
+                     未迁移视图仍可解析；后续批次迁移后逐键删除并最终移除本文件。 -->
+                <ResourceInclude Source="avares://ImgLib.UI/Themes/LegacyAliases.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
     </Application.Resources>
 
     <Application.Styles>
+        <!-- FluentTheme 提供控件基础模板；后续样式在其上覆盖，顺序不可颠倒。 -->
         <FluentTheme />
 
-        <!-- ═══ Global Font ═══ -->
-        <Style Selector="Window">
-            <Setter Property="FontFamily" Value="Inter, Microsoft YaHei UI, sans-serif" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Background" Value="#FFFFFF" />
-        </Style>
+        <!-- 排版令牌：10 档文本样式类（large-title/title1/…/caption），供视图以 Classes 复用。 -->
+        <StyleInclude Source="avares://ImgLib.UI/Themes/Typography.axaml" />
 
-        <!-- ═══ Primary Button (class: primary) ═══ -->
-        <Style Selector="Button.primary">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Foreground" Value="White" />
-            <Setter Property="BorderThickness" Value="0" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="16,8" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
-                <Setter Property="Foreground" Value="White" />
-            </Style>
-            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{StaticResource AccentPressedBrush}" />
-                <Setter Property="Foreground" Value="White" />
-            </Style>
-        </Style>
+        <!-- 基础控件样式（B1 任务组 3）：按钮/输入/列表/卡片/菜单/Tab/Toast/状态页等，
+             自 App.axaml 旧内联样式迁移并增强（统一高度、状态矩阵、语义令牌）。
+             说明：迁移后 App.axaml 不再保留控件内联样式块；旧资源键（SidebarBg/TextPrimary…）
+                   仍由 Themes/LegacyAliases.axaml 提供别名，保证未迁移视图不回归。 -->
+        <StyleInclude Source="avares://ImgLib.UI/Styles/Controls.axaml" />
 
-        <!-- ═══ Secondary Button (class: secondary) ═══ -->
-        <Style Selector="Button.secondary">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="Padding" Value="16,8" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="HorizontalContentAlignment" Value="Center" />
-            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{StaticResource HoverBg}" />
-                <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
-            </Style>
-            <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{StaticResource SelectedBg}" />
-                <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-                <Setter Property="BorderBrush" Value="{StaticResource AccentPressedBrush}" />
-            </Style>
-        </Style>
-
-        <!-- ═══ ListBoxItem flat style ═══ -->
-        <Style Selector="ListBoxItem">
-            <Setter Property="Padding" Value="0" />
-            <Setter Property="Margin" Value="4,2" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Background" Value="Transparent" />
-            <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{StaticResource HoverBg}" />
-            </Style>
-            <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{StaticResource SelectedBg}" />
-            </Style>
-            <Style Selector="^:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{StaticResource SelectedBg}" />
-            </Style>
-        </Style>
-
-        <!-- ═══ ListBox flat ═══ -->
-        <Style Selector="ListBox">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-
-        <!-- ═══ TextBox flat ═══ -->
-        <Style Selector="TextBox">
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="BorderBrush" Value="{StaticResource InputBorder}" />
-            <Setter Property="Background" Value="{StaticResource InputBg}" />
-            <Setter Property="Padding" Value="10,6" />
-            <Setter Property="FontSize" Value="13" />
-            <Style Selector="^:focus /template/ Border#PART_BorderElement">
-                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
-            </Style>
-        </Style>
-
-        <!-- ═══ NumericUpDown flat ═══ -->
-        <Style Selector="NumericUpDown">
-            <Setter Property="CornerRadius" Value="6" />
-            <Setter Property="FontSize" Value="13" />
-        </Style>
-
-        <!-- ═══ Menu flat ═══ -->
-        <Style Selector="Menu">
-            <Setter Property="Background" Value="#F7F8FA" />
-            <Setter Property="Padding" Value="4,2" />
-        </Style>
-
-        <Style Selector="MenuItem">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Padding" Value="10,6" />
-            <Setter Property="CornerRadius" Value="4" />
-        </Style>
-
-        <!-- ═══ TabControl flat ═══ -->
-        <Style Selector="TabItem">
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="Padding" Value="14,8" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondary}" />
-            <Style Selector="^:selected">
-                <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
-            </Style>
-            <Style Selector="^:pointerover">
-                <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-            </Style>
-        </Style>
-
-        <!-- ═══ GridSplitter thin ═══ -->
-        <Style Selector="GridSplitter">
-            <Setter Property="Background" Value="{StaticResource BorderSubtle}" />
-        </Style>
-
-        <!-- ═══ TreeView flat ═══ -->
-        <Style Selector="TreeView">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderThickness" Value="0" />
-        </Style>
-
-        <Style Selector="TreeViewItem">
-            <Setter Property="FontSize" Value="12.5" />
-        </Style>
-
-        <!-- ═══ CheckBox flat ═══ -->
-        <Style Selector="CheckBox">
-            <Setter Property="FontSize" Value="13" />
-        </Style>
-
-        <!-- ═══ ScrollViewer ═══ -->
-        <Style Selector="ScrollViewer">
-            <Setter Property="Background" Value="Transparent" />
-        </Style>
-
-        <!-- ═══ Toast Styles ═══ -->
-        <Style Selector="Border.toast">
-        </Style>
-
-        <Style Selector="Button.toast-close:pointerover">
-            <Setter Property="Background" Value="{StaticResource HoverBg}" />
-        </Style>
-
+        <!-- 统一焦点环（B1 任务 3.6）：置于 Controls 之后，确保 FocusAdorner 覆盖控件默认焦点视觉。 -->
+        <StyleInclude Source="avares://ImgLib.UI/Styles/Focus.axaml" />
     </Application.Styles>
 </Application>

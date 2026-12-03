@@ -135,7 +135,29 @@ foreach ($sourceRoot in $sourceRoots) {
     }
 }
 
-# ── 5. 可选的重量级校验：还原、格式、构建、测试 ──
+# ── 5. 硬编码颜色静态扫描（基线回归门禁）──
+# 说明：改造前存在历史存量裸色，故这里以“基线回归模式”接入——只对超出已知基线的
+# 新增裸色判失败，允许存量随各批次逐步迁移清零；基线文件见 tests/Baselines/StaticColor。
+$colorScanScript = Join-Path $PSScriptRoot 'StaticColorScan.ps1'
+$colorScanBaseline = Join-Path $repositoryRoot 'tests\Baselines\StaticColor\known-violations.txt'
+if (Test-Path -LiteralPath $colorScanScript -PathType Leaf) {
+    if (Test-Path -LiteralPath $colorScanBaseline -PathType Leaf) {
+        # 以子进程运行，避免脚本内部的 exit 影响本校验进程；-File 保证跨平台一致。
+        & pwsh -NoProfile -File $colorScanScript -BaselinePath $colorScanBaseline
+        if ($LASTEXITCODE -ne 0) {
+            Add-Failure 'StaticColorScan.ps1 检测到基线之外的新增裸色（请改为引用语义令牌，或经评审更新基线）'
+        }
+    }
+    else {
+        # 无基线时按严格模式判定，任何裸色都视为失败。
+        & pwsh -NoProfile -File $colorScanScript
+        if ($LASTEXITCODE -ne 0) {
+            Add-Failure 'StaticColorScan.ps1 检测到裸色（未找到基线文件，按严格模式判定）'
+        }
+    }
+}
+
+# ── 6. 可选的重量级校验：还原、格式、构建、测试 ──
 if ($RunDotnetChecks) {
     $solution = Join-Path $repositoryRoot 'ImgLib.sln'
 

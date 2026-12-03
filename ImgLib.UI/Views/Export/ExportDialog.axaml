@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:ImgLib.UI.ViewModels"
+    xmlns:shared="using:ImgLib.UI.Views.Shared"
     Title="选择导出图片"
     Width="740"
     Height="560"
@@ -11,36 +12,36 @@
     WindowStartupLocation="CenterOwner"
     CanResize="True"
     x:DataType="vm:ExportDialogViewModel">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        导出选择对话框（任务 6.1）
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.13.1–5.13.3；design §2.4.5。
+        选中态：缩略图卡片以「强调色边框 + 右上角矢量对勾」双重表达选中（非仅颜色）。
+        虚拟化：ItemsRepeater + UniformGridLayout 仅实例化可视区卡片，选中状态保存在 VM 的
+                IsSelected，容器回收/重排不丢失（不破坏 SelectionStateTests）。
+        空状态：列表为空时显示统一 StateView 空状态，并禁用「导出 (N)」主操作（spec §5.13 异常①）。
+        按钮：主操作「导出 (N)」primary、次要「取消」secondary；主按钮文案表达结果。
+        令牌：颜色/圆角全部引用语义令牌，禁止裸色。
+        ════════════════════════════════════════════════════════════════════════
+    -->
 
     <Window.Styles>
-        <!-- 缩略图卡片 ToggleButton 样式 -->
+        <!-- 缩略图卡片 ToggleButton：默认卡片底 + 细边框；选中强调色边框 + 选中底 -->
         <Style Selector="ToggleButton.thumb-card">
-            <Setter Property="Background" Value="White" />
-            <Setter Property="BorderBrush" Value="{StaticResource BorderSubtle}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
             <Setter Property="BorderThickness" Value="2" />
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
             <Setter Property="Padding" Value="6" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Margin" Value="4" />
             <Style Selector="^:checked">
-                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-                <Setter Property="Background" Value="{StaticResource SelectedBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
             </Style>
             <Style Selector="^:pointerover">
-                <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
-            </Style>
-        </Style>
-
-        <!-- 选中对勾标记 -->
-        <Style Selector="Border.check-mark">
-            <Setter Property="IsVisible" Value="False" />
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Width" Value="20" />
-            <Setter Property="Height" Value="20" />
-            <Setter Property="Margin" Value="4" />
-            <Style Selector="^:visible">
-                <!-- 父级 ToggleButton:checked 时显示 -->
+                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
             </Style>
         </Style>
     </Window.Styles>
@@ -50,11 +51,11 @@
         <Border
             Grid.Row="0"
             Padding="20,16,20,12"
-            Background="{StaticResource SidebarBg}"
-            BorderBrush="{StaticResource BorderSubtle}"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
             BorderThickness="0,0,0,1">
             <DockPanel>
-                <!-- 全选切换 -->
+                <!-- 全选切换：三态（全选/部分/未选）由 VM 的 IsAllSelected 承载，文案保持不变以便识别 -->
                 <ToggleButton
                     DockPanel.Dock="Right"
                     IsChecked="{Binding IsAllSelected}"
@@ -64,109 +65,127 @@
                     Padding="8,4"
                     Cursor="Hand"
                     FontSize="13"
-                    Foreground="{StaticResource TextPrimary}"
-                    Content="全选" />
+                    Foreground="{DynamicResource ContentPrimaryBrush}"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="全选或取消全选">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Path
+                            Data="{DynamicResource IconCheck}"
+                            Fill="{DynamicResource AccentBrush}"
+                            Width="{DynamicResource IconSm}"
+                            Height="{DynamicResource IconSm}"
+                            Stretch="Uniform"
+                            VerticalAlignment="Center" />
+                        <TextBlock Text="全选" VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
 
                 <!-- 标题 + 状态 -->
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock
-                        FontSize="16"
-                        FontWeight="SemiBold"
-                        Foreground="{StaticResource TextPrimary}"
+                        Classes="title3"
+                        Foreground="{DynamicResource ContentPrimaryBrush}"
                         Text="选择要导出的图片" />
                     <TextBlock
                         Text="{Binding StatusText}"
-                        FontSize="12"
-                        Foreground="{StaticResource TextSecondary}"
+                        Classes="callout"
+                        Foreground="{DynamicResource ContentSecondaryBrush}"
                         Margin="0,4,0,0" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <!-- ═══ 缩略图网格（虚拟化） ═══
-             ItemsRepeater + UniformGridLayout 只实例化可视区域附近的卡片，容器回收复用；
-             选择状态仅保存在 ViewModel 的 IsSelected，容器回收/重新布局不会丢失选中态。 -->
-        <ScrollViewer Grid.Row="1" Padding="12">
-            <ItemsRepeater ItemsSource="{Binding Items}">
-                <ItemsRepeater.Layout>
-                    <UniformGridLayout
-                        MinItemWidth="158"
-                        MinItemHeight="148"
-                        MinRowSpacing="8"
-                        MinColumnSpacing="8"
-                        ItemsStretch="None" />
-                </ItemsRepeater.Layout>
-                <ItemsRepeater.ItemTemplate>
-                    <DataTemplate DataType="vm:ExportDialogItemViewModel">
-                        <ToggleButton
-                            IsChecked="{Binding IsSelected, Mode=TwoWay}"
-                            Classes="thumb-card"
-                            Width="150"
-                            Height="140">
-                            <Grid RowDefinitions="100,Auto">
-                                <!-- 缩略图区域 -->
-                                <Border
-                                    Grid.Row="0"
-                                    CornerRadius="4"
-                                    ClipToBounds="True"
-                                    Background="{StaticResource ThumbPlaceholderBg}">
-                                    <Image
-                                        Stretch="UniformToFill"
-                                        Source="{Binding Thumbnail^}" />
-                                </Border>
+        <!-- ═══ 缩略图网格（虚拟化）+ 空状态叠层 ═══ -->
+        <Grid Grid.Row="1">
+            <ScrollViewer Padding="12">
+                <ItemsRepeater ItemsSource="{Binding Items}">
+                    <ItemsRepeater.Layout>
+                        <UniformGridLayout
+                            MinItemWidth="158"
+                            MinItemHeight="148"
+                            MinRowSpacing="8"
+                            MinColumnSpacing="8"
+                            ItemsStretch="None" />
+                    </ItemsRepeater.Layout>
+                    <ItemsRepeater.ItemTemplate>
+                        <DataTemplate DataType="vm:ExportDialogItemViewModel">
+                            <ToggleButton
+                                IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                Classes="thumb-card"
+                                Width="150"
+                                Height="140">
+                                <Grid RowDefinitions="100,Auto">
+                                    <!-- 缩略图区域 -->
+                                    <Border
+                                        Grid.Row="0"
+                                        CornerRadius="4"
+                                        ClipToBounds="True"
+                                        Background="{DynamicResource ThumbPlaceholderBg}">
+                                        <Image
+                                            Stretch="UniformToFill"
+                                            Source="{Binding Thumbnail^}" />
+                                    </Border>
 
-                                <!-- 选中对勾（右上角） -->
-                                <Border
-                                    HorizontalAlignment="Right"
-                                    VerticalAlignment="Top"
-                                    Grid.Row="0"
-                                    Width="20" Height="20"
-                                    CornerRadius="10"
-                                    Margin="4"
-                                    IsVisible="{Binding $parent[ToggleButton].IsChecked}"
-                                    Background="{StaticResource AccentBrush}">
+                                    <!-- 选中对勾（右上角）：矢量图标 + 强调底，非仅颜色 -->
+                                    <Border
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Top"
+                                        Grid.Row="0"
+                                        Width="20" Height="20"
+                                        CornerRadius="10"
+                                        Margin="4"
+                                        IsVisible="{Binding $parent[ToggleButton].IsChecked}"
+                                        Background="{DynamicResource AccentBrush}">
+                                        <Path
+                                            Data="{DynamicResource IconCheck}"
+                                            Fill="{DynamicResource AccentOnBrush}"
+                                            Width="12" Height="12"
+                                            Stretch="Uniform"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center" />
+                                    </Border>
+
+                                    <!-- 文件名 -->
                                     <TextBlock
-                                        Text="✓"
-                                        FontSize="11"
-                                        Foreground="White"
-                                        FontWeight="Bold"
-                                        HorizontalAlignment="Center"
-                                        VerticalAlignment="Center"
-                                        IsVisible="{Binding $parent[ToggleButton].IsChecked}" />
-                                </Border>
+                                        Grid.Row="1"
+                                        Text="{Binding FileName}"
+                                        Classes="caption"
+                                        Foreground="{DynamicResource ContentPrimaryBrush}"
+                                        TextTrimming="CharacterEllipsis"
+                                        TextWrapping="NoWrap"
+                                        Margin="2,4,2,0"
+                                        HorizontalAlignment="Center" />
+                                </Grid>
+                            </ToggleButton>
+                        </DataTemplate>
+                    </ItemsRepeater.ItemTemplate>
+                </ItemsRepeater>
+            </ScrollViewer>
 
-                                <!-- 文件名 -->
-                                <TextBlock
-                                    Grid.Row="1"
-                                    Text="{Binding FileName}"
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextPrimary}"
-                                    TextTrimming="CharacterEllipsis"
-                                    TextWrapping="NoWrap"
-                                    Margin="2,4,2,0"
-                                    HorizontalAlignment="Center" />
-                            </Grid>
-                        </ToggleButton>
-                    </DataTemplate>
-                </ItemsRepeater.ItemTemplate>
-            </ItemsRepeater>
-        </ScrollViewer>
+            <!-- 空状态：无可导出项时显示，并邀请先打开目录（主操作由禁用态兜底） -->
+            <shared:StateView
+                Mode="Empty"
+                IsVisible="{Binding IsEmpty}"
+                PrimaryText="没有可导出的图片"
+                SecondaryText="请先在主界面打开包含图片的文件夹，再回到此处选择导出。" />
+        </Grid>
 
         <!-- ═══ 底部操作栏 ═══ -->
         <Border
             Grid.Row="2"
             Padding="20,12"
-            Background="{StaticResource SidebarBg}"
-            BorderBrush="{StaticResource BorderSubtle}"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
             BorderThickness="0,1,0,0">
             <DockPanel>
-                <!-- 导出按钮 -->
+                <!-- 导出按钮（主操作；空/全不选时禁用） -->
                 <Button
                     DockPanel.Dock="Right"
                     Click="OnConfirmClick"
                     Classes="primary"
                     Padding="24,8"
-                    Margin="12,0,0,0">
+                    Margin="12,0,0,0"
+                    IsEnabled="{Binding CanExport}">
                     <TextBlock>
                         <Run Text="导出 (" />
                         <Run Text="{Binding SelectedCount}" />

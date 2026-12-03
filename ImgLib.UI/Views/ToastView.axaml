@@ -3,8 +3,21 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:ImgLib.UI.ViewModels"
+    xmlns:conv="using:ImgLib.UI.Converters"
     x:DataType="vm:ToastViewModel">
-
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        Toast 视图（任务 6.6）
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.15.1–5.15.3；design §2.3.8、§2.4.7。
+        类型可辨：信息/成功/警告/错误以「矢量图标 + 文字标签 + signal.* 语义色」三重区分，
+                  灰度或色觉障碍下仍可凭图标形状与文字辨认（非仅颜色）。
+        卡片令牌化：沿用 Border.toast 样式类（最小宽 280 / Space12 内边距 / RadiusCard / 边框 / 阴影），
+                    背景使用材质 MaterialFunctional，Reduce Transparency 时由可访问性服务覆写为不透明。
+        关闭按钮：Classes="toast-close" 固定 ≥28×28、可聚焦、AutomationProperties.Name="关闭通知"。
+        兼容：图标键/信号色/文字标签均来自 ToastMessage 新增兼容成员，旧 Icon/TypeColor 保持不变。
+        ════════════════════════════════════════════════════════════════════════
+    -->
     <ItemsControl ItemsSource="{Binding Messages}">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
@@ -13,15 +26,10 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:ToastMessage">
+                <!-- 卡片：材质背景 + 令牌样式；Opacity 绑定保留关闭淡出动画 -->
                 <Border
-                    Background="{StaticResource SidebarBg}"
-                    BorderBrush="{StaticResource BorderSubtle}"
-                    BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="12,8,12,12"
-                    MinWidth="280"
-                    MaxWidth="400"
                     Classes="toast"
+                    Background="{DynamicResource MaterialFunctional}"
                     Opacity="{Binding Opacity}">
                     <Border.Transitions>
                         <Transitions>
@@ -29,55 +37,54 @@
                         </Transitions>
                     </Border.Transitions>
                     <DockPanel>
-                        <!-- Close Button -->
+                        <!-- 关闭按钮：仅图标控件，尺寸/可访问名称由 toast-close 样式提供 -->
                         <Button
                             DockPanel.Dock="Right"
                             Click="OnCloseButtonClick"
-                            Background="Transparent"
-                            BorderThickness="0"
-                            CornerRadius="4"
-                            Height="24"
-                            Width="24"
-                            Padding="0"
-                            Margin="4,-4,-4,-4"
-                            Cursor="Hand"
-                            Classes="toast-close">
-                            <TextBlock
-                                FontSize="14"
-                                Foreground="{StaticResource TextSecondary}"
-                                Text="✕"
+                            Classes="toast-close"
+                            Width="28"
+                            Height="28"
+                            MinWidth="28"
+                            MinHeight="28"
+                            AutomationProperties.Name="关闭通知">
+                            <Path
+                                Data="{DynamicResource IconXmark}"
+                                Fill="{DynamicResource ContentSecondaryBrush}"
+                                Width="{DynamicResource IconSm}"
+                                Height="{DynamicResource IconSm}"
+                                Stretch="Uniform"
                                 VerticalAlignment="Center"
                                 HorizontalAlignment="Center" />
                         </Button>
 
-                        <!-- Content -->
+                        <!-- 内容：类型图标 + 文字标签 + 消息正文 -->
                         <DockPanel>
-                            <!-- Icon -->
-                            <Border
+                            <!-- 类型矢量图标（颜色来自 signal.* 语义画刷） -->
+                            <Path
                                 DockPanel.Dock="Left"
-                                Background="{Binding TypeColor}"
-                                CornerRadius="4"
-                                Height="28"
-                                Width="28"
+                                Data="{Binding IconKey, Converter={x:Static conv:IconConverters.KeyToGeometry}}"
+                                Fill="{Binding TypeBrush}"
+                                Width="{DynamicResource IconMd}"
+                                Height="{DynamicResource IconMd}"
+                                Stretch="Uniform"
                                 Margin="0,0,10,0"
-                                VerticalAlignment="Center">
-                                <TextBlock
-                                    FontSize="14"
-                                    Foreground="White"
-                                    Text="{Binding Icon}"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Center"
-                                    FontWeight="SemiBold" />
-                            </Border>
+                                VerticalAlignment="Top" />
 
-                            <!-- Message -->
-                            <TextBlock
-                                Text="{Binding Message}"
-                                TextWrapping="Wrap"
-                                Foreground="{StaticResource TextPrimary}"
-                                FontSize="13"
-                                VerticalAlignment="Center"
-                                MaxLines="3" />
+                            <StackPanel Spacing="2">
+                                <!-- 类型文字标签：灰度下凭文字区分 -->
+                                <TextBlock
+                                    Text="{Binding TypeLabel}"
+                                    Foreground="{Binding TypeBrush}"
+                                    FontSize="12"
+                                    FontWeight="Medium" />
+                                <!-- 消息正文 -->
+                                <TextBlock
+                                    Text="{Binding Message}"
+                                    TextWrapping="Wrap"
+                                    Foreground="{DynamicResource ContentPrimaryBrush}"
+                                    FontSize="13"
+                                    MaxLines="3" />
+                            </StackPanel>
                         </DockPanel>
                     </DockPanel>
                 </Border>

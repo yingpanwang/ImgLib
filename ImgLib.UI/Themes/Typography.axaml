@@ -1,0 +1,95 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        排版令牌（Typography）— macOS 桌面基准 10 档文本样式
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.3 / §6.2 / §7.2；design §2.2.3「Typography scale」。
+        用法：视图对 TextBlock 添加对应样式类即可复用字号/字重/行高，例如
+              <TextBlock Classes="headline" Text="文件名" />。
+        约束：正文基准 13pt、最小 10pt（禁止 9/9.5pt）；字重仅 Regular/Medium/Semibold/Bold。
+              本文件由 App.axaml 以 StyleInclude 合并进 Application.Styles。
+        各档使用场景：
+          · large-title  26  签名区/空状态主标题
+          · title1       22  视图主标题
+          · title2       17  分区标题
+          · title3       15 Semibold 面板标题
+          · headline     13 Bold 强调行/文件名
+          · body         13 Regular 正文默认
+          · callout      12 次要正文
+          · subheadline  11 导航标签/次说明
+          · footnote     10 最小说明（≥10pt 下限）
+          · caption      10 Medium 极小标注
+        ════════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- 签名区/空状态主标题 -->
+    <Style Selector="TextBlock.large-title">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="32" />
+    </Style>
+
+    <!-- 视图主标题 -->
+    <Style Selector="TextBlock.title1">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="26" />
+    </Style>
+
+    <!-- 分区标题 -->
+    <Style Selector="TextBlock.title2">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="22" />
+    </Style>
+
+    <!-- 面板标题 -->
+    <Style Selector="TextBlock.title3">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="20" />
+    </Style>
+
+    <!-- 强调行/文件名 -->
+    <Style Selector="TextBlock.headline">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="LineHeight" Value="16" />
+    </Style>
+
+    <!-- 正文默认 -->
+    <Style Selector="TextBlock.body">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="16" />
+    </Style>
+
+    <!-- 次要正文 -->
+    <Style Selector="TextBlock.callout">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="15" />
+    </Style>
+
+    <!-- 导航标签/次说明（导航 ≥11pt） -->
+    <Style Selector="TextBlock.subheadline">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="14" />
+    </Style>
+
+    <!-- 最小说明（≥10pt 下限） -->
+    <Style Selector="TextBlock.footnote">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="LineHeight" Value="13" />
+    </Style>
+
+    <!-- 极小标注 -->
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="LineHeight" Value="13" />
+    </Style>
+</Styles>

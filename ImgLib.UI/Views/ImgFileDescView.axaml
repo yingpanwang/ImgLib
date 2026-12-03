@@ -9,12 +9,15 @@
     mc:Ignorable="d">
     <!--
         图片基础信息展示面板 - 表单形式
-        显示文件名、路径、像素尺寸、文件大小等基础信息
+        显示文件名、路径、像素尺寸、文件大小等基础信息。
+        B3-5：左侧 emoji（📁🖼📦📅🕐）改为统一矢量图标集
+              （IconFolder/IconImage/IconArchive/IconCalendar/IconClock），
+              图标色随外观走 content.secondary 语义令牌；文字改用 Typography 文本样式与 content 令牌。
     -->
     <Border
         Padding="16,12"
-        Background="{StaticResource PanelBg}"
-        BorderBrush="{StaticResource BorderSubtle}"
+        Background="{DynamicResource SurfaceRaisedBrush}"
+        BorderBrush="{DynamicResource BorderSubtleBrush}"
         BorderThickness="0,0,0,1"
         CornerRadius="0">
         <Grid
@@ -27,9 +30,8 @@
             <TextBlock
                 Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="3"
                 Text="{Binding FileName}"
-                FontWeight="Bold"
-                FontSize="14"
-                Foreground="{StaticResource TextPrimary}"
+                Classes="headline"
+                Foreground="{DynamicResource ContentPrimaryBrush}"
                 TextTrimming="CharacterEllipsis"
                 Margin="0,0,0,4" />
 
@@ -37,36 +39,42 @@
             <Border
                 Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
                 Height="1"
-                Background="{StaticResource BorderSubtle}"
+                Background="{DynamicResource BorderSubtleBrush}"
                 Margin="0,0,0,4" />
 
-            <!-- ── 目录 ── -->
-            <TextBlock Grid.Row="2" Grid.Column="0"
-                       Text="📁"
-                       FontSize="12"
-                       VerticalAlignment="Center" />
+            <!-- ── 目录（IconFolder）── -->
+            <Path Grid.Row="2" Grid.Column="0"
+                  Data="{DynamicResource IconFolder}"
+                  Fill="{DynamicResource ContentSecondaryBrush}"
+                  Width="{DynamicResource IconSm}"
+                  Height="{DynamicResource IconSm}"
+                  Stretch="Uniform"
+                  VerticalAlignment="Center" />
             <TextBlock Grid.Row="2" Grid.Column="1"
                        Text="目录"
-                       FontSize="12"
-                       Foreground="{StaticResource TextSecondary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentSecondaryBrush}"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0" />
             <TextBlock Grid.Row="2" Grid.Column="2"
                        Text="{Binding DirectoryPath}"
-                       FontSize="12"
-                       Foreground="{StaticResource TextPrimary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentPrimaryBrush}"
                        VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" />
 
-            <!-- ── 像素尺寸 ── -->
-            <TextBlock Grid.Row="3" Grid.Column="0"
-                       Text="🖼"
-                       FontSize="12"
-                       VerticalAlignment="Center" />
+            <!-- ── 像素尺寸（IconImage）── -->
+            <Path Grid.Row="3" Grid.Column="0"
+                  Data="{DynamicResource IconImage}"
+                  Fill="{DynamicResource ContentSecondaryBrush}"
+                  Width="{DynamicResource IconSm}"
+                  Height="{DynamicResource IconSm}"
+                  Stretch="Uniform"
+                  VerticalAlignment="Center" />
             <TextBlock Grid.Row="3" Grid.Column="1"
                        Text="像素尺寸"
-                       FontSize="12"
-                       Foreground="{StaticResource TextSecondary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentSecondaryBrush}"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0" />
             <StackPanel Grid.Row="3" Grid.Column="2"
@@ -75,68 +83,77 @@
                         VerticalAlignment="Center">
                 <TextBlock
                     Text="{Binding DimensionDisplay}"
-                    FontSize="12"
-                    Foreground="{StaticResource TextPrimary}"
+                    Classes="callout"
+                    Foreground="{DynamicResource ContentPrimaryBrush}"
                     VerticalAlignment="Center" />
                 <TextBlock
                     Text="{Binding MegapixelDisplay}"
-                    FontSize="12"
-                    Foreground="{StaticResource TextTertiary}"
+                    Classes="callout"
+                    Foreground="{DynamicResource ContentTertiaryBrush}"
                     VerticalAlignment="Center"
                     IsVisible="{Binding MegapixelDisplay, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
 
-            <!-- ── 文件大小 ── -->
-            <TextBlock Grid.Row="4" Grid.Column="0"
-                       Text="📦"
-                       FontSize="12"
-                       VerticalAlignment="Center" />
+            <!-- ── 文件大小（IconArchive）── -->
+            <Path Grid.Row="4" Grid.Column="0"
+                  Data="{DynamicResource IconArchive}"
+                  Fill="{DynamicResource ContentSecondaryBrush}"
+                  Width="{DynamicResource IconSm}"
+                  Height="{DynamicResource IconSm}"
+                  Stretch="Uniform"
+                  VerticalAlignment="Center" />
             <TextBlock Grid.Row="4" Grid.Column="1"
                        Text="文件大小"
-                       FontSize="12"
-                       Foreground="{StaticResource TextSecondary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentSecondaryBrush}"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0" />
             <TextBlock Grid.Row="4" Grid.Column="2"
                        Text="{Binding FileSize}"
-                       FontSize="12"
-                       Foreground="{StaticResource TextPrimary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentPrimaryBrush}"
                        VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" />
 
-            <!-- ── 创建时间 ── -->
-            <TextBlock Grid.Row="5" Grid.Column="0"
-                       Text="📅"
-                       FontSize="12"
-                       VerticalAlignment="Center" />
+            <!-- ── 创建时间（IconCalendar）── -->
+            <Path Grid.Row="5" Grid.Column="0"
+                  Data="{DynamicResource IconCalendar}"
+                  Fill="{DynamicResource ContentSecondaryBrush}"
+                  Width="{DynamicResource IconSm}"
+                  Height="{DynamicResource IconSm}"
+                  Stretch="Uniform"
+                  VerticalAlignment="Center" />
             <TextBlock Grid.Row="5" Grid.Column="1"
                        Text="创建时间"
-                       FontSize="12"
-                       Foreground="{StaticResource TextSecondary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentSecondaryBrush}"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0" />
             <TextBlock Grid.Row="5" Grid.Column="2"
                        Text="{Binding FileCreationTime}"
-                       FontSize="12"
-                       Foreground="{StaticResource TextPrimary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentPrimaryBrush}"
                        VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" />
 
-            <!-- ── 修改时间 ── -->
-            <TextBlock Grid.Row="6" Grid.Column="0"
-                       Text="🕐"
-                       FontSize="12"
-                       VerticalAlignment="Center" />
+            <!-- ── 修改时间（IconClock）── -->
+            <Path Grid.Row="6" Grid.Column="0"
+                  Data="{DynamicResource IconClock}"
+                  Fill="{DynamicResource ContentSecondaryBrush}"
+                  Width="{DynamicResource IconSm}"
+                  Height="{DynamicResource IconSm}"
+                  Stretch="Uniform"
+                  VerticalAlignment="Center" />
             <TextBlock Grid.Row="6" Grid.Column="1"
                        Text="修改时间"
-                       FontSize="12"
-                       Foreground="{StaticResource TextSecondary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentSecondaryBrush}"
                        VerticalAlignment="Center"
                        Margin="0,0,8,0" />
             <TextBlock Grid.Row="6" Grid.Column="2"
                        Text="{Binding FileModifiedTime}"
-                       FontSize="12"
-                       Foreground="{StaticResource TextPrimary}"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentPrimaryBrush}"
                        VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis" />
         </Grid>

@@ -50,14 +50,27 @@ public partial class MainWindowViewModel(
     private double _workspaceOpacity = 1;
 
     /// <summary>
+    /// 窗口标题：反映当前工作区位置与根目录，避免仅显示应用名（spec §5.9.4）。
+    /// 由导航切换与根目录变化时刷新。
+    /// </summary>
+    [ObservableProperty]
+    private string _windowTitle = "ImgLib";
+
+    /// <summary>顶部工具栏是否可见（View 菜单「显示/隐藏工具栏」通过 <see cref="ToggleToolbarCommand"/> 控制）。</summary>
+    [ObservableProperty]
+    private bool _isToolbarVisible = true;
+
+    /// <summary>
     /// 初始化导航栏条目
     /// </summary>
     public void InitializeNavigation()
     {
-        NavigationItems.Add(new NavigationItem("watermark", "水印设计", "🎨"));
-        NavigationItems.Add(new NavigationItem("gallery", "图片浏览", "🖼"));
-        NavigationItems.Add(new NavigationItem("export", "批量导出", "📤"));
-        NavigationItems.Add(new NavigationItem("debug", "调试", "🔧"));
+        // Icon 改为语义图标资源键（见 Themes/Icons.axaml），由导航模板经转换器解析为矢量几何；
+        // 保持 NavigationItem.Key 语义不变，仅更换图标呈现来源（spec §5.10.5 / design §2.4.2）。
+        NavigationItems.Add(new NavigationItem("watermark", "水印设计", "IconBrush"));
+        NavigationItems.Add(new NavigationItem("gallery", "图片浏览", "IconImage"));
+        NavigationItems.Add(new NavigationItem("export", "批量导出", "IconExport"));
+        NavigationItems.Add(new NavigationItem("debug", "调试", "IconWrench"));
 
         // 默认选中水印设计
         SelectedNavigationItem = NavigationItems[0];
@@ -74,7 +87,7 @@ public partial class MainWindowViewModel(
 
         // 工作区切换淡入淡出
         WorkspaceOpacity = 0;
-        _ = FadeWorkspaceAsync();
+        FadeWorkspace();
 
         ActiveWorkspace = value.Key switch
         {
@@ -94,12 +107,59 @@ public partial class MainWindowViewModel(
             "debug" => false,
             _ => true
         };
+
+        // 标题反映当前位置（spec §5.9.4）
+        UpdateWindowTitle();
     }
 
-    private async Task FadeWorkspaceAsync()
+    /// <summary>
+    /// 工作区淡入：内容已切换到新工作区后，把不透明度从 0 平滑提升到 1。
+    /// 时长由 XAML 侧 MotionBase 令牌驱动（Reduce Motion 时降级为 0 即瞬时）；
+    /// 刻意不再插入固定延时，避免出现 &gt;150ms 的空白闪烁（spec §4.1.2）。
+    /// </summary>
+    private void FadeWorkspace()
     {
-        await Task.Delay(80);
-        WorkspaceOpacity = 1;
+        Dispatcher.UIThread.Post(() => WorkspaceOpacity = 1, DispatcherPriority.Render);
+    }
+
+    /// <summary>刷新窗口标题：默认「ImgLib — 位置」，打开根目录后追加目录名（spec §5.9.4）。</summary>
+    private void UpdateWindowTitle()
+    {
+        string location = SelectedNavigationItem?.Name ?? "图片水印工具";
+        WindowTitle = string.IsNullOrWhiteSpace(CurrentRootFolder)
+            ? $"ImgLib — {location}"
+            : $"ImgLib — {location} — {CurrentRootFolder}";
+    }
+
+    /// <summary>
+    /// 切换图片列表侧边栏显隐（占位命令，复用既有 <see cref="IsImageListVisible"/> 列宽逻辑，不改业务语义）。
+    /// View 菜单「显示/隐藏侧边栏」绑定此命令，保证侧边栏隐藏后仍可从菜单恢复（spec §5.10.2）。
+    /// </summary>
+    [RelayCommand]
+    private void ToggleSidebar() => IsImageListVisible = !IsImageListVisible;
+
+    /// <summary>切换顶部工具栏显隐（View 菜单「显示/隐藏工具栏」）。</summary>
+    [RelayCommand]
+    private void ToggleToolbar() => IsToolbarVisible = !IsToolbarVisible;
+
+    /// <summary>
+    /// 主窗口级「取消」（绑定 Esc）：若正在导出则取消导出，否则无操作，避免 Esc 误关窗口。
+    /// </summary>
+    [RelayCommand]
+    private void Cancel()
+    {
+        if (ExportProgressViewModel.IsExporting)
+            ExportProgressViewModel.CancelExportCommand.Execute(null);
+    }
+
+    /// <summary>
+    /// 主窗口级「默认动作」（绑定 Enter）：主窗口无全局默认按钮，保留占位以承载标准 Enter 手势，
+    /// 默认按钮语义由具体对话框承担（spec §5.7.3）。
+    /// </summary>
+    [RelayCommand]
+    private void Default()
+    {
+        // 故意留空：主窗口无全局默认动作。
     }
 
     [RelayCommand]
@@ -124,6 +184,7 @@ public partial class MainWindowViewModel(
     partial void OnCurrentRootFolderChanged(string value)
     {
         ImgListBoxViewModel.Path = value;
+        UpdateWindowTitle();
     }
 
     /// <summary>

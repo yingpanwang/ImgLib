@@ -46,13 +46,21 @@ public partial class ExportDialogViewModel : ViewModelBase
     /// 已选中数量
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanExport))]
     public partial int SelectedCount { get; set; }
 
     /// <summary>
     /// 总数
     /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEmpty))]
     public partial int TotalCount { get; set; }
+
+    /// <summary>列表是否为空：为空时视图显示空状态并禁用导出主操作（spec §5.13 异常①）。</summary>
+    public bool IsEmpty => TotalCount == 0;
+
+    /// <summary>是否允许导出：至少选中一项才启用主操作；空/全不选时禁用。</summary>
+    public bool CanExport => SelectedCount > 0;
 
     /// <summary>
     /// 全选 / 取消全选 状态（null = 部分选中）

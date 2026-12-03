@@ -1,0 +1,118 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        统一焦点环样式（Focus）— B1 任务 3.6
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.7.2 / §7.4；design §2.3.1、§2.2.3「Focus」令牌。
+        目标：所有可交互控件在键盘聚焦时显示一致、清晰、始终可见的 2px 焦点环，
+              覆盖按钮 / 输入 / 列表项 / 菜单项 / 图标按钮，保证 Tab 走查时焦点不丢失。
+        实现：通过 FocusAdorner 附加一个外扩 2px 的 Border 环（负 Margin 使其贴合控件外缘、
+              不挤压布局）；只在控件获得焦点时由 Avalonia 自动渲染，无需改变控件模板。
+        与强调色区分：焦点环使用 FocusRingBrush（accent 派生的深蓝 #1D4ED8），
+              与主操作填充 AccentBrush 在色相/明度上可辨，避免「焦点」与「选中/主操作」混淆。
+        降级：无特殊平台依赖，AOT/裁剪安全；Reduce Motion 不影响静态焦点环。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- 按钮（primary / secondary / toolbar / icon-button / link 均走 Button 基础类型）
+         与外扩焦点环使用统一 RadiusControl 圆角，保持与按钮同心。 -->
+    <Style Selector="Button">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource FocusRingBrush}"
+                        BorderThickness="{DynamicResource FocusRingThickness}"
+                        CornerRadius="{DynamicResource RadiusControl}"
+                        Margin="-2"
+                        IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+
+    <!-- 文本输入：外扩焦点环 + 内部 :focus 边框（Controls.axaml 已置 AccentBrush），双重强调键盘焦点 -->
+    <Style Selector="TextBox">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource FocusRingBrush}"
+                        BorderThickness="{DynamicResource FocusRingThickness}"
+                        CornerRadius="{DynamicResource RadiusControl}"
+                        Margin="-2"
+                        IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+
+    <!-- 下拉与数值输入 -->
+    <Style Selector="ComboBox">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource FocusRingBrush}"
+                        BorderThickness="{DynamicResource FocusRingThickness}"
+                        CornerRadius="{DynamicResource RadiusControl}"
+                        Margin="-2"
+                        IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="NumericUpDown">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource FocusRingBrush}"
+                        BorderThickness="{DynamicResource FocusRingThickness}"
+                        CornerRadius="{DynamicResource RadiusControl}"
+                        Margin="-2"
+                        IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+
+    <!-- 列表项（选中态由 Controls.axaml 提供持久高亮，此处补键盘焦点环） -->
+    <Style Selector="ListBoxItem">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource FocusRingBrush}"
+                        BorderThickness="{DynamicResource FocusRingThickness}"
+                        CornerRadius="{DynamicResource RadiusCard}"
+                        Margin="-2"
+                        IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+
+    <!-- 菜单项 -->
+    <Style Selector="MenuItem">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource FocusRingBrush}"
+                        BorderThickness="{DynamicResource FocusRingThickness}"
+                        CornerRadius="{DynamicResource RadiusControl}"
+                        Margin="-2"
+                        IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+
+    <!-- 开关与复选：键盘可达并显示焦点环 -->
+    <Style Selector="ToggleSwitch">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource FocusRingBrush}"
+                        BorderThickness="{DynamicResource FocusRingThickness}"
+                        CornerRadius="{DynamicResource RadiusControl}"
+                        Margin="-2"
+                        IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+    <Style Selector="CheckBox">
+        <Setter Property="FocusAdorner">
+            <Template>
+                <Border BorderBrush="{DynamicResource FocusRingBrush}"
+                        BorderThickness="{DynamicResource FocusRingThickness}"
+                        CornerRadius="{DynamicResource RadiusControl}"
+                        Margin="-2"
+                        IsHitTestVisible="False" />
+            </Template>
+        </Setter>
+    </Style>
+</Styles>

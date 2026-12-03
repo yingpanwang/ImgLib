@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        兼容别名令牌（LegacyAliases）— B0 阶段用于“灰度迁移”的旧键平铺资源
+        ────────────────────────────────────────────────────────────────────────
+        背景：既有 40+ 视图仍以 {StaticResource 旧键} 引用颜色，而 StaticResource 无法解析
+              ThemeDictionaries 中的主题化语义键（仅能解析扁平资源）。为保证 B0 不破坏既有视图、
+              应用可启动，这里把旧键以扁平资源形式保留，取值为其原浅色值 / 对应语义浅色值。
+        去向：后续各批次视图迁移到 DynamicResource 语义键后，逐键删除本文件的别名；
+              迁移完成后整个文件可移除（届时深浅色切换对全部界面生效）。
+        约束：本文件位于 Themes/** 令牌白名单内，可含字面 hex；仅作为过渡别名，不承载深色变体。
+        映射说明（旧键 → 目标语义令牌 / 说明）：
+          SidebarBg/ContentBg/PanelBg → SurfaceRaised/SurfaceBase/SurfaceRaised
+          TextPrimary/Secondary/Tertiary → ContentPrimary/Secondary/Tertiary
+          BorderSubtle → BorderSubtleBrush；InputBorder → BorderStrongBrush；InputBg → SurfaceSunken
+          AccentBrush/Hover/Pressed → Accent/Hover/Pressed（同名同值，浅色一致）
+          HoverBg/SelectedBg/ThumbPlaceholderBg 暂无对应语义令牌，保留旧交互色
+        ════════════════════════════════════════════════════════════════════════
+    -->
+    <SolidColorBrush x:Key="SidebarBg" Color="#F7F8FA" />
+    <SolidColorBrush x:Key="ContentBg" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PanelBg" Color="#FAFBFC" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#4F6BED" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#3B55D9" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#2E45B8" />
+    <SolidColorBrush x:Key="TextPrimary" Color="#1F2937" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#6B7280" />
+    <SolidColorBrush x:Key="TextTertiary" Color="#9CA3AF" />
+    <SolidColorBrush x:Key="BorderSubtle" Color="#E5E7EB" />
+    <SolidColorBrush x:Key="HoverBg" Color="#EEF0F7" />
+    <SolidColorBrush x:Key="SelectedBg" Color="#E8ECFB" />
+    <SolidColorBrush x:Key="ThumbPlaceholderBg" Color="#F0F1F3" />
+    <SolidColorBrush x:Key="InputBg" Color="#F9FAFB" />
+    <SolidColorBrush x:Key="InputBorder" Color="#D1D5DB" />
+</ResourceDictionary>

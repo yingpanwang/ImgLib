@@ -2,177 +2,215 @@
 REQUIRED-TYPE ImgLib.UI.ViewModels.Design.Deisgn_MainWindowViewModel
 REQUIRED-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml SaveWatermarkSettingsCommand
 REQUIRED-BINDING ImgLib.UI/Views/Compatibility/LegacyWatermarkSaveBindings.axaml SaveWartermarkSettingsCommand
-FILE 4CA41C30E5CE330D8556649E0D03AA502E28D9290DF288963BD3C125B03DB2D2 ImgLib.UI/App.axaml
-FILE E0ECB6D80630A1D56A9A2E2D25083273B3D98D9019E9D9E93BF8FC6252393A50 ImgLib.UI/MainWindow.axaml
+FILE 2C91A4B6E9488C500CECBC99381CD5F8BAE7E6C4D7ED539CC13000DC9E88F598 ImgLib.UI/App.axaml
+FILE 8BC19C52DC07386195BF85FDFDBFA1BC04B4BF69CACD01533F3D7254006BB369 ImgLib.UI/MainWindow.axaml
+BINDING ImgLib.UI/MainWindow.axaml:12: Title={Binding WindowTitle}
 BINDING ImgLib.UI/MainWindow.axaml:15: x:DataType=vm:MainWindowViewModel
-BINDING ImgLib.UI/MainWindow.axaml:35: Command={Binding OpenRootFolderCommand}
-BINDING ImgLib.UI/MainWindow.axaml:37: Command={Binding OpenWatermarkPresetsCommand}
-BINDING ImgLib.UI/MainWindow.axaml:39: Command={Binding OpenSettingsCommand}
-BINDING ImgLib.UI/MainWindow.axaml:47: Command={Binding ExportCurrentCommand}
-BINDING ImgLib.UI/MainWindow.axaml:49: Command={Binding ExportBatchCommand}
-BINDING ImgLib.UI/MainWindow.axaml:70: ItemsSource={Binding NavigationItems}
-BINDING ImgLib.UI/MainWindow.axaml:77: x:DataType=models:NavigationItem
-BINDING ImgLib.UI/MainWindow.axaml:79: Background={Binding IsSelected, Converter={x:Static conv:NavConverters.BoolToSelectedBg}}
-BINDING ImgLib.UI/MainWindow.axaml:82: Command={Binding $parent[Window].DataContext.NavigateCommand}
-BINDING ImgLib.UI/MainWindow.axaml:83: CommandParameter={Binding}
-BINDING ImgLib.UI/MainWindow.axaml:98: Text={Binding Icon}
-BINDING ImgLib.UI/MainWindow.axaml:101: Text={Binding Name}
-BINDING ImgLib.UI/MainWindow.axaml:120: DataContext={Binding ImgListBoxViewModel}
-BINDING ImgLib.UI/MainWindow.axaml:132: Opacity={Binding WorkspaceOpacity}
-BINDING ImgLib.UI/MainWindow.axaml:138: Content={Binding ActiveWorkspace}
-BINDING ImgLib.UI/MainWindow.axaml:140: x:DataType=vm:WatermarkDesignViewModel
-BINDING ImgLib.UI/MainWindow.axaml:143: x:DataType=vm:GalleryViewModel
-BINDING ImgLib.UI/MainWindow.axaml:146: x:DataType=vm:DebugViewModel
-BINDING ImgLib.UI/MainWindow.axaml:161: DataContext={Binding ExportProgressViewModel}
-BINDING ImgLib.UI/MainWindow.axaml:162: DataContext={Binding ToastViewModel}
+BINDING ImgLib.UI/MainWindow.axaml:73: Command={Binding OpenSettingsCommand}
+BINDING ImgLib.UI/MainWindow.axaml:86: Command={Binding OpenRootFolderCommand}
+BINDING ImgLib.UI/MainWindow.axaml:96: Command={Binding ExportCurrentCommand}
+BINDING ImgLib.UI/MainWindow.axaml:104: Command={Binding ExportBatchCommand}
+BINDING ImgLib.UI/MainWindow.axaml:126: Command={Binding ToggleSidebarCommand}
+BINDING ImgLib.UI/MainWindow.axaml:133: Command={Binding ToggleToolbarCommand}
+BINDING ImgLib.UI/MainWindow.axaml:140: Command={Binding OpenWatermarkPresetsCommand}
+BINDING ImgLib.UI/MainWindow.axaml:174: IsVisible={Binding IsToolbarVisible}
+BINDING ImgLib.UI/MainWindow.axaml:186: Command={Binding ToggleSidebarCommand}
+BINDING ImgLib.UI/MainWindow.axaml:198: Command={Binding OpenRootFolderCommand}
+BINDING ImgLib.UI/MainWindow.axaml:218: Command={Binding OpenWatermarkPresetsCommand}
+BINDING ImgLib.UI/MainWindow.axaml:230: Command={Binding OpenSettingsCommand}
+BINDING ImgLib.UI/MainWindow.axaml:242: Command={Binding ExportCurrentCommand}
+BINDING ImgLib.UI/MainWindow.axaml:273: ItemsSource={Binding NavigationItems}
+BINDING ImgLib.UI/MainWindow.axaml:280: x:DataType=models:NavigationItem
+BINDING ImgLib.UI/MainWindow.axaml:282: Classes.selected={Binding IsSelected}
+BINDING ImgLib.UI/MainWindow.axaml:286: Command={Binding $parent[Window].DataContext.NavigateCommand}
+BINDING ImgLib.UI/MainWindow.axaml:287: CommandParameter={Binding}
+BINDING ImgLib.UI/MainWindow.axaml:294: AutomationProperties.Name={Binding Name}
+BINDING ImgLib.UI/MainWindow.axaml:295: ToolTip.Tip={Binding Name}
+BINDING ImgLib.UI/MainWindow.axaml:301: Classes.selected={Binding IsSelected}
+BINDING ImgLib.UI/MainWindow.axaml:302: Data={Binding Icon, Converter={x:Static conv:IconConverters.KeyToGeometry}}
+BINDING ImgLib.UI/MainWindow.axaml:310: Classes.selected={Binding IsSelected}
+BINDING ImgLib.UI/MainWindow.axaml:311: Text={Binding Name}
+BINDING ImgLib.UI/MainWindow.axaml:330: DataContext={Binding ImgListBoxViewModel}
+BINDING ImgLib.UI/MainWindow.axaml:345: Opacity={Binding WorkspaceOpacity}
+BINDING ImgLib.UI/MainWindow.axaml:346: Content={Binding ActiveWorkspace}
+BINDING ImgLib.UI/MainWindow.axaml:348: x:DataType=vm:WatermarkDesignViewModel
+BINDING ImgLib.UI/MainWindow.axaml:351: x:DataType=vm:GalleryViewModel
+BINDING ImgLib.UI/MainWindow.axaml:354: x:DataType=vm:DebugViewModel
+BINDING ImgLib.UI/MainWindow.axaml:369: DataContext={Binding ExportProgressViewModel}
+BINDING ImgLib.UI/MainWindow.axaml:370: DataContext={Binding ToastViewModel}
+FILE 4C5A20B6BD161C2CB754ED1BBF7DEA062DD2594D28E130FD116203D189618C67 ImgLib.UI/Styles/Controls.axaml
+FILE 5ADC17499F53949F6229AB281094CB49E25A9EECCED4351678E4908F05C1468D ImgLib.UI/Styles/Focus.axaml
+FILE 17AC75A86C5A6D898CA0B767A442FBDDBCBE1FC147B41B85D93248533CB70783 ImgLib.UI/Themes/ColorTokens.axaml
+FILE 041B52DED48DD4CDFD1D0768A21F07A04F990479AB41EEEAF51A236C3C3D281F ImgLib.UI/Themes/Icons.axaml
+FILE A1882E8FD785FF3B0203E596107989F3B7B18CF9E605F064E45E29AAFBB2F19E ImgLib.UI/Themes/LegacyAliases.axaml
+FILE C8D55AA09CBBC04787E256F485CE1650D4C88A25FB98A8E67B387BEE97DDEA9E ImgLib.UI/Themes/Metrics.axaml
+FILE 37E759F3C3F92AB9A07FDB8C172FE9383626A2E0CCD2FDA61732E42F2CA64220 ImgLib.UI/Themes/Typography.axaml
 FILE 7B81ACA7F16C8FBE7E47B319E96321DF6CD113B6414309826073E074CE14E733 ImgLib.UI/Views/Compatibility/LegacyWatermarkSaveBindings.axaml
 BINDING ImgLib.UI/Views/Compatibility/LegacyWatermarkSaveBindings.axaml:6: x:DataType=vm:WatermarkSettingsViewModel
 BINDING ImgLib.UI/Views/Compatibility/LegacyWatermarkSaveBindings.axaml:14: Command={Binding SaveWartermarkSettingsCommand}
 BINDING ImgLib.UI/Views/Compatibility/LegacyWatermarkSaveBindings.axaml:15: Command={Binding SaveWatermarkSettingsCommand}
-FILE 1F98AD7756ED91DC0E30A00C20A9289161FA6507DDADC78799F9A61C84DC63CA ImgLib.UI/Views/DebugView.axaml
+FILE 911AD1DB7A86F20B879D3FF7B7DE029FC8659D86E6B453715DFC9E1293CD8573 ImgLib.UI/Views/DebugView.axaml
 BINDING ImgLib.UI/Views/DebugView.axaml:6: x:DataType=vm:DebugViewModel
-BINDING ImgLib.UI/Views/DebugView.axaml:38: Text={Binding Title}
-BINDING ImgLib.UI/Views/DebugView.axaml:53: Text={Binding RuntimeVersion}
-BINDING ImgLib.UI/Views/DebugView.axaml:57: Text={Binding OSVersion}
-BINDING ImgLib.UI/Views/DebugView.axaml:61: Text={Binding ProcessorCount}
-BINDING ImgLib.UI/Views/DebugView.axaml:66: Content={Binding WorkingDirectory}
-BINDING ImgLib.UI/Views/DebugView.axaml:67: Command={Binding OpenInExplorerCommand}
-BINDING ImgLib.UI/Views/DebugView.axaml:68: CommandParameter={Binding WorkingDirectory}
-BINDING ImgLib.UI/Views/DebugView.axaml:82: Text={Binding AppVersion}
-BINDING ImgLib.UI/Views/DebugView.axaml:86: Text={Binding SkiaSharpVersion}
-BINDING ImgLib.UI/Views/DebugView.axaml:90: Text={Binding ProcessMemory}
-BINDING ImgLib.UI/Views/DebugView.axaml:104: Text={Binding ThumbnailCacheSize}
-BINDING ImgLib.UI/Views/DebugView.axaml:109: Content={Binding ThumbnailCacheDir}
-BINDING ImgLib.UI/Views/DebugView.axaml:110: Command={Binding OpenInExplorerCommand}
-BINDING ImgLib.UI/Views/DebugView.axaml:111: CommandParameter={Binding ThumbnailCacheDir}
-BINDING ImgLib.UI/Views/DebugView.axaml:118: Command={Binding RefreshCommand}
-BINDING ImgLib.UI/Views/DebugView.axaml:123: Command={Binding ClearThumbnailCacheCommand}
-FILE 9CF34E3487692F9DCFE2357004338C3AC433723675F1F2861565AE26FB162597 ImgLib.UI/Views/Export/ExportDialog.axaml
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:13: x:DataType=vm:ExportDialogViewModel
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:60: IsChecked={Binding IsAllSelected}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:61: Command={Binding ToggleSelectAllCommand}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:78: Text={Binding StatusText}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:90: ItemsSource={Binding Items}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:102: IsChecked={Binding IsSelected, Mode=TwoWay}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:115: Source={Binding Thumbnail^}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:126: IsVisible={Binding $parent[ToggleButton].IsChecked}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:135: IsVisible={Binding $parent[ToggleButton].IsChecked}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:141: Text={Binding FileName}
-BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:172: Text={Binding SelectedCount}
-FILE 231299532043B7CC34573F2FD68C8B2AA9A56B728CCE38EFA93C987E82ECD3E5 ImgLib.UI/Views/Export/ExportProgressView.axaml
+BINDING ImgLib.UI/Views/DebugView.axaml:26: Text={Binding Title}
+BINDING ImgLib.UI/Views/DebugView.axaml:39: Text={Binding RuntimeVersion}
+BINDING ImgLib.UI/Views/DebugView.axaml:43: Text={Binding OSVersion}
+BINDING ImgLib.UI/Views/DebugView.axaml:47: Text={Binding ProcessorCount}
+BINDING ImgLib.UI/Views/DebugView.axaml:52: Content={Binding WorkingDirectory}
+BINDING ImgLib.UI/Views/DebugView.axaml:53: Command={Binding OpenInExplorerCommand}
+BINDING ImgLib.UI/Views/DebugView.axaml:54: CommandParameter={Binding WorkingDirectory}
+BINDING ImgLib.UI/Views/DebugView.axaml:67: Text={Binding AppVersion}
+BINDING ImgLib.UI/Views/DebugView.axaml:71: Text={Binding SkiaSharpVersion}
+BINDING ImgLib.UI/Views/DebugView.axaml:75: Text={Binding ProcessMemory}
+BINDING ImgLib.UI/Views/DebugView.axaml:88: Text={Binding ThumbnailCacheSize}
+BINDING ImgLib.UI/Views/DebugView.axaml:93: Content={Binding ThumbnailCacheDir}
+BINDING ImgLib.UI/Views/DebugView.axaml:94: Command={Binding OpenInExplorerCommand}
+BINDING ImgLib.UI/Views/DebugView.axaml:95: CommandParameter={Binding ThumbnailCacheDir}
+BINDING ImgLib.UI/Views/DebugView.axaml:103: Command={Binding RefreshCommand}
+BINDING ImgLib.UI/Views/DebugView.axaml:106: Command={Binding ClearThumbnailCacheCommand}
+FILE 04E5695B9817AE40C8D7DF4D1BDD82623382EC791C65665E6B3A032800689680 ImgLib.UI/Views/Export/ExportDialog.axaml
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:14: x:DataType=vm:ExportDialogViewModel
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:61: IsChecked={Binding IsAllSelected}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:62: Command={Binding ToggleSelectAllCommand}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:90: Text={Binding StatusText}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:101: ItemsSource={Binding Items}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:113: IsChecked={Binding IsSelected, Mode=TwoWay}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:126: Source={Binding Thumbnail^}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:137: IsVisible={Binding $parent[ToggleButton].IsChecked}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:151: Text={Binding FileName}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:168: IsVisible={Binding IsEmpty}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:188: IsEnabled={Binding CanExport}
+BINDING ImgLib.UI/Views/Export/ExportDialog.axaml:191: Text={Binding SelectedCount}
+FILE 34B1ACC9D54CA4E9ECD1355C927681E75D10802D5BB008E0B7FE3227D986BF47 ImgLib.UI/Views/Export/ExportProgressView.axaml
 BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:6: x:DataType=vm:ExportProgressViewModel
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:9: IsVisible={Binding IsVisible}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:24: Command={Binding DismissCommand}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:25: IsVisible={Binding !IsExporting}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:55: Value={Binding Progress}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:64: Text={Binding StatusText}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:70: IsVisible={Binding IsExporting}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:71: Text={Binding CurrentFileName}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:82: Command={Binding CancelExportCommand}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:83: IsVisible={Binding IsExporting}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:102: Text={Binding CompletedCount}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:105: IsVisible={Binding HasFailures}
-BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:109: Text={Binding FailedCount}
-FILE 529D428BBBBA5BEB5A785480DC6B3DBD458BB1FADAF9C0C18C9AE456D11F91F1 ImgLib.UI/Views/FolderPickerDialog.axaml
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:23: IsVisible={Binding IsVisible}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:31: Command={Binding DismissCommand}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:32: IsVisible={Binding !IsExporting}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:62: Value={Binding Progress}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:72: Text={Binding StatusText}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:77: IsVisible={Binding IsExporting}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:78: Text={Binding CurrentFileName}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:89: Command={Binding CancelExportCommand}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:90: IsVisible={Binding IsExporting}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:107: Text={Binding CompletedLabel}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:116: IsVisible={Binding HasFailures}
+BINDING ImgLib.UI/Views/Export/ExportProgressView.axaml:125: Text={Binding FailedLabel}
+FILE 1AAEA33BE91A48FBFB5BB976FB0CD05F7BE9AF35F7869550730F73E556E61ECD ImgLib.UI/Views/FolderPickerDialog.axaml
 BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:14: x:DataType=vm:OpenFolderDialogViewModel
-BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:30: Text={Binding DisplayFolderPath, Mode=TwoWay}
-BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:32: ToolTip.Tip={Binding FolderPath}
-BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:41: Command={Binding BrowseFolderCommand}
-BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:69: IsEnabled={Binding FolderPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}
-FILE 4FA1C7CE9DE188C44D47D0C38B04F692D60A881EF6F5DCECEF49B05DC5BF879B ImgLib.UI/Views/GalleryView.axaml
+BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:40: Text={Binding DisplayFolderPath, Mode=TwoWay}
+BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:42: ToolTip.Tip={Binding FolderPath}
+BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:51: Command={Binding BrowseFolderCommand}
+BINDING ImgLib.UI/Views/FolderPickerDialog.axaml:83: IsEnabled={Binding FolderPath, Converter={x:Static StringConverters.IsNotNullOrEmpty}}
+FILE A1A8EB9945788667A309235405986AF90729945306AE020729C541266A25F259 ImgLib.UI/Views/GalleryView.axaml
 BINDING ImgLib.UI/Views/GalleryView.axaml:6: x:DataType=vm:GalleryViewModel
-BINDING ImgLib.UI/Views/GalleryView.axaml:12: Text={Binding Title}
-BINDING ImgLib.UI/Views/GalleryView.axaml:17: Text={Binding Description}
-FILE B2DF3EE6D0106FA6751B6AB84CB24BEB809E9AAF1B24D647F2553EBD30C9B17F ImgLib.UI/Views/HistogramView.axaml
+BINDING ImgLib.UI/Views/GalleryView.axaml:14: Text={Binding Title}
+BINDING ImgLib.UI/Views/GalleryView.axaml:18: Text={Binding Description}
+FILE A1575ACA1125D096A63D64E3B44115BD27629B06733810DBF20D75A2E8AA2685 ImgLib.UI/Views/HistogramView.axaml
 BINDING ImgLib.UI/Views/HistogramView.axaml:10: x:DataType=vm:HistogramViewModel
-BINDING ImgLib.UI/Views/HistogramView.axaml:39: IsVisible={Binding IsLoading}
-BINDING ImgLib.UI/Views/HistogramView.axaml:69: Data={Binding HistogramData.BPath}
-BINDING ImgLib.UI/Views/HistogramView.axaml:79: Data={Binding HistogramData.GPath}
-BINDING ImgLib.UI/Views/HistogramView.axaml:89: Data={Binding HistogramData.RPath}
-FILE BBAB92A832A7C3DA550819E138BB918EB4C74BA1521E926756518249A9726207 ImgLib.UI/Views/ImgFileDescView.axaml
+BINDING ImgLib.UI/Views/HistogramView.axaml:52: IsVisible={Binding IsLoading}
+BINDING ImgLib.UI/Views/HistogramView.axaml:77: Data={Binding HistogramData.BPath}
+BINDING ImgLib.UI/Views/HistogramView.axaml:87: Data={Binding HistogramData.GPath}
+BINDING ImgLib.UI/Views/HistogramView.axaml:97: Data={Binding HistogramData.RPath}
+FILE 0884FD27D2A9760E372968A714F429DFE33F22B4C76544B989DDCDF1526F276E ImgLib.UI/Views/ImgFileDescView.axaml
 BINDING ImgLib.UI/Views/ImgFileDescView.axaml:8: x:DataType=vm:ImgFileDescViewModel
-BINDING ImgLib.UI/Views/ImgFileDescView.axaml:29: Text={Binding FileName}
-BINDING ImgLib.UI/Views/ImgFileDescView.axaml:55: Text={Binding DirectoryPath}
-BINDING ImgLib.UI/Views/ImgFileDescView.axaml:77: Text={Binding DimensionDisplay}
-BINDING ImgLib.UI/Views/ImgFileDescView.axaml:82: Text={Binding MegapixelDisplay}
-BINDING ImgLib.UI/Views/ImgFileDescView.axaml:86: IsVisible={Binding MegapixelDisplay, Converter={x:Static ObjectConverters.IsNotNull}}
-BINDING ImgLib.UI/Views/ImgFileDescView.axaml:101: Text={Binding FileSize}
-BINDING ImgLib.UI/Views/ImgFileDescView.axaml:119: Text={Binding FileCreationTime}
-BINDING ImgLib.UI/Views/ImgFileDescView.axaml:137: Text={Binding FileModifiedTime}
-FILE 8F270A469248C79AC519200D700CD56102B15100B3935C3C7825F2350B1DBBD0 ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml
+BINDING ImgLib.UI/Views/ImgFileDescView.axaml:32: Text={Binding FileName}
+BINDING ImgLib.UI/Views/ImgFileDescView.axaml:60: Text={Binding DirectoryPath}
+BINDING ImgLib.UI/Views/ImgFileDescView.axaml:85: Text={Binding DimensionDisplay}
+BINDING ImgLib.UI/Views/ImgFileDescView.axaml:90: Text={Binding MegapixelDisplay}
+BINDING ImgLib.UI/Views/ImgFileDescView.axaml:94: IsVisible={Binding MegapixelDisplay, Converter={x:Static ObjectConverters.IsNotNull}}
+BINDING ImgLib.UI/Views/ImgFileDescView.axaml:112: Text={Binding FileSize}
+BINDING ImgLib.UI/Views/ImgFileDescView.axaml:133: Text={Binding FileCreationTime}
+BINDING ImgLib.UI/Views/ImgFileDescView.axaml:154: Text={Binding FileModifiedTime}
+FILE AAC93ACC60F15FCADEB7752CAC35BFC0756457B484937440B30E92714EECABAB ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml
 BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:11: x:DataType=viewmodels:ImgListItemViewModel
-BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:35: Source={Binding ImageSource^}
-BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:49: Text={Binding FileName}
-BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:62: Text={Binding FileExtension}
-BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:75: Text={Binding FileCreationTime}
-FILE A44C2C67EABB4376A11D0CDF594261C73FC86018137FEB551CD3FEC2FFBE25F6 ImgLib.UI/Views/ImgListBoxView.axaml
+BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:37: Source={Binding ImageSource^}
+BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:50: Text={Binding FileName}
+BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:63: Text={Binding FileExtension}
+BINDING ImgLib.UI/Views/ImgListBoxItemViewCompat.axaml:76: Text={Binding FileCreationTime}
+FILE 97BFEEC4395013BDEE125E84E18669735ADAC6F6FA0DDE529C0C650433335565 ImgLib.UI/Views/ImgListBoxView.axaml
 BINDING ImgLib.UI/Views/ImgListBoxView.axaml:12: x:DataType=vm:ImgListBoxViewModel
-BINDING ImgLib.UI/Views/ImgListBoxView.axaml:56: Text={Binding HeaderText}
-BINDING ImgLib.UI/Views/ImgListBoxView.axaml:64: ItemsSource={Binding SortModes}
-BINDING ImgLib.UI/Views/ImgListBoxView.axaml:66: SelectedItem={Binding CurrentSortMode, Mode=TwoWay}
-BINDING ImgLib.UI/Views/ImgListBoxView.axaml:77: Command={Binding ToggleSortDirectionCommand}
-BINDING ImgLib.UI/Views/ImgListBoxView.axaml:78: Text={Binding SortDirectionArrow}
-BINDING ImgLib.UI/Views/ImgListBoxView.axaml:90: ItemsSource={Binding ImgListItems}
-BINDING ImgLib.UI/Views/ImgListBoxView.axaml:91: SelectedItem={Binding SelectedImgItem, Mode=TwoWay}
-FILE F6366A04D1AC70DFA8A2121BC400F3E6FD340ED507CF9FD25C1A748D3B517C39 ImgLib.UI/Views/SettingsWindow.axaml
+BINDING ImgLib.UI/Views/ImgListBoxView.axaml:49: Text={Binding HeaderText}
+BINDING ImgLib.UI/Views/ImgListBoxView.axaml:55: ItemsSource={Binding SortModes}
+BINDING ImgLib.UI/Views/ImgListBoxView.axaml:57: SelectedItem={Binding CurrentSortMode, Mode=TwoWay}
+BINDING ImgLib.UI/Views/ImgListBoxView.axaml:69: Command={Binding ToggleSortDirectionCommand}
+BINDING ImgLib.UI/Views/ImgListBoxView.axaml:70: Text={Binding SortDirectionArrow}
+BINDING ImgLib.UI/Views/ImgListBoxView.axaml:82: ItemsSource={Binding ImgListItems}
+BINDING ImgLib.UI/Views/ImgListBoxView.axaml:83: SelectedItem={Binding SelectedImgItem, Mode=TwoWay}
+FILE AD51D8CCD19E9DEE245FC3D06D67F5CD39369DC3F9FE608E9536FBB824C0338F ImgLib.UI/Views/SettingsWindow.axaml
 BINDING ImgLib.UI/Views/SettingsWindow.axaml:17: x:DataType=vm:SettingsWindowViewModel
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:35: SelectedIndex={Binding SystemSettings.DefaultOutputFormatIndex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:46: IsVisible={Binding SystemSettings.DefaultOutputFormatIndex, Converter={x:Static BoolConverters.Not}}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:57: Value={Binding SystemSettings.JpegQuality, Mode=TwoWay}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:75: Text={Binding ThumbnailCachePath}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:85: Content={Binding ClearThumbnailCacheButtonText}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:86: Command={Binding ClearThumbnailCacheCommand}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:100: IsChecked={Binding SystemSettings.PreviewSettings.ShowHistogram, Mode=TwoWay}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:118: IsChecked={Binding SystemSettings.PreviewSettings.AutoPreview, Mode=TwoWay}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:133: IsVisible={Binding SystemSettings.PreviewSettings.AutoPreview}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:144: Value={Binding SystemSettings.PreviewSettings.AutoPreviewIntervalMs, Mode=TwoWay}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:156: IsChecked={Binding SystemSettings.PreviewSettings.EnablePreviewDownsampling, Mode=TwoWay}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:169: IsEnabled={Binding SystemSettings.PreviewSettings.EnablePreviewDownsampling}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:178: IsChecked={Binding SystemSettings.PreviewSettings.UsePreviewPercentMode, Mode=TwoWay}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:189: IsVisible={Binding SystemSettings.PreviewSettings.UsePreviewPercentMode, Converter={x:Static BoolConverters.Not}}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:199: Value={Binding SystemSettings.PreviewSettings.PreviewMaxDimension, Mode=TwoWay}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:207: IsVisible={Binding SystemSettings.PreviewSettings.UsePreviewPercentMode}
-BINDING ImgLib.UI/Views/SettingsWindow.axaml:218: Value={Binding SystemSettings.PreviewSettings.PreviewMaxPercent, Mode=TwoWay}
-FILE 99865D2B590280EB25170D3CAB75BDAE46A6AD0884903E900BA9388511953A11 ImgLib.UI/Views/ToastView.axaml
-BINDING ImgLib.UI/Views/ToastView.axaml:6: x:DataType=vm:ToastViewModel
-BINDING ImgLib.UI/Views/ToastView.axaml:8: ItemsSource={Binding Messages}
-BINDING ImgLib.UI/Views/ToastView.axaml:25: Opacity={Binding Opacity}
-BINDING ImgLib.UI/Views/ToastView.axaml:58: Background={Binding TypeColor}
-BINDING ImgLib.UI/Views/ToastView.axaml:67: Text={Binding Icon}
-BINDING ImgLib.UI/Views/ToastView.axaml:75: Text={Binding Message}
-FILE F455E48908AAF0F589706CF558476576C0A652B04FA8BEFDC249D46A72E4B0D5 ImgLib.UI/Views/WatermarkDesignView.axaml
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:62: SelectedIndex={Binding SystemSettings.DefaultOutputFormatIndex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:73: IsVisible={Binding SystemSettings.DefaultOutputFormatIndex, Converter={x:Static BoolConverters.Not}}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:84: Value={Binding SystemSettings.JpegQuality, Mode=TwoWay}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:102: Text={Binding ThumbnailCachePath}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:114: Content={Binding ClearThumbnailCacheButtonText}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:115: Command={Binding ClearThumbnailCacheCommand}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:127: IsChecked={Binding SystemSettings.PreviewSettings.ShowHistogram, Mode=TwoWay}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:145: IsChecked={Binding SystemSettings.PreviewSettings.AutoPreview, Mode=TwoWay}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:160: IsVisible={Binding SystemSettings.PreviewSettings.AutoPreview}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:171: Value={Binding SystemSettings.PreviewSettings.AutoPreviewIntervalMs, Mode=TwoWay}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:183: IsChecked={Binding SystemSettings.PreviewSettings.EnablePreviewDownsampling, Mode=TwoWay}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:196: IsEnabled={Binding SystemSettings.PreviewSettings.EnablePreviewDownsampling}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:205: IsChecked={Binding SystemSettings.PreviewSettings.UsePreviewPercentMode, Mode=TwoWay}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:216: IsVisible={Binding SystemSettings.PreviewSettings.UsePreviewPercentMode, Converter={x:Static BoolConverters.Not}}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:226: Value={Binding SystemSettings.PreviewSettings.PreviewMaxDimension, Mode=TwoWay}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:234: IsVisible={Binding SystemSettings.PreviewSettings.UsePreviewPercentMode}
+BINDING ImgLib.UI/Views/SettingsWindow.axaml:245: Value={Binding SystemSettings.PreviewSettings.PreviewMaxPercent, Mode=TwoWay}
+FILE A96886528EE1991CE716D50F6A166A27B37BB9B5D5D129171EA68715F5D96190 ImgLib.UI/Views/Shared/StateView.axaml
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:26: IsVisible={Binding $parent[shared:StateView].Mode, Converter={x:Static conv:StateModeConverters.IsEmpty}}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:30: Text={Binding $parent[shared:StateView].PrimaryText}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:33: Text={Binding $parent[shared:StateView].SecondaryText}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:38: Content={Binding $parent[shared:StateView].ActionText}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:39: Command={Binding $parent[shared:StateView].ActionCommand}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:40: IsVisible={Binding $parent[shared:StateView].ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:46: IsVisible={Binding $parent[shared:StateView].Mode, Converter={x:Static conv:StateModeConverters.IsLoading}}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:50: Text={Binding $parent[shared:StateView].PrimaryText}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:56: IsVisible={Binding $parent[shared:StateView].Mode, Converter={x:Static conv:StateModeConverters.IsError}}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:60: Text={Binding $parent[shared:StateView].PrimaryText}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:63: Text={Binding $parent[shared:StateView].SecondaryText}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:68: Content={Binding $parent[shared:StateView].ActionText}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:69: Command={Binding $parent[shared:StateView].ActionCommand}
+BINDING ImgLib.UI/Views/Shared/StateView.axaml:70: IsVisible={Binding $parent[shared:StateView].ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}
+FILE 952086D798058A17F2475CD78B77B0CF0D83F202E40ED97E6D67BA8FFCF528F7 ImgLib.UI/Views/ToastView.axaml
+BINDING ImgLib.UI/Views/ToastView.axaml:7: x:DataType=vm:ToastViewModel
+BINDING ImgLib.UI/Views/ToastView.axaml:21: ItemsSource={Binding Messages}
+BINDING ImgLib.UI/Views/ToastView.axaml:33: Opacity={Binding Opacity}
+BINDING ImgLib.UI/Views/ToastView.axaml:65: Data={Binding IconKey, Converter={x:Static conv:IconConverters.KeyToGeometry}}
+BINDING ImgLib.UI/Views/ToastView.axaml:66: Fill={Binding TypeBrush}
+BINDING ImgLib.UI/Views/ToastView.axaml:76: Text={Binding TypeLabel}
+BINDING ImgLib.UI/Views/ToastView.axaml:77: Foreground={Binding TypeBrush}
+BINDING ImgLib.UI/Views/ToastView.axaml:82: Text={Binding Message}
+FILE 15CC9D757DEE0050B17C544692F18C977257B2BE431721B01E8D776658E5C3FE ImgLib.UI/Views/WatermarkDesignView.axaml
 BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:15: x:DataType=vm:WatermarkDesignViewModel
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:40: Opacity={Binding PreviewOpacity}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:43: Source={Binding PreviewImageSource}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:54: TargetObject={Binding #ZoomBorder}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:61: Angle={Binding PreviewAngle}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:65: Source={Binding PreviewImageSource}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:72: IsVisible={Binding PreviewSettingsViewModel.ShowHistogram}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:91: X={Binding HistogramTranslateX}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:92: Y={Binding HistogramTranslateY}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:94: DataContext={Binding HistogramViewModel}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:110: Command={Binding ToggleSettingsPanelCommand}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:120: IsVisible={Binding IsSettingsPanelExpanded}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:127: IsVisible={Binding IsSettingsPanelExpanded, Converter={x:Static BoolConverters.Not}}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:136: IsVisible={Binding IsSettingsPanelExpanded}
-BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:145: DataContext={Binding WatermarkSettingsViewModel}
-FILE E2AB9BBCA5BBC0DA21E2D9DD619B8B9208D4F5E9545CD2F4E6DC66A631A2F25B ImgLib.UI/Views/WatermarkPresetsWindow.axaml
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:45: Opacity={Binding PreviewOpacity}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:48: Source={Binding PreviewImageSource}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:59: TargetObject={Binding #ZoomBorder}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:66: Angle={Binding PreviewAngle}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:70: Source={Binding PreviewImageSource}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:79: IsVisible={Binding PreviewSettingsViewModel.ShowHistogram}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:100: X={Binding HistogramTranslateX}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:101: Y={Binding HistogramTranslateY}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:103: DataContext={Binding HistogramViewModel}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:122: Command={Binding ToggleSettingsPanelCommand}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:135: IsVisible={Binding IsSettingsPanelExpanded}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:144: IsVisible={Binding IsSettingsPanelExpanded, Converter={x:Static BoolConverters.Not}}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:156: IsVisible={Binding IsSettingsPanelExpanded}
+BINDING ImgLib.UI/Views/WatermarkDesignView.axaml:165: DataContext={Binding WatermarkSettingsViewModel}
+FILE 74C17989ACEF905D72194DED9C29BEF82C5FFB4DF795D12B49E909DD5F939C85 ImgLib.UI/Views/WatermarkPresetsWindow.axaml
 BINDING ImgLib.UI/Views/WatermarkPresetsWindow.axaml:16: x:DataType=vm:WatermarkSettingListViewModel
-FILE D051C616B8CA0970A3AFA10EF3F018F52D9D069A5860F0FE1CDFA997F432576B ImgLib.UI/Views/WatermarkSettingListView.axaml
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:9: x:DataType=vm:WatermarkSettingListViewModel
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:25: Command={Binding RefreshListCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:36: IsVisible={Binding HasFiles, Converter={x:Static BoolConverters.Not}}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:40: IsVisible={Binding HasFiles}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:41: ItemsSource={Binding SavedFiles}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:43: x:DataType=models:WatermarkSettingFileEntry
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:52: Text={Binding FileName}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:58: Text={Binding DirectoryName}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:63: Text={Binding SavedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:79: Command={Binding $parent[UserControl].DataContext.LoadWatermarkSettingCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:80: CommandParameter={Binding}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:86: Command={Binding $parent[UserControl].DataContext.RemoveEntryCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:87: CommandParameter={Binding}
-FILE 70CFCB1A58868DCFA227FFA204923D9967AF924F6575EF6E14AE6F0EFF785B19 ImgLib.UI/Views/WatermarkSettingsView.axaml
+FILE AE62F399DBA7B043EA4842E7BD5D62E988C86AE150B782270B205B7972E7BE7F ImgLib.UI/Views/WatermarkSettingListView.axaml
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:10: x:DataType=vm:WatermarkSettingListViewModel
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:34: Command={Binding RefreshListCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:42: IsVisible={Binding HasFiles, Converter={x:Static BoolConverters.Not}}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:48: IsVisible={Binding HasFiles}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:49: ItemsSource={Binding SavedFiles}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:51: x:DataType=models:WatermarkSettingFileEntry
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:60: Text={Binding FileName}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:66: Text={Binding DirectoryName}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:71: Text={Binding SavedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:85: Command={Binding $parent[UserControl].DataContext.LoadWatermarkSettingCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:86: CommandParameter={Binding}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:90: Command={Binding $parent[UserControl].DataContext.RemoveEntryCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingListView.axaml:91: CommandParameter={Binding}
+FILE 0A4F6F289A8CC7EDEAD81ABA7D7487671CD24275DC28E53DB0BD52BA3E65D4A4 ImgLib.UI/Views/WatermarkSettingsView.axaml
 BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:12: x:DataType=vm:WatermarkSettingsViewModel
 BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:32: Value={Binding Settings.Scale, Mode=TwoWay}
 BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:42: SelectedIndex={Binding CornerRadiusPresetIndex, Mode=TwoWay}
@@ -189,57 +227,57 @@ BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:162: ItemsSource={Binding Wa
 BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:163: SelectedIndex={Binding SelectedWatermarkTextIndex, Mode=TwoWay}
 BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:167: x:DataType=models:WatermarkTextItemSettings
 BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:170: Text={Binding DisplayLabel}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:186: Command={Binding AddWatermarkTextCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:192: Command={Binding RemoveWatermarkTextCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:198: Command={Binding MoveWatermarkTextUpCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:204: Command={Binding MoveWatermarkTextDownCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:235: Text={Binding SelectedWatermarkText.Template, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:251: Text={Binding PreviewWatermarkText}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:270: Value={Binding SelectedWatermarkText.FontSizeRatio, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:275: IsChecked={Binding SelectedWatermarkText.Bold, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:295: Value={Binding SelectedWatermarkText.LineSpacing, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:304: IsChecked={Binding SelectedWatermarkText.AutoFitFont, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:319: IsChecked={Binding SelectedWatermarkText.UseAdvancedPositioning, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:334: IsVisible={Binding SelectedWatermarkText.UseAdvancedPositioning, Converter={x:Static BoolConverters.Not}}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:339: SelectedIndex={Binding HorizontalAlignIndex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:351: Value={Binding SelectedWatermarkText.VerticalPosition, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:357: IsVisible={Binding SelectedWatermarkText.UseAdvancedPositioning, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:366: Text={Binding PositionXPercent, StringFormat={}{0}%}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:373: Value={Binding PositionXPercent, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:387: Text={Binding PositionYPercent, StringFormat={}{0}%}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:394: Value={Binding PositionYPercent, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:404: SelectedIndex={Binding AdvancedHAlignIndex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:417: SelectedIndex={Binding AdvancedVAlignIndex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:428: IsChecked={Binding SelectedWatermarkText.RelativeToCanvas, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:439: IsChecked={Binding SelectedWatermarkText.Repeat, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:444: IsVisible={Binding SelectedWatermarkText.Repeat, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:450: Text={Binding SelectedWatermarkText.RepeatSpacingX, StringFormat={}{0:P0}}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:455: Value={Binding SelectedWatermarkText.RepeatSpacingX, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:462: Text={Binding SelectedWatermarkText.RepeatSpacingY, StringFormat={}{0:P0}}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:467: Value={Binding SelectedWatermarkText.RepeatSpacingY, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:476: Text={Binding SelectedWatermarkText.RepeatAngle, StringFormat={}{0}°}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:481: Value={Binding SelectedWatermarkText.RepeatAngle, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:497: SelectedIndex={Binding TextShadowOffsetPresetIndex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:505: IsVisible={Binding IsTextShadowOffsetCustom}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:510: Value={Binding SelectedWatermarkText.ShadowOffsetX, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:516: Value={Binding SelectedWatermarkText.ShadowOffsetY, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:527: SelectedIndex={Binding TextShadowSigmaPresetIndex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:535: IsVisible={Binding IsTextShadowSigmaCustom}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:537: Value={Binding SelectedWatermarkText.ShadowSigma, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:548: Text={Binding SelectedWatermarkText.ShadowColorHex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:549: Background={Binding WatermarkShadowColorBrush}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:562: Text={Binding SelectedWatermarkText.ColorHex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:563: Background={Binding WatermarkColorBrush}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:577: IsChecked={Binding SelectedWatermarkText.ShowBorder, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:593: Text={Binding SelectedWatermarkText.BorderColorHex, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:594: Background={Binding WatermarkBorderColorBrush}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:609: Value={Binding SelectedWatermarkText.BorderWidth, Mode=TwoWay}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:619: DataContext={Binding ImageInfo}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:630: Command={Binding GetExifInfoCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:634: ItemsSource={Binding ExifInfoTree}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:636: ItemsSource={Binding Children}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:636: x:DataType=vm:ExifInfoNode
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:639: Text={Binding Name}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:647: Text={Binding Value}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:665: Command={Binding TriggerPreviewCommand}
-BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:667: Command={Binding SaveWatermarkSettingsCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:187: Command={Binding AddWatermarkTextCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:191: Command={Binding RemoveWatermarkTextCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:195: Command={Binding MoveWatermarkTextUpCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:199: Command={Binding MoveWatermarkTextDownCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:229: Text={Binding SelectedWatermarkText.Template, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:245: Text={Binding PreviewWatermarkText}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:264: Value={Binding SelectedWatermarkText.FontSizeRatio, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:269: IsChecked={Binding SelectedWatermarkText.Bold, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:289: Value={Binding SelectedWatermarkText.LineSpacing, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:298: IsChecked={Binding SelectedWatermarkText.AutoFitFont, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:313: IsChecked={Binding SelectedWatermarkText.UseAdvancedPositioning, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:328: IsVisible={Binding SelectedWatermarkText.UseAdvancedPositioning, Converter={x:Static BoolConverters.Not}}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:333: SelectedIndex={Binding HorizontalAlignIndex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:345: Value={Binding SelectedWatermarkText.VerticalPosition, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:351: IsVisible={Binding SelectedWatermarkText.UseAdvancedPositioning, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:360: Text={Binding PositionXPercent, StringFormat={}{0}%}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:367: Value={Binding PositionXPercent, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:381: Text={Binding PositionYPercent, StringFormat={}{0}%}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:388: Value={Binding PositionYPercent, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:398: SelectedIndex={Binding AdvancedHAlignIndex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:411: SelectedIndex={Binding AdvancedVAlignIndex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:422: IsChecked={Binding SelectedWatermarkText.RelativeToCanvas, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:433: IsChecked={Binding SelectedWatermarkText.Repeat, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:438: IsVisible={Binding SelectedWatermarkText.Repeat, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:444: Text={Binding SelectedWatermarkText.RepeatSpacingX, StringFormat={}{0:P0}}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:449: Value={Binding SelectedWatermarkText.RepeatSpacingX, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:456: Text={Binding SelectedWatermarkText.RepeatSpacingY, StringFormat={}{0:P0}}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:461: Value={Binding SelectedWatermarkText.RepeatSpacingY, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:470: Text={Binding SelectedWatermarkText.RepeatAngle, StringFormat={}{0}°}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:475: Value={Binding SelectedWatermarkText.RepeatAngle, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:491: SelectedIndex={Binding TextShadowOffsetPresetIndex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:499: IsVisible={Binding IsTextShadowOffsetCustom}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:504: Value={Binding SelectedWatermarkText.ShadowOffsetX, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:510: Value={Binding SelectedWatermarkText.ShadowOffsetY, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:521: SelectedIndex={Binding TextShadowSigmaPresetIndex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:529: IsVisible={Binding IsTextShadowSigmaCustom}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:531: Value={Binding SelectedWatermarkText.ShadowSigma, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:542: Text={Binding SelectedWatermarkText.ShadowColorHex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:543: Background={Binding WatermarkShadowColorBrush}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:556: Text={Binding SelectedWatermarkText.ColorHex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:557: Background={Binding WatermarkColorBrush}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:571: IsChecked={Binding SelectedWatermarkText.ShowBorder, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:587: Text={Binding SelectedWatermarkText.BorderColorHex, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:588: Background={Binding WatermarkBorderColorBrush}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:603: Value={Binding SelectedWatermarkText.BorderWidth, Mode=TwoWay}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:613: DataContext={Binding ImageInfo}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:624: Command={Binding GetExifInfoCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:628: ItemsSource={Binding ExifInfoTree}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:630: ItemsSource={Binding Children}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:630: x:DataType=vm:ExifInfoNode
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:633: Text={Binding Name}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:641: Text={Binding Value}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:659: Command={Binding TriggerPreviewCommand}
+BINDING ImgLib.UI/Views/WatermarkSettingsView.axaml:662: Command={Binding SaveWatermarkSettingsCommand}

@@ -4,50 +4,57 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:ImgLib.UI.ViewModels"
     x:DataType="vm:ExportProgressViewModel">
-
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        导出进度视图（任务 6.2）
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.13.4 / §5.13.5；design §2.3.9、§2.4.5。
+        结果表达：成功/失败计数采用「矢量图标 + 文字 + signal.* 语义色」三重表达，
+                  非仅颜色（灰度下凭图标与文字可辨）。
+        可关闭策略：导出进行中隐藏关闭按钮（Dismiss 命令亦兜底拦截），仅允许取消；
+                    导出结束后才出现关闭按钮，避免误关正在进行的任务。
+        材质：进度卡使用 MaterialOverlay 半透明底 + ShadowOverlay 浮层阴影，
+              Reduce Transparency 开启时由可访问性服务覆写为不透明（降级可读）。
+        进度条：Minimum=0 / Maximum=1 / Value=Progress 绑定不变（0..1 语义保持）。
+        尺寸：关闭/取消按钮均 ≥28，关闭按钮补 AutomationProperties.Name。
+        ════════════════════════════════════════════════════════════════════════
+    -->
     <Border
         IsVisible="{Binding IsVisible}"
-        Background="{StaticResource SidebarBg}"
-        BorderBrush="{StaticResource BorderSubtle}"
-        BorderThickness="1"
-        CornerRadius="8"
-        Padding="16,12"
-        MinWidth="320"
-        MaxWidth="420"
-        BoxShadow="0 4 16 #40000000">
+        Classes="progress-card"
+        Background="{DynamicResource MaterialOverlay}">
         <DockPanel>
-            <!-- 顶栏：标题 + 关闭按钮 -->
+            <!-- 顶栏：标题 + 关闭按钮（导出中隐藏） -->
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                <!-- 关闭按钮（导出中隐藏） -->
                 <Button
                     DockPanel.Dock="Right"
                     Command="{Binding DismissCommand}"
                     IsVisible="{Binding !IsExporting}"
-                    Background="Transparent"
-                    BorderThickness="0"
-                    CornerRadius="4"
-                    Height="24"
-                    Width="24"
-                    Padding="0"
-                    Cursor="Hand">
-                    <TextBlock
-                        FontSize="14"
-                        Foreground="{StaticResource TextSecondary}"
-                        Text="✕"
+                    Classes="icon-button"
+                    Width="28"
+                    Height="28"
+                    MinWidth="28"
+                    MinHeight="28"
+                    AutomationProperties.Name="关闭进度">
+                    <Path
+                        Data="{DynamicResource IconXmark}"
+                        Fill="{DynamicResource ContentSecondaryBrush}"
+                        Width="{DynamicResource IconSm}"
+                        Height="{DynamicResource IconSm}"
+                        Stretch="Uniform"
                         VerticalAlignment="Center"
                         HorizontalAlignment="Center" />
                 </Button>
 
                 <!-- 标题 -->
                 <TextBlock
-                    FontSize="14"
-                    FontWeight="SemiBold"
-                    Foreground="{StaticResource TextPrimary}"
+                    Classes="title3"
+                    Foreground="{DynamicResource ContentPrimaryBrush}"
                     Text="图片导出"
                     VerticalAlignment="Center" />
             </DockPanel>
 
-            <!-- 进度条 -->
+            <!-- 进度条：0..1 绑定不变 -->
             <ProgressBar
                 DockPanel.Dock="Top"
                 Minimum="0"
@@ -61,53 +68,65 @@
             <StackPanel DockPanel.Dock="Bottom" Spacing="4">
                 <!-- 状态文本 -->
                 <TextBlock
+                    Classes="callout"
                     Text="{Binding StatusText}"
-                    FontSize="12"
-                    Foreground="{StaticResource TextSecondary}" />
+                    Foreground="{DynamicResource ContentSecondaryBrush}" />
 
                 <!-- 当前文件名 -->
                 <TextBlock
                     IsVisible="{Binding IsExporting}"
                     Text="{Binding CurrentFileName}"
-                    FontSize="11"
-                    Foreground="{StaticResource TextTertiary}"
+                    Classes="footnote"
+                    Foreground="{DynamicResource ContentTertiaryBrush}"
                     TextWrapping="NoWrap"
                     TextTrimming="CharacterEllipsis" />
 
                 <!-- 底部操作栏 -->
                 <DockPanel Margin="0,6,0,0">
-                    <!-- 取消按钮 -->
+                    <!-- 取消按钮（仅导出中可见；secondary 语义，破坏性明确） -->
                     <Button
                         DockPanel.Dock="Right"
                         Command="{Binding CancelExportCommand}"
                         IsVisible="{Binding IsExporting}"
-                        Background="#40EF4444"
-                        BorderThickness="0"
-                        CornerRadius="4"
-                        Padding="12,4"
-                        Cursor="Hand"
-                        Height="28">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="#EF4444"
-                            Text="取消" />
-                    </Button>
+                        Classes="secondary"
+                        Height="28"
+                        MinHeight="28"
+                        Content="取消" />
 
-                    <!-- 成功/失败计数 -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <TextBlock
-                            FontSize="12"
-                            Foreground="#10B981">
-                            <Run Text="✓ " />
-                            <Run Text="{Binding CompletedCount}" />
-                        </TextBlock>
-                        <TextBlock
-                            IsVisible="{Binding HasFailures}"
-                            FontSize="12"
-                            Foreground="#EF4444">
-                            <Run Text="✕ " />
-                            <Run Text="{Binding FailedCount}" />
-                        </TextBlock>
+                    <!-- 成功/失败计数：图标 + 文字 + signal 色（非仅颜色） -->
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Path
+                                Data="{DynamicResource IconCheck}"
+                                Fill="{DynamicResource SignalSuccessBrush}"
+                                Width="{DynamicResource IconSm}"
+                                Height="{DynamicResource IconSm}"
+                                Stretch="Uniform"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Text="{Binding CompletedLabel}"
+                                Classes="callout"
+                                Foreground="{DynamicResource SignalSuccessBrush}"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="4"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding HasFailures}">
+                            <Path
+                                Data="{DynamicResource IconXmark}"
+                                Fill="{DynamicResource SignalErrorBrush}"
+                                Width="{DynamicResource IconSm}"
+                                Height="{DynamicResource IconSm}"
+                                Stretch="Uniform"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Text="{Binding FailedLabel}"
+                                Classes="callout"
+                                Foreground="{DynamicResource SignalErrorBrush}"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
                 </DockPanel>
             </StackPanel>

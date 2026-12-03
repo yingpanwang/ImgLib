@@ -174,6 +174,56 @@ dotnet publish ImgLib.UI/ImgLib.UI.csproj -c Release -r win-x64 -p:PublishAot=tr
 ./tests/Scripts/Run-AotSmoke.ps1 -Configuration Release -RuntimeIdentifier win-x64
 ```
 
+### 一键构建与运行脚本
+
+仓库在 `scripts/` 目录下提供构建/运行脚本，把 debug、release、aot、singlefile 四种模式的 `dotnet` 参数封装为一键命令。统一入口为 `scripts/build.ps1`，另有 8 个薄包装脚本固定「模式 + 意图」并透传其余参数。运行宿主要求 **PowerShell 7+（`pwsh`）**。
+
+| 脚本 | 用途 | 默认模式 / 配置 | 示例 |
+| --- | --- | --- | --- |
+| `scripts/build.ps1` | 统一入口，按 `-Mode` / `-Action` 编排 | 需指定 `-Mode`；`-Action` 默认 `build` | `pwsh -File scripts/build.ps1 -Mode aot -Action build -WhatIf` |
+| `scripts/build-debug.ps1` | 仅构建 Debug | debug / Debug | `pwsh -File scripts/build-debug.ps1` |
+| `scripts/run-debug.ps1` | 构建并运行 Debug | debug / Debug | `pwsh -File scripts/run-debug.ps1` |
+| `scripts/build-release.ps1` | 仅构建 Release | release / Release | `pwsh -File scripts/build-release.ps1` |
+| `scripts/run-release.ps1` | 构建并运行 Release | release / Release | `pwsh -File scripts/run-release.ps1` |
+| `scripts/build-aot.ps1` | Native AOT 发布（11 项参数对齐 CI） | aot / Release | `pwsh -File scripts/build-aot.ps1 -r win-x64` |
+| `scripts/run-aot.ps1` | AOT 发布并运行 | aot / Release | `pwsh -File scripts/run-aot.ps1 -r win-x64` |
+| `scripts/build-singlefile.ps1` | 框架依赖单文件发布（默认 `SelfContained=false`） | singlefile / Release | `pwsh -File scripts/build-singlefile.ps1` |
+| `scripts/run-singlefile.ps1` | 单文件发布并运行 | singlefile / Release | `pwsh -File scripts/run-singlefile.ps1 -SelfContained` |
+
+#### 常用示例
+
+```powershell
+# 构建并运行 Debug
+pwsh -File scripts/run-debug.ps1
+
+# 清理后构建并运行 Release
+pwsh -File scripts/run-release.ps1 --clean
+
+# Native AOT 发布并运行（显式指定 win-x64）
+pwsh -File scripts/run-aot.ps1 -r win-x64
+
+# 自包含单文件发布并运行
+pwsh -File scripts/run-singlefile.ps1 -SelfContained
+
+# 只打印将执行的 dotnet 命令与产物路径（不落盘）
+pwsh -File scripts/build.ps1 -Mode aot -Action build -WhatIf
+
+# 查看完整中文用法
+pwsh -File scripts/build.ps1 --help
+```
+
+> AOT 参数与 `.github/workflows/build.yml:223-240` 的 11 项发布参数逐项一致；框架依赖单文件与 `build.yml:218-220` 的 3 项参数逐项一致。
+
+#### 常见问题（FAQ）
+
+- **执行策略受限**：若提示脚本无法运行，使用 `pwsh -ExecutionPolicy Bypass -File scripts/run-debug.ps1`。脚本不会自行修改 `Set-ExecutionPolicy`。
+- **RID 推断与支持范围**：留空时按当前平台推断为 `win-x64`（Windows）或 `osx-arm64`（macOS），也可用 `-RuntimeIdentifier` / `-r` 显式指定。仅支持这两个已验证 RID；**Linux 未支持**，`linux-x64` 等非法 RID 会以退出码 2 报错。
+- **AOT 工具链要求**：Native AOT 必须在目标平台本机构建，Windows 需 MSVC（Visual Studio 2022“使用 C++ 的桌面开发”，经 `vswhere` 探测），macOS 需 Xcode/Clang；**不支持跨平台 AOT**，跨平台请求以退出码 3 拒绝。
+- **singlefile 默认框架依赖**：默认 `SelfContained=false`，目标机需安装 .NET 8 运行时；需要免装运行时可用 `-SelfContained` 切换为自包含。
+- **无桌面环境**：`ImgLib.UI` 为桌面程序，运行需图形环境。无桌面（SSH/CI）时构建可以成功但界面无法显示，请勿据此误判构建失败。
+- **`--no-build` 与 `--clean`**：二者互斥，同时使用会以退出码 2 报错；`--no-build` 且产物缺失时以退出码 5 报错。
+- **退出码**：`0` 成功/帮助；`2` 参数错误；`3` 前置校验失败；`4` 构建/发布失败；`5` 产物缺失/运行失败。
+
 ---
 
 ## Roadmap

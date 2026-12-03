@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using Avalonia.Styling;
 
 namespace ImgLib.UI.Tests.TestUtilities;
 
@@ -13,6 +14,9 @@ internal static class TestResourcePalette
 {
     private static readonly object SyncRoot = new();
 
+    /// <summary>
+    /// 兼容旧键补齐：既有 40+ 用例依赖此行为，保持“仅补齐缺失键、不覆盖”的语义不变。
+    /// </summary>
     public static void Ensure()
     {
         if (Application.Current is not { } application)
@@ -38,6 +42,22 @@ internal static class TestResourcePalette
             Add(resources, "InputBg", "#F9FAFB");
             Add(resources, "InputBorder", "#D1D5DB");
         }
+    }
+
+    /// <summary>
+    /// 按语义键补齐：优先尝试加载真实主题令牌（任务 2.1 产物）；
+    /// 若尚未落地，语义键由 <see cref="ThemeTestHost"/> 的内存降级表按 Light/Dark 提供。
+    /// 说明：本方法刻意不向应用资源注入“平铺语义键”，以免同名兼容键（如 legacy flat <c>AccentBrush</c>）
+    /// 遮蔽主题化取值、导致双变体断言失效；语义键的变体解析统一由 <see cref="ThemeTestHost"/> 负责。
+    /// 幂等且并发安全。
+    /// </summary>
+    public static void EnsureSemanticPalette()
+    {
+        if (Application.Current is null)
+            return;
+
+        // 有真实主题则加载；否则下游读取走降级表（见 ThemeTestHost.TryGetBrush）。
+        ThemeTestHost.TryLoadRealTheme();
     }
 
     private static void Add(IResourceDictionary resources, string key, string colorHex)

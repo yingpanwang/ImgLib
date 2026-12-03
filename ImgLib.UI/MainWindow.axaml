@@ -9,13 +9,49 @@
     xmlns:vm="using:ImgLib.UI.ViewModels"
     xmlns:models="using:ImgLib.UI.Models"
     xmlns:conv="using:ImgLib.UI.Converters"
-    Title="ImgLib"
+    Title="{Binding WindowTitle}"
     d:DesignHeight="650"
     d:DesignWidth="800"
     x:DataType="vm:MainWindowViewModel"
     mc:Ignorable="d">
 
-    <!-- ═══ DataTemplates: ViewModel → View 映射 ═══ -->
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        主窗口骨架（任务组 4 [B2]）— 菜单栏 / 顶部工具栏 / 导航 rail / 工作区
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.9 / §5.10；design §2.3.3 / §2.3.4 / §2.4.1 / §2.4.2 / §2.6 B2。
+        菜单顺序采用桌面惯例：App / File / Edit / View / [应用特定] / Window / Help。
+          · App   ：设置…（spec §5.9.1：设置位于应用菜单）
+          · File  ：打开目录 / 导出当前图片 / 批量导出
+          · Edit  ：标准编辑项（由系统文本控件提供，此处禁用透出、不隐藏）
+          · View  ：显示/隐藏侧边栏、显示/隐藏工具栏
+          · 图片  ：应用特定菜单（导入图片禁用占位 + 水印预设）
+          · Window：最小化 / 缩放（窗口级能力，由 code-behind 调窗口 API）
+          · Help  ：关于 / 帮助
+        说明（OQ-5 待用户确认）：不改造 Windows 自绘标题栏，保留系统窗口控件。
+        颜色一律引用语义令牌（DynamicResource），深浅色切换生效；菜单/导航无 emoji，改用矢量图标。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ═══ 本地样式：导航选中态强调（背景 + 图标/文字强调）；B1 落地后 nav-rail/nav-item 可复用其基样式 ═══ -->
+    <Window.Styles>
+        <!-- 导航项选中背景 -->
+        <Style Selector="Border.nav-item.selected">
+            <Setter Property="Background" Value="{DynamicResource SelectedBg}" />
+        </Style>
+        <!-- 选中项图标强调 -->
+        <Style Selector="Path.nav-icon.selected">
+            <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <!-- 选中项文字强调 -->
+        <Style Selector="TextBlock.nav-label.selected">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <!-- 导航按钮悬停反馈 -->
+        <Style Selector="Button.nav-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBg}" />
+        </Style>
+    </Window.Styles>
 
     <Grid>
         <Grid.RowDefinitions>
@@ -24,34 +60,196 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- ═══ Menu Bar ═══ -->
+        <!-- ═══ Menu Bar（Row 0）═══ -->
         <Border Grid.Row="0"
-                Background="{StaticResource SidebarBg}"
-                BorderBrush="{StaticResource BorderSubtle}"
+                Background="{DynamicResource SurfaceRaisedBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="2,0">
             <Menu>
-                <MenuItem Header="菜单">
-                    <MenuItem Command="{Binding OpenRootFolderCommand}" Header="打开目录" />
-                    <Separator />
-                    <MenuItem Command="{Binding OpenWatermarkPresetsCommand}" Header="水印预设" />
-                    <Separator />
-                    <MenuItem Command="{Binding OpenSettingsCommand}" Header="设置 ⚙" />
+                <!-- App 菜单：标题随平台在 code-behind 设定（macOS 显示应用名，其余用通用标题） -->
+                <MenuItem x:Name="AppMenu" Header="App">
+                    <MenuItem x:Name="SettingsMenuItem"
+                              Command="{Binding OpenSettingsCommand}"
+                              Header="设置…">
+                        <MenuItem.Icon>
+                            <Path Data="{DynamicResource IconSettings}"
+                                  Width="{DynamicResource IconSm}" Height="{DynamicResource IconSm}"
+                                  Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
                 </MenuItem>
-                <MenuItem Header="导入">
-                    <MenuItem Header="导入图片" />
-                    <Separator/>
-                    <MenuItem Header="导入水印预设"/>
-                </MenuItem>
-                <MenuItem Header="导出">
-                    <MenuItem Command="{Binding ExportCurrentCommand}" Header="导出当前图片" />
+
+                <!-- File 菜单：打开目录 / 导出当前 / 批量导出 -->
+                <MenuItem Header="File">
+                    <MenuItem x:Name="OpenFolderMenuItem"
+                              Command="{Binding OpenRootFolderCommand}"
+                              Header="打开目录">
+                        <MenuItem.Icon>
+                            <Path Data="{DynamicResource IconFolderOpen}"
+                                  Width="{DynamicResource IconSm}" Height="{DynamicResource IconSm}"
+                                  Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
                     <Separator />
-                    <MenuItem Command="{Binding ExportBatchCommand}" Header="批量导出" />
+                    <MenuItem x:Name="ExportCurrentMenuItem"
+                              Command="{Binding ExportCurrentCommand}"
+                              Header="导出当前图片">
+                        <MenuItem.Icon>
+                            <Path Data="{DynamicResource IconExport}"
+                                  Width="{DynamicResource IconSm}" Height="{DynamicResource IconSm}"
+                                  Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Command="{Binding ExportBatchCommand}" Header="批量导出">
+                        <MenuItem.Icon>
+                            <Path Data="{DynamicResource IconExport}"
+                                  Width="{DynamicResource IconSm}" Height="{DynamicResource IconSm}"
+                                  Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
+                <!-- Edit 菜单：标准编辑项透出（由系统文本控件实现，禁用而非隐藏） -->
+                <MenuItem Header="Edit">
+                    <MenuItem Header="撤销" IsEnabled="False" />
+                    <MenuItem Header="重做" IsEnabled="False" />
+                    <Separator />
+                    <MenuItem Header="剪切" IsEnabled="False" />
+                    <MenuItem Header="复制" IsEnabled="False" />
+                    <MenuItem Header="粘贴" IsEnabled="False" />
+                    <MenuItem Header="全选" IsEnabled="False" />
+                </MenuItem>
+
+                <!-- View 菜单：侧边栏 / 工具栏显隐 -->
+                <MenuItem Header="View">
+                    <MenuItem Command="{Binding ToggleSidebarCommand}" Header="显示/隐藏侧边栏">
+                        <MenuItem.Icon>
+                            <Path Data="{DynamicResource IconImage}"
+                                  Width="{DynamicResource IconSm}" Height="{DynamicResource IconSm}"
+                                  Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Command="{Binding ToggleToolbarCommand}" Header="显示/隐藏工具栏" />
+                </MenuItem>
+
+                <!-- 应用特定菜单：图片（导入图片为既有空悬项，按 spec 禁用而非隐藏；水印预设复用既有命令） -->
+                <MenuItem Header="图片">
+                    <MenuItem Header="导入图片" IsEnabled="False" />
+                    <Separator />
+                    <MenuItem Command="{Binding OpenWatermarkPresetsCommand}" Header="水印预设…">
+                        <MenuItem.Icon>
+                            <Path Data="{DynamicResource IconWrench}"
+                                  Width="{DynamicResource IconSm}" Height="{DynamicResource IconSm}"
+                                  Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+
+                <!-- Window 菜单：最小化 / 缩放（code-behind 调窗口 API） -->
+                <MenuItem Header="Window">
+                    <MenuItem Header="最小化" Click="OnMinimizeClick" />
+                    <MenuItem Header="缩放" Click="OnZoomClick" />
+                </MenuItem>
+
+                <!-- Help 菜单：关于 / 帮助 -->
+                <MenuItem Header="Help">
+                    <MenuItem Header="关于 ImgLib" Click="OnAboutClick" />
+                    <MenuItem Header="帮助" Click="OnHelpClick" />
                 </MenuItem>
             </Menu>
         </Border>
 
-        <!-- ═══ Main Content ═══ -->
+        <!-- ═══ 顶部工具栏（Row 1）：导航 / 次级 / 主操作 ≤3 组，导出尾侧 primary ═══
+             高度 44、图标 20、间距 8（Space8 栅格）；背景克制，仅功能层可用材质。
+             约束：工具栏每项命令均在菜单栏存在（spec §5.9.2 / §7.5）。 -->
+        <Border x:Name="MainToolbar"
+                Grid.Row="1"
+                Classes="toolbar"
+                Background="{DynamicResource SurfaceRaisedBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="0,0,0,1"
+                Height="44"
+                Padding="{DynamicResource Space8}"
+                IsVisible="{Binding IsToolbarVisible}">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <!-- 组1：导航（侧边栏显隐 / 打开目录） -->
+                <StackPanel Grid.Column="0"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            VerticalAlignment="Center">
+                    <Button Classes="icon-button toolbar"
+                            Width="28" Height="28"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="4"
+                            Command="{Binding ToggleSidebarCommand}"
+                            AutomationProperties.Name="显示/隐藏侧边栏"
+                            ToolTip.Tip="显示/隐藏侧边栏">
+                        <Path Data="{DynamicResource IconImage}"
+                              Width="{DynamicResource IconMd}" Height="{DynamicResource IconMd}"
+                              Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                    </Button>
+                    <Button Classes="icon-button toolbar"
+                            Width="28" Height="28"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="4"
+                            Command="{Binding OpenRootFolderCommand}"
+                            AutomationProperties.Name="打开目录"
+                            ToolTip.Tip="打开目录">
+                        <Path Data="{DynamicResource IconFolderOpen}"
+                              Width="{DynamicResource IconMd}" Height="{DynamicResource IconMd}"
+                              Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                    </Button>
+                </StackPanel>
+
+                <!-- 组2：次级/溢出（水印预设 / 设置），右对齐承接主操作 -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <Button Classes="icon-button toolbar"
+                            Width="28" Height="28"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="4"
+                            Command="{Binding OpenWatermarkPresetsCommand}"
+                            AutomationProperties.Name="水印预设"
+                            ToolTip.Tip="水印预设">
+                        <Path Data="{DynamicResource IconWrench}"
+                              Width="{DynamicResource IconMd}" Height="{DynamicResource IconMd}"
+                              Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                    </Button>
+                    <Button Classes="icon-button toolbar"
+                            Width="28" Height="28"
+                            Background="Transparent"
+                            BorderThickness="0"
+                            Padding="4"
+                            Command="{Binding OpenSettingsCommand}"
+                            AutomationProperties.Name="设置"
+                            ToolTip.Tip="设置">
+                        <Path Data="{DynamicResource IconSettings}"
+                              Width="{DynamicResource IconMd}" Height="{DynamicResource IconMd}"
+                              Stretch="Uniform" Fill="{DynamicResource ContentSecondaryBrush}" />
+                    </Button>
+                </StackPanel>
+
+                <!-- 组3：主操作（导出）尾侧 primary prominent -->
+                <Button Grid.Column="2"
+                        Classes="primary"
+                        Command="{Binding ExportCurrentCommand}"
+                        Content="导出"
+                        Height="28"
+                        VerticalAlignment="Center"
+                        Margin="8,0,0,0"
+                        AutomationProperties.Name="导出当前图片"
+                        ToolTip.Tip="导出当前图片" />
+            </Grid>
+        </Border>
+
+        <!-- ═══ Main Content（Row 2）═══ -->
         <Grid x:Name="ContentGrid" Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -60,50 +258,62 @@
                 <ColumnDefinition Width="6*" />
             </Grid.ColumnDefinitions>
 
-            <!-- ═══ Left: Navigation Bar ═══ -->
-            <Border Grid.Column="0"
-                    Background="{StaticResource SidebarBg}"
-                    BorderBrush="{StaticResource BorderSubtle}"
+            <!-- ═══ Left: Navigation rail ═══
+                 标签 ≥11pt（Subheadline 令牌）；emoji → 矢量图标（IconBrush/IconImage/IconExport/IconWrench）；
+                 明确选中态（背景 + 图标/文字强调）；补 AutomationProperties.Name；图标配文字标签。
+                 NavigationItem.Key 语义保持不变，仅 Icon 呈现来源改为语义图标资源键。 -->
+            <Border x:Name="NavRail"
+                    Grid.Column="0"
+                    Classes="nav-rail"
+                    Background="{DynamicResource SurfaceRaisedBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
                     BorderThickness="0,0,1,0">
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled"
                               VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding NavigationItems}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <StackPanel Spacing="2" Margin="4,6" />
+                                <StackPanel Spacing="4" Margin="6,8" />
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="models:NavigationItem">
-                                <Border
-                                    Background="{Binding IsSelected, Converter={x:Static conv:NavConverters.BoolToSelectedBg}}"
-                                    CornerRadius="8">
-                                    <Button
-                                        Command="{Binding $parent[Window].DataContext.NavigateCommand}"
-                                        CommandParameter="{Binding}"
-                                        Background="Transparent"
-                                        BorderThickness="0"
-                                        CornerRadius="8"
-                                        Cursor="Hand"
-                                        Padding="4,8"
-                                        HorizontalContentAlignment="Center">
-                                        <Button.Styles>
-                                            <Style Selector="Button:pointerover">
-                                                <Setter Property="Background" Value="{StaticResource HoverBg}" />
-                                            </Style>
-                                        </Button.Styles>
+                                <Border Classes="nav-item"
+                                        Classes.selected="{Binding IsSelected}"
+                                        CornerRadius="{DynamicResource RadiusControl}"
+                                        Margin="0,1">
+                                    <Button Classes="nav-button nav-item"
+                                            Command="{Binding $parent[Window].DataContext.NavigateCommand}"
+                                            CommandParameter="{Binding}"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            CornerRadius="{DynamicResource RadiusControl}"
+                                            Cursor="Hand"
+                                            Padding="8,8"
+                                            HorizontalContentAlignment="Center"
+                                            AutomationProperties.Name="{Binding Name}"
+                                            ToolTip.Tip="{Binding Name}">
                                         <StackPanel Orientation="Vertical"
                                                     HorizontalAlignment="Center"
                                                     Spacing="2">
-                                            <TextBlock Text="{Binding Icon}"
-                                                       FontSize="20"
-                                                       HorizontalAlignment="Center" />
-                                            <TextBlock Text="{Binding Name}"
-                                                       FontSize="9"
-                                                       Foreground="{StaticResource TextSecondary}"
+                                            <!-- 矢量图标：Icon 保存语义图标资源键，经转换器解析为 Geometry；解析失败安全返回空 -->
+                                            <Path Classes="nav-icon"
+                                                  Classes.selected="{Binding IsSelected}"
+                                                  Data="{Binding Icon, Converter={x:Static conv:IconConverters.KeyToGeometry}}"
+                                                  Width="{DynamicResource IconMd}"
+                                                  Height="{DynamicResource IconMd}"
+                                                  Stretch="Uniform"
+                                                  HorizontalAlignment="Center"
+                                                  Fill="{DynamicResource ContentSecondaryBrush}" />
+                                            <!-- 导航标签：subheadline（11pt，满足 ≥11pt 要求） -->
+                                            <TextBlock Classes="subheadline nav-label"
+                                                       Classes.selected="{Binding IsSelected}"
+                                                       Text="{Binding Name}"
+                                                       Foreground="{DynamicResource ContentSecondaryBrush}"
                                                        HorizontalAlignment="Center"
                                                        TextWrapping="Wrap"
-                                                       TextAlignment="Center" />
+                                                       TextAlignment="Center"
+                                                       MaxWidth="72" />
                                         </StackPanel>
                                     </Button>
                                 </Border>
@@ -116,7 +326,7 @@
             <!-- ═══ Left-Middle: Image List ═══ -->
             <Border x:Name="ImageListBorder"
                     Grid.Column="1"
-                    Background="{StaticResource SidebarBg}">
+                    Background="{DynamicResource SurfaceRaisedBrush}">
                 <v:ImgListBoxView DataContext="{Binding ImgListBoxViewModel}" />
             </Border>
 
@@ -126,15 +336,13 @@
                           ResizeDirection="Columns"
                           Background="Transparent" />
 
-            <!-- ═══ Right: Workspace Area ═══ -->
-            <Border Grid.Column="3"
-                    Background="{StaticResource ContentBg}"
+            <!-- ═══ Right: Workspace Area ═══
+                 工作区切换动效由 code-behind 以 Motion 令牌配置（Reduce Motion 时降级即时）；
+                 不在切换间插入固定延时，避免 >150ms 空白闪烁（spec §4.1.2）。 -->
+            <Border x:Name="WorkspaceHost"
+                    Grid.Column="3"
+                    Background="{DynamicResource SurfaceBaseBrush}"
                     Opacity="{Binding WorkspaceOpacity}">
-                <Border.Transitions>
-                    <Transitions>
-                        <DoubleTransition Property="Opacity" Duration="0:0:0.15" Easing="CubicEaseOut" />
-                    </Transitions>
-                </Border.Transitions>
                 <ContentControl Content="{Binding ActiveWorkspace}">
                     <ContentControl.DataTemplates>
                         <DataTemplate x:DataType="vm:WatermarkDesignViewModel">

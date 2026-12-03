@@ -1,0 +1,73 @@
+<UserControl
+    x:Class="ImgLib.UI.Views.Shared.StateView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:shared="using:ImgLib.UI.Views.Shared"
+    xmlns:conv="using:ImgLib.UI.Converters">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        统一空 / 加载 / 错误状态视图（StateView）— 任务 6.7
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.15.4 / §7.8；design §2.3.10、§2.4.7。
+        结构：一个可复用控件，通过 Mode 参数切换 empty/loading/error 三态；
+              每态由「矢量图标 + 主文案 + 次文案 + 引导动作」组成，颜色/字号全部引用
+              样式类与语义令牌，禁止裸色（StaticColorScan 白名单外不得出现字面 hex）。
+        非仅颜色：三态各自有独立矢量图标与文案，灰度/色觉障碍下仍可凭形状与文字区分。
+        动效：加载态为静态呈现（不依赖旋转动画），天然满足 Reduce Motion 降级要求。
+        可访问：引导动作使用 secondary 按钮，命中区 28 高、可获得键盘焦点。
+        说明：$parent[shared:StateView] 指回本控件，读取其 StyledProperty（Mode/文案/命令）；
+              Mode 为 StyledProperty，变化时绑定自动重算，故无需额外通知逻辑。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+    <Panel>
+        <!-- ───────────── 空状态：邀请下一步 ───────────── -->
+        <StackPanel
+            Classes="empty-state"
+            IsVisible="{Binding $parent[shared:StateView].Mode, Converter={x:Static conv:StateModeConverters.IsEmpty}}">
+            <Path Classes="empty-state-icon" Data="{DynamicResource IconFolderOpen}" />
+            <TextBlock
+                Classes="empty-state-title"
+                Text="{Binding $parent[shared:StateView].PrimaryText}" />
+            <TextBlock
+                Classes="empty-state-caption"
+                Text="{Binding $parent[shared:StateView].SecondaryText}"
+                TextWrapping="Wrap"
+                MaxWidth="360" />
+            <Button
+                Classes="secondary"
+                Content="{Binding $parent[shared:StateView].ActionText}"
+                Command="{Binding $parent[shared:StateView].ActionCommand}"
+                IsVisible="{Binding $parent[shared:StateView].ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+
+        <!-- ───────────── 加载状态：即时且静态可退化 ───────────── -->
+        <StackPanel
+            Classes="loading-state"
+            IsVisible="{Binding $parent[shared:StateView].Mode, Converter={x:Static conv:StateModeConverters.IsLoading}}">
+            <Path Classes="empty-state-icon" Data="{DynamicResource IconInfo}" />
+            <TextBlock
+                Classes="loading-state-text"
+                Text="{Binding $parent[shared:StateView].PrimaryText}" />
+        </StackPanel>
+
+        <!-- ───────────── 错误状态：图标 + 文案 + 重试入口 ───────────── -->
+        <StackPanel
+            Classes="error-state"
+            IsVisible="{Binding $parent[shared:StateView].Mode, Converter={x:Static conv:StateModeConverters.IsError}}">
+            <Path Classes="error-state-icon" Data="{DynamicResource IconWarning}" />
+            <TextBlock
+                Classes="error-state-title"
+                Text="{Binding $parent[shared:StateView].PrimaryText}" />
+            <TextBlock
+                Classes="error-state-caption"
+                Text="{Binding $parent[shared:StateView].SecondaryText}"
+                TextWrapping="Wrap"
+                MaxWidth="360" />
+            <Button
+                Classes="secondary"
+                Content="{Binding $parent[shared:StateView].ActionText}"
+                Command="{Binding $parent[shared:StateView].ActionCommand}"
+                IsVisible="{Binding $parent[shared:StateView].ActionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+    </Panel>
+</UserControl>

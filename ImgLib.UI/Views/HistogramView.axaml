@@ -9,62 +9,70 @@
     d:DesignWidth="200"
     x:DataType="vm:HistogramViewModel"
     mc:Ignorable="d">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        数据可视化专用色组（例外声明，勿混入 UI signal 语义）
+        ────────────────────────────────────────────────────────────────────────
+        依据：tasks.md 5.4；spec §5.12.4；design §2.4.4 风险④（color.md「一色一义」）。
+        说明：下方 R/G/B 图例与三条直方图路径使用固定的数据通道色（红/绿/蓝），
+              这是“数据可视化专用色”，语义上等同于直方图通道本身，不属于产品 UI 的
+              signal 状态色（成功/警告/错误/信息）。它们由 StaticColorScan 数据色白名单
+              按文件精确放行；同文件其它装饰色（如加载遮罩/文字）必须走语义令牌，不得裸写。
+        例外仅此三色：#FF5252（R）、#69F0AE（G）、#448AFF（B）。
+        ════════════════════════════════════════════════════════════════════════
+    -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- 图例 -->
+        <!-- 图例：字号归入 Caption（10，≥10pt 下限）；R/G/B 文字使用数据通道色（数据可视化例外） -->
         <StackPanel Orientation="Horizontal" Spacing="8" Grid.Row="0" Margin="0,0,0,4">
             <StackPanel Orientation="Horizontal" Spacing="3">
                 <Border Width="12" Height="12" Background="#FF5252" CornerRadius="2"/>
-                <TextBlock Text="R" FontSize="9" FontWeight="SemiBold" Foreground="#FF5252" VerticalAlignment="Center"/>
+                <TextBlock Text="R" Classes="caption" Foreground="#FF5252" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="3">
                 <Border Width="12" Height="12" Background="#69F0AE" CornerRadius="2"/>
-                <TextBlock Text="G" FontSize="9" FontWeight="SemiBold" Foreground="#69F0AE" VerticalAlignment="Center"/>
+                <TextBlock Text="G" Classes="caption" Foreground="#69F0AE" VerticalAlignment="Center"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="3">
                 <Border Width="12" Height="12" Background="#448AFF" CornerRadius="2"/>
-                <TextBlock Text="B" FontSize="9" FontWeight="SemiBold" Foreground="#448AFF" VerticalAlignment="Center"/>
+                <TextBlock Text="B" Classes="caption" Foreground="#448AFF" VerticalAlignment="Center"/>
             </StackPanel>
         </StackPanel>
 
         <!-- 直方图绘制区域 -->
         <Border Grid.Row="1" ClipToBounds="True">
             <Grid>
-                <!-- 加载指示器 -->
+                <!-- 加载指示：原白色旋转菱形改为标准 loading-state（矢量图标 + 文案）。
+                     以居中的小尺寸浮块呈现（不整体拉伸），背景走 SurfaceOverlay 语义令牌（不透明回退）。 -->
                 <Border
                     IsVisible="{Binding IsLoading}"
-                    Background="#40000000"
-                    HorizontalAlignment="Stretch"
-                    VerticalAlignment="Stretch">
-                    <StackPanel
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Spacing="4">
+                    Background="{DynamicResource SurfaceOverlayBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource RadiusControl}"
+                    Padding="{DynamicResource Space12}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center">
+                    <StackPanel Classes="loading-state">
+                        <!-- 矢量加载指示（IconClock）：替代原白色旋转菱形，轻量即时、无位移动画 -->
+                        <Path
+                            Data="{DynamicResource IconClock}"
+                            Fill="{DynamicResource ContentSecondaryBrush}"
+                            Width="{DynamicResource IconMd}"
+                            Height="{DynamicResource IconMd}"
+                            Stretch="Uniform"
+                            HorizontalAlignment="Center" />
                         <TextBlock
-                            Text="加载中..."
-                            FontSize="10"
-                            Foreground="#FFFFFF"
-                            HorizontalAlignment="Center"/>
-                        <Border
-                            Width="16"
-                            Height="16"
-                            CornerRadius="2">
-                            <Border.Background>
-                                <SolidColorBrush Color="#FFFFFF">
-                                    <SolidColorBrush.Transform>
-                                        <RotateTransform Angle="45"/>
-                                    </SolidColorBrush.Transform>
-                                </SolidColorBrush>
-                            </Border.Background>
-                        </Border>
+                            Classes="loading-state-text"
+                            Text="加载中..." />
                     </StackPanel>
                 </Border>
 
-                <!-- B 通道直方图 (放在底层) -->
+                <!-- B 通道直方图 (放在底层)：Stroke/Fill 为数据可视化专用色（见文件头例外声明） -->
                 <Path
                     Data="{Binding HistogramData.BPath}"
                     Fill="#100080FF"

@@ -7,7 +7,7 @@
     xmlns:vm="using:ImgLib.UI.ViewModels"
     xmlns:views="using:ImgLib.UI.Views"
     Title="水印预设"
-    Width="520"
+    Width="560"
     Height="500"
     MinWidth="400"
     MinHeight="300"
@@ -15,14 +15,35 @@
     CanResize="True"
     x:DataType="vm:WatermarkSettingListViewModel"
     mc:Ignorable="d">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        水印预设窗口（任务 6.4）
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.14.4 / §7.3；design §2.4.6。
+        结构：顶部标题/说明 + 预设列表（复用 WatermarkSettingListView）+ 底部关闭按钮；
+              列表空状态与按钮命中区在子视图内统一处理，本窗口仅承载外壳与令牌化说明文字。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- 顶部标题与说明 -->
+        <StackPanel Grid.Row="0" Spacing="4" Margin="16,16,16,8">
+            <TextBlock
+                Classes="title2"
+                Text="水印预设"
+                Foreground="{DynamicResource ContentPrimaryBrush}" />
+            <TextBlock
+                Classes="footnote"
+                Text="选择已保存的水印设置加载到当前面板，或删除不再需要的预设。"
+                Foreground="{DynamicResource ContentTertiaryBrush}"
+                TextWrapping="Wrap" />
+        </StackPanel>
 
-    <Grid RowDefinitions="*,Auto">
         <!-- 预设列表内容区 -->
-        <views:WatermarkSettingListView Grid.Row="0" />
+        <views:WatermarkSettingListView Grid.Row="1" />
 
         <!-- 底部关闭按钮 -->
         <Button
-            Grid.Row="1"
+            Grid.Row="2"
             Classes="secondary"
             Margin="16,12,16,16"
             HorizontalAlignment="Right"

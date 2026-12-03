@@ -15,129 +15,149 @@
     x:DataType="vm:WatermarkDesignViewModel"
     mc:Ignorable="d">
     <Grid ColumnDefinitions="*,Auto">
-        <!-- ═══ Image Preview Area ═══ -->
+        <!-- ═══ 预览画布：单一签名元素（OQ-1/OQ-9 默认决策，待用户确认）═══
+             采用克制的“画廊装裱”：细 matte 边距（Space16）+ 极轻外框（1px BorderSubtle）+ 面板圆角，
+             背景用 SurfaceSunken（井区），内部画布 SurfaceBase；其余区域保持安静，把大胆只花在此处。 -->
         <Border Grid.Column="0"
-                Background="#FAFAFA"
-                BorderBrush="{StaticResource BorderSubtle}"
-                BorderThickness="0"
-                Padding="0">
-            <Grid Name="PreviewGrid">
-                <paz:ZoomBorder
-                    EnablePan="True"
-                    PanButton="Left"
-                    Name="ZoomBorder"
-                    Stretch="None"
-                    ZoomSpeed="1.2"
-                    ClipToBounds="True"
-                    Focusable="True"
-                    VerticalAlignment="Stretch"
-                    EnableGestureRotation="True"
-                    IsHitTestVisible="True"
-                    HorizontalAlignment="Stretch">
-                    <Image
-                        Name="PreviewImage"
-                        Margin="5,5"
-                        Opacity="{Binding PreviewOpacity}"
-                        DockPanel.Dock="Top"
-                        RenderTransformOrigin="0.5,0.5"
-                        Source="{Binding PreviewImageSource}">
-                        <Image.Transitions>
-                            <Transitions>
-                                <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut" />
-                            </Transitions>
-                        </Image.Transitions>
-                        <Image.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="重置">
-                                    <i:Interaction.Behaviors>
-                                        <EventTrigger EventName="Click">
-                                            <CallMethodAction MethodName="ResetMatrix" TargetObject="{Binding #ZoomBorder}"/>
-                                        </EventTrigger>
-                                    </i:Interaction.Behaviors>
-                                </MenuItem>
-                            </ContextMenu>
-                        </Image.ContextMenu>
-                        <Image.RenderTransform>
-                            <RotateTransform Angle="{Binding PreviewAngle}" />
-                        </Image.RenderTransform>
-                    </Image>
-                    <i:Interaction.Behaviors>
-                        <li:ResetOnSourceChangedBehavior Source="{Binding PreviewImageSource}"/>
-                    </i:Interaction.Behaviors>
-                </paz:ZoomBorder>
-
-                <!-- ═══ 悬浮直方图 (可拖拽) ═══ -->
-                <Border
-                    Name="HistogramOverlay"
-                    IsVisible="{Binding PreviewSettingsViewModel.ShowHistogram}"
-                    Background="#E6191919"
-                    BorderBrush="#40000000"
+                Background="{DynamicResource SurfaceSunkenBrush}"
+                Padding="{DynamicResource Space16}">
+            <Border Background="{DynamicResource SurfaceBaseBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
                     BorderThickness="1"
-                    CornerRadius="8"
-                    Padding="8"
-                    Margin="12"
-                    HorizontalAlignment="Left"
-                    VerticalAlignment="Top"
-                    Width="200"
-                    Height="140"
-                    Cursor="Hand"
-                    ZIndex="10"
-                    PointerPressed="OnHistogramPointerPressed"
-                    PointerMoved="OnHistogramPointerMoved"
-                    PointerReleased="OnHistogramPointerReleased"
-                    PointerCaptureLost="OnHistogramPointerReleased">
-                    <Border.RenderTransform>
-                        <TranslateTransform
-                            X="{Binding HistogramTranslateX}"
-                            Y="{Binding HistogramTranslateY}" />
-                    </Border.RenderTransform>
-                    <v:HistogramView DataContext="{Binding HistogramViewModel}" />
-                </Border>
+                    CornerRadius="{DynamicResource RadiusPanel}"
+                    ClipToBounds="True">
+                <Grid Name="PreviewGrid">
+                    <paz:ZoomBorder
+                        EnablePan="True"
+                        PanButton="Left"
+                        Name="ZoomBorder"
+                        Stretch="None"
+                        ZoomSpeed="1.2"
+                        ClipToBounds="True"
+                        Focusable="True"
+                        VerticalAlignment="Stretch"
+                        EnableGestureRotation="True"
+                        IsHitTestVisible="True"
+                        HorizontalAlignment="Stretch">
+                        <Image
+                            Name="PreviewImage"
+                            Margin="{DynamicResource Space8}"
+                            Opacity="{Binding PreviewOpacity}"
+                            DockPanel.Dock="Top"
+                            RenderTransformOrigin="0.5,0.5"
+                            Source="{Binding PreviewImageSource}">
+                            <Image.Transitions>
+                                <Transitions>
+                                    <DoubleTransition Property="Opacity" Duration="0:0:0.25" Easing="CubicEaseOut" />
+                                </Transitions>
+                            </Image.Transitions>
+                            <Image.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="重置">
+                                        <i:Interaction.Behaviors>
+                                            <EventTrigger EventName="Click">
+                                                <CallMethodAction MethodName="ResetMatrix" TargetObject="{Binding #ZoomBorder}"/>
+                                            </EventTrigger>
+                                        </i:Interaction.Behaviors>
+                                    </MenuItem>
+                                </ContextMenu>
+                            </Image.ContextMenu>
+                            <Image.RenderTransform>
+                                <RotateTransform Angle="{Binding PreviewAngle}" />
+                            </Image.RenderTransform>
+                        </Image>
+                        <i:Interaction.Behaviors>
+                            <li:ResetOnSourceChangedBehavior Source="{Binding PreviewImageSource}"/>
+                        </i:Interaction.Behaviors>
+                    </paz:ZoomBorder>
 
-                <!-- ═══ 展开/收起设置面板按钮 ═══ -->
-                <Button
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Center"
-                    Width="28"
-                    Height="80"
-                    Margin="0,0,0,0"
-                    Padding="0"
-                    Background="#E9060606"
-                    BorderBrush="#25000000"
-                    BorderThickness="1,0,0,1"
-                    CornerRadius="6,0,0,6"
-                    Cursor="Hand"
-                    Command="{Binding ToggleSettingsPanelCommand}"
-                    ToolTip.Tip="切换设置面板"
-                    ZIndex="5">
-                    <Panel>
-                        <TextBlock
-                            Text="❮"
-                            FontSize="14"
-                            Foreground="{StaticResource TextSecondary}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            IsVisible="{Binding IsSettingsPanelExpanded}" />
-                        <TextBlock
-                            Text="❯"
-                            FontSize="14"
-                            Foreground="{StaticResource TextSecondary}"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            IsVisible="{Binding IsSettingsPanelExpanded, Converter={x:Static BoolConverters.Not}}" />
-                    </Panel>
-                </Button>
-            </Grid>
+                    <!-- ═══ 悬浮直方图 (可拖拽) ═══
+                         原深色半透明底（裸色 #E6191919）改为 SurfaceOverlay 语义令牌（不透明回退，
+                         Reduce Transparency 时可读）+ 浮层阴影；数据色由 HistogramView 内部自行声明。 -->
+                    <Border
+                        Name="HistogramOverlay"
+                        IsVisible="{Binding PreviewSettingsViewModel.ShowHistogram}"
+                        Background="{DynamicResource SurfaceOverlayBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource RadiusOverlay}"
+                        BoxShadow="{DynamicResource ShadowOverlay}"
+                        Padding="8"
+                        Margin="12"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Width="200"
+                        Height="140"
+                        Cursor="Hand"
+                        ZIndex="10"
+                        AutomationProperties.Name="直方图浮层"
+                        PointerPressed="OnHistogramPointerPressed"
+                        PointerMoved="OnHistogramPointerMoved"
+                        PointerReleased="OnHistogramPointerReleased"
+                        PointerCaptureLost="OnHistogramPointerReleased">
+                        <Border.RenderTransform>
+                            <TranslateTransform
+                                X="{Binding HistogramTranslateX}"
+                                Y="{Binding HistogramTranslateY}" />
+                        </Border.RenderTransform>
+                        <v:HistogramView DataContext="{Binding HistogramViewModel}" />
+                    </Border>
+
+                    <!-- ═══ 展开/收起设置面板按钮：功能层语义色（原裸色 #E9060606）+ 28×28 命中区 + 可访问名；
+                         chevron 由 emoji 矢量化（IconChevronLeft/Right），随面板展开状态切换。 ═══ -->
+                    <Button
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Width="28"
+                        Height="80"
+                        MinWidth="28"
+                        MinHeight="28"
+                        Margin="0,0,0,0"
+                        Padding="0"
+                        Background="{DynamicResource SurfaceRaisedBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1,0,0,1"
+                        CornerRadius="6,0,0,6"
+                        Cursor="Hand"
+                        Command="{Binding ToggleSettingsPanelCommand}"
+                        AutomationProperties.Name="切换设置面板"
+                        ToolTip.Tip="切换设置面板"
+                        ZIndex="5">
+                        <Panel>
+                            <Path
+                                Data="{DynamicResource IconChevronLeft}"
+                                Fill="{DynamicResource ContentSecondaryBrush}"
+                                Width="{DynamicResource IconSm}"
+                                Height="{DynamicResource IconSm}"
+                                Stretch="Uniform"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding IsSettingsPanelExpanded}" />
+                            <Path
+                                Data="{DynamicResource IconChevronRight}"
+                                Fill="{DynamicResource ContentSecondaryBrush}"
+                                Width="{DynamicResource IconSm}"
+                                Height="{DynamicResource IconSm}"
+                                Stretch="Uniform"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding IsSettingsPanelExpanded, Converter={x:Static BoolConverters.Not}}" />
+                        </Panel>
+                    </Button>
+                </Grid>
+            </Border>
         </Border>
 
-        <!-- ═══ Settings Panel (右侧栏，展开时推开预览) ═══ -->
+        <!-- ═══ Settings Panel (右侧栏，展开时以独立列推开预览，不遮挡预览) ═══
+             内边距由离群 Padding=5 改为 Space12 栅格；宽度仍保持 380；
+             显隐过渡引用 MotionBase 动效令牌（Reduce Motion 时降级为即时）。 -->
         <Border
             Grid.Column="1"
             IsVisible="{Binding IsSettingsPanelExpanded}"
-            Background="{StaticResource PanelBg}"
-            BorderBrush="{StaticResource BorderSubtle}"
+            Background="{DynamicResource SurfaceRaisedBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
             BorderThickness="1,0,0,0"
-            Padding="5"
+            Padding="{DynamicResource Space12}"
             Width="380"
             MinWidth="320"
             MaxWidth="480">

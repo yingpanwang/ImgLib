@@ -1,0 +1,527 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:auto="using:Avalonia.Automation">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        基础控件样式（Controls）— B1 构建的可复用控件主题
+        ────────────────────────────────────────────────────────────────────────
+        依据：tasks.md 任务组 3（3.1–3.7）；spec §5.4 / §5.5 / §5.6 / §5.15 / §7.2–7.4 / §7.6 / §7.8；
+              design §2.3.1–2.3.8、§2.6 B1。
+        本文件由 App.axaml 以 StyleInclude 合并进 Application.Styles（紧随 FluentTheme 与 Typography），
+        所有视图只通过「样式类 + 语义令牌」复用，禁止自行重定义颜色（spec §4.4.3）。
+        注意：本文件属于「样式层」，不得出现裸 hex（#RRGGBB / #AARRGGBB）；颜色一律 DynamicResource 引用令牌。
+
+        ────────────────────────────────────────────────────────────────────────
+        按钮分级矩阵（3.1，design §2.3.2）
+        ────────────────────────────────────────────────────────────────────────
+          样式类        语义角色                       视觉形态             每视图数量
+          primary       主操作 / 默认按钮（Enter）     强调底 + 强调底前景   1–2 个 prominent
+          secondary     次要操作 / 取消 / 文字按钮     透明底 + 强调色描边   其余
+          toolbar       工具栏无边框图标（可带文字）   透明底 + 内容色图标   按分组
+          icon-button   仅图标命中区（关闭/排序等）     透明底 28×28         按需
+          link          文字链（Debug 等）             无边框强调色文字      按需
+        关键约束：以样式而非尺寸区分主次；统一高度 28；图标按钮固定 28×28、最小 ≥20×20；
+                  破坏性操作不使用 primary（design §2.3.2「Role」）。
+
+        统一状态矩阵（所有按钮共享）：
+          :pointerover  → 悬停反馈（primary 走 accent.hover，其余走语义悬停底 SurfaceHoverBrush）
+          :pressed      → 按下反馈（primary 走 accent.pressed，其余走语义选中底 SurfaceSelectedBrush）
+          :focus/:focus-visible → 2px 焦点环（见 Styles/Focus.axaml，FocusRingBrush 与强调色区分）
+          :disabled     → ContentDisabledBrush 前景，可读不可聚焦（Opacity 保持可辨）
+
+        焦点与强调色区分策略（3.6）：强调色 AccentBrush 表达「可操作/选中」；焦点环 FocusRingBrush 为
+        派生深蓝（design §2.2.3），两者色相/明度不同，键盘 Tab 时焦点环清晰可辨，不与主操作填充混淆。
+
+        图标基座约定（3.7）：图标以 StreamGeometry（Themes/Icons.axaml）编译期加载，AOT 安全；
+        尺寸档位 IconSm=16 / IconMd=20（工具栏默认）/ IconLg=28；Path 的 Data 绑定图标几何资源，
+        Fill/Foreground 绑定 content.* 语义键。仅图标按钮默认 28×28，并须通过
+        AutomationProperties.Name 提供可访问名称（spec §5.5.3 / §7.3）。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ═══════════ 全局基座：窗口字体与背景（原 App.axaml 内联样式迁移至此）═══════════
+         字体栈按平台优先（OQ-8）：Windows Segoe UI 系、macOS SF/PingFang，最后 Inter 兜底；
+         背景使用语义令牌 SurfaceBaseBrush，随深浅外观切换（原硬编码 #FFFFFF 移除）。 -->
+    <Style Selector="Window">
+        <Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI, -apple-system, SF Pro Text, PingFang SC, Microsoft YaHei UI, Inter" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceBaseBrush}" />
+    </Style>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         3.1 按钮：primary（主操作 / 默认按钮）
+         ─────────────────────────────────────────────────────────────────────
+         突出样式：强调底 AccentBrush + 强调底前景 AccentOnBrush（对比度由令牌保证）。
+         状态：hover=AccentHover、pressed=AccentPressed、disabled=SurfaceSunken+ContentDisabled。
+         保持对 PART_ContentPresenter 模板部件的选择器依赖不变（FluentTheme 模板约定）。
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentOnBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentOnBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentPressedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentOnBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ContentDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </Style>
+
+    <!-- ═══════════ 3.1 按钮：secondary（次要 / 取消 / 文字按钮）═══════════
+         描边样式：透明底 + AccentBrush 边框 + AccentBrush 文字。
+         状态：hover=SurfaceHover 底 + AccentHover 边框、pressed=SurfaceSelected 底 + AccentPressed 边框。
+         文字次按钮（加载/删除/+添加/↑下移）统一用本类并保持最小高 28，视觉仍可用小号字（Subheadline）。 -->
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentPressedBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentPressedBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource ContentDisabledBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </Style>
+
+    <!-- ═══════════ 3.1 按钮：toolbar（工具栏无边框图标，可带文字）═══════════
+         透明底 + 内容色图标（默认图标 20 = IconMd），悬停/按下走语义底；
+         在 44 高工具栏内保持 28 高命中区（design §2.3.3）。 -->
+    <Style Selector="Button.toolbar">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource ContentDisabledBrush}" />
+        </Style>
+    </Style>
+
+    <!-- ═══════════ 3.1 / 3.7 按钮：icon-button（仅图标，固定 28×28）═══════════
+         命中区固定 28×28（最小 20×20），内边距 0，图标居中；须配合 AutomationProperties.Name。
+         悬停/按下走语义底，禁用降为 ContentDisabled。 -->
+    <Style Selector="Button.icon-button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="20" />
+        <Setter Property="MinHeight" Value="20" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
+        </Style>
+        <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource ContentDisabledBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+    </Style>
+
+    <!-- ═══════════ 3.1 按钮：link（文字链，Debug 现有）═══════════
+         无边框强调色文字，左对齐；保留最小高 28 以满足文字按钮命中区（spec §5.6.3）。 -->
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource ContentDisabledBrush}" />
+        </Style>
+    </Style>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         3.2 输入控件：文本框 / 下拉 / 数值 / 开关
+         ─────────────────────────────────────────────────────────────────────
+         统一外观：SurfaceSunken 底、BorderStrong 边框、RadiusControl 圆角、高度 28；
+         focus=AccentBrush 边框 + 焦点环（Focus.axaml）；error=SignalError 边框（界面内即时提示，非模态）；
+         disabled=ContentDisabled + 降透明度但保持可读。保持 PART_BorderElement 模板部件选择器。
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <Style Selector="TextBox">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Style Selector="^:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+        </Style>
+    </Style>
+    <!-- 文本框错误态：通过样式类 error 触发（SignalError 边框 + 文案由视图就近提示） -->
+    <Style Selector="TextBox.error /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource SignalErrorBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Style Selector="^:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+    </Style>
+    <Style Selector="ComboBox.error /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource SignalErrorBrush}" />
+    </Style>
+
+    <Style Selector="NumericUpDown">
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceSunkenBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="8,0" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontSize" Value="13" />
+        <Style Selector="^:focus /template/ Border#PART_BorderElement">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+    </Style>
+    <Style Selector="NumericUpDown.error /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource SignalErrorBrush}" />
+    </Style>
+
+    <Style Selector="ToggleSwitch">
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontSize" Value="13" />
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+    </Style>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         3.3 列表与卡片：ListBox / ListBoxItem / img-card
+         ─────────────────────────────────────────────────────────────────────
+         选中持久高亮 + 悬停反馈 + 焦点环（Focus.axaml 统一注入）；卡片用 SurfaceRaised 底、
+         BorderSubtle 边框、RadiusCard 圆角；缩略图占位用 ThumbPlaceholderBg 令牌避免空白闪烁。
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+
+    <Style Selector="ListBoxItem">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="4,2" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="MinHeight" Value="28" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+        </Style>
+        <Style Selector="^:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource AccentPressedBrush}" />
+        </Style>
+    </Style>
+
+    <!-- 卡片：img-card 用 SurfaceRaised / BorderSubtle / RadiusCard（design §2.3.5） -->
+    <Style Selector="Border.img-card">
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+    <!-- 缩略图占位：加载前用 ThumbPlaceholderBg 令牌占位，圆角与卡片同心 -->
+    <Style Selector="Border.thumb-placeholder">
+        <Setter Property="Background" Value="{DynamicResource ThumbPlaceholderBg}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         3.4 菜单与 Tab：Menu / MenuItem / TabItem（含 nav-rail / nav-item 预留）
+         ─────────────────────────────────────────────────────────────────────
+         菜单背景用 SurfaceRaised（去除裸色 #F7F8FA）；MenuItem 字号 13、栅格间距、焦点/禁用；
+         TabItem 选中/悬停用语义色令牌；nav-rail/nav-item 供设置窗口多窗格（任务 6.3）复用。
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <Style Selector="Menu">
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="Padding" Value="4,2" />
+    </Style>
+
+    <Style Selector="MenuItem">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_HeaderPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource ContentDisabledBrush}" />
+        </Style>
+    </Style>
+
+    <Style Selector="TabItem">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource ContentDisabledBrush}" />
+        </Style>
+        <!-- 活动指示：选中项底部指示条使用强调色（spec §5.14.3） -->
+        <Style Selector="^:selected /template/ Border#PART_SelectedPipe">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        </Style>
+    </Style>
+
+    <!-- ═══════════ 预留：设置窗口多窗格导航（nav-rail / nav-item，任务 6.3 复用）═══════════
+         左窗格 ListBox 承载区域列表：行高 32、标签 ≥11pt、选中走语义选中底 + 强调色文字。 -->
+    <Style Selector="ListBox.nav-rail">
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="Padding" Value="8" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="ListBoxItem.nav-item">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
+        <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentPressedBrush}" />
+        </Style>
+    </Style>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         3.5 Toast / 进度卡 / 空·加载·错误三态
+         ─────────────────────────────────────────────────────────────────────
+         toast：卡片最小宽 280、Space12 内边距、关闭按钮 ≥28×28 可聚焦（AutomationProperties.Name）；
+         progress-card：最小宽 320、取消按钮可聚焦；三态样式类统一图标+文案+引导动作语言。
+         动效：进入淡入使用 MotionBase 令牌（视图侧 Transitions），Reduce Motion 由 AccessibilityPreferences
+               降级为即时/轻淡入（时长令牌覆写为 0）；此处仅约束形态，不影响降级能力。
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <Style Selector="Border.toast">
+        <Setter Property="MinWidth" Value="280" />
+        <Setter Property="MaxWidth" Value="400" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="Padding" Value="{DynamicResource Space12}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowOverlay}" />
+    </Style>
+
+    <!-- Toast 关闭按钮：命中区 ≥28×28、可聚焦、提供可访问名称 -->
+    <Style Selector="Button.toast-close">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinWidth" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="auto:AutomationProperties.Name" Value="关闭通知" />
+        <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}" />
+        </Style>
+    </Style>
+
+    <!-- 进度卡：最小宽 320、浮层阴影；取消按钮默认可聚焦（沿用 secondary 类） -->
+    <Style Selector="Border.progress-card">
+        <Setter Property="MinWidth" Value="320" />
+        <Setter Property="MaxWidth" Value="420" />
+        <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPanel}" />
+        <Setter Property="Padding" Value="{DynamicResource Space16}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowOverlay}" />
+    </Style>
+
+    <!-- 空状态：内容居中、邀请下一步（引导按钮可聚焦） -->
+    <Style Selector="StackPanel.empty-state">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="Path.empty-state-icon">
+        <Setter Property="Fill" Value="{DynamicResource ContentTertiaryBrush}" />
+        <Setter Property="Width" Value="{DynamicResource IconLg}" />
+        <Setter Property="Height" Value="{DynamicResource IconLg}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.empty-state-title">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.empty-state-caption">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentTertiaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- 加载状态：轻量、即时出现（MotionBase 淡入可被 Reduce Motion 降级为静态） -->
+    <Style Selector="StackPanel.loading-state">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="TextBlock.loading-state-text">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- 错误状态：图标 + 文案 + 重试入口，非仅颜色（SignalError 语义色） -->
+    <Style Selector="StackPanel.error-state">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="Path.error-state-icon">
+        <Setter Property="Fill" Value="{DynamicResource SignalErrorBrush}" />
+        <Setter Property="Width" Value="{DynamicResource IconLg}" />
+        <Setter Property="Height" Value="{DynamicResource IconLg}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.error-state-title">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.error-state-caption">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource ContentTertiaryBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+
+    <!-- ═══════════ 其余基础控件（自 App.axaml 迁移，保持既有观感）═══════════ -->
+    <Style Selector="GridSplitter">
+        <Setter Property="Background" Value="{DynamicResource BorderSubtleBrush}" />
+    </Style>
+
+    <Style Selector="TreeView">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="TreeViewItem">
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style Selector="CheckBox">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MinHeight" Value="28" />
+    </Style>
+
+    <Style Selector="ScrollViewer">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+</Styles>

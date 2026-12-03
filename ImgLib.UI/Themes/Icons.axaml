@@ -1,0 +1,73 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        矢量图标资源（Icons）— 统一 24×24 viewbox 的语义图标几何
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.5 / §7.6；design §2.3.11（emoji → 矢量语义名映射）。
+        方案：以 StreamGeometry（编译期几何）表达图标，AOT/裁剪安全；不使用第三方图标字体。
+        用法：<Path Data="{DynamicResource IconImage}" Fill="{DynamicResource ContentSecondaryBrush}"
+                    Width="{DynamicResource IconMd}" Height="{DynamicResource IconMd}" />
+        风格：统一 1.5–2px 视觉重量的实心剪影；颜色不写死，由使用处绑定 content.* 语义键，
+              随深浅色自适应；仅图标控件须补 AutomationProperties.Name。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- 导航·水印设计：画笔/水印 -->
+    <StreamGeometry x:Key="IconBrush">M14.5 3.5 L20.5 9.5 L9 21 L3 21 L3 15 Z</StreamGeometry>
+
+    <!-- 导航·图片浏览 / 图片信息·图片 -->
+    <StreamGeometry x:Key="IconImage">M3 5 H21 V19 H3 Z M5 17 L9 12 L12.5 16 L15.5 13 L19 17 Z</StreamGeometry>
+
+    <!-- 导航·批量导出：带向上箭头的导出盒 -->
+    <StreamGeometry x:Key="IconExport">M3 15 H5 V19 H19 V15 H21 V21 H3 Z M11 3 H13 V11 H16 L12 15 L8 11 H11 Z</StreamGeometry>
+
+    <!-- 导航·调试：扳手 -->
+    <StreamGeometry x:Key="IconWrench">M21 6 L18 3 L13 8 L16 11 Z M11 10 L3 18 L6 21 L14 13 Z</StreamGeometry>
+
+    <!-- 设置：齿轮（简化） -->
+    <StreamGeometry x:Key="IconSettings">M12 8 A4 4 0 1 1 11.99 8 Z M10.5 2 H13.5 L14 5 L16 6 L18.5 4.5 L20.5 7.5 L18.5 9.5 L19 12 L21.5 13.5 L20 17 L17 16.5 L15 19 L15 22 H9 L9 19 L7 16.5 L4 17 L2.5 13.5 L5 12 L5.5 9.5 L3.5 7.5 L5.5 4.5 L8 6 L10 5 Z</StreamGeometry>
+
+    <!-- 列表空状态：打开的文件夹 -->
+    <StreamGeometry x:Key="IconFolderOpen">M3 6 H10 L12 8 H18 V11 H6 L3 19 Z M6 19 L9 12 H22 L19 19 Z</StreamGeometry>
+
+    <!-- 文件夹（关闭态） -->
+    <StreamGeometry x:Key="IconFolder">M3 6 H10 L12 8 H21 V19 H3 Z</StreamGeometry>
+
+    <!-- 折叠面板：左/右箭头 -->
+    <StreamGeometry x:Key="IconChevronLeft">M15 5 L17 7 L11 12 L17 17 L15 19 L8 12 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronRight">M9 5 L15 12 L9 19 L7 17 L11 12 L7 7 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronUp">M5 15 L7 17 L12 11 L17 17 L19 15 L12 8 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconChevronDown">M5 9 L7 7 L12 13 L17 7 L19 9 L12 16 Z</StreamGeometry>
+
+    <!-- 关闭 / 删除（Toast 关闭、进度关闭） -->
+    <StreamGeometry x:Key="IconXmark">M6 4 L12 10 L18 4 L20 6 L14 12 L20 18 L18 20 L12 14 L6 20 L4 18 L10 12 L4 6 Z</StreamGeometry>
+
+    <!-- 对勾（Toast 成功、导出选中） -->
+    <StreamGeometry x:Key="IconCheck">M9.5 17.5 L4 12 L5.5 10.5 L9.5 14.5 L18.5 5.5 L20 7 Z</StreamGeometry>
+
+    <!-- 警告（三角感叹） -->
+    <StreamGeometry x:Key="IconWarning">M12 3 L22 20 H2 Z M11 9 H13 V14 H11 Z M11 16 H13 V18 H11 Z</StreamGeometry>
+
+    <!-- 信息（圆形） -->
+    <StreamGeometry x:Key="IconInfo">M12 2 A10 10 0 1 1 11.99 2 Z M11 10 H13 V18 H11 Z M11 6 H13 V8 H11 Z</StreamGeometry>
+
+    <!-- 图片信息·归档 -->
+    <StreamGeometry x:Key="IconArchive">M3 4 H21 V8 H3 Z M4 9 H20 V20 H4 Z M9 12 H15 V14 H9 Z</StreamGeometry>
+
+    <!-- 图片信息·日期 -->
+    <StreamGeometry x:Key="IconCalendar">M3 5 H21 V21 H3 Z M6 2 H8 V6 H6 Z M16 2 H18 V6 H16 Z M5 9 H19 V11 H5 Z</StreamGeometry>
+
+    <!-- 图片信息·时间 -->
+    <StreamGeometry x:Key="IconClock">M12 2 A10 10 0 1 1 11.99 2 Z M11 6 H13 V13 H17 V15 H11 Z</StreamGeometry>
+
+    <!-- 删除（垃圾桶） -->
+    <StreamGeometry x:Key="IconTrash">M9 3 H15 L15 5 H19 V7 H5 V5 H9 Z M6 8 H18 L17 21 H7 Z M10 11 V18 H11.5 V11 Z M12.5 11 V18 H14 V11 Z</StreamGeometry>
+
+    <!-- 新增（加号） -->
+    <StreamGeometry x:Key="IconPlus">M11 4 H13 V11 H20 V13 H13 V20 H11 V13 H4 V11 H11 Z</StreamGeometry>
+
+    <!-- 上移 / 下移（箭头） -->
+    <StreamGeometry x:Key="IconArrowUp">M12 3 L19 10 L17.5 11.5 L13 7 V21 H11 V7 L6.5 11.5 L5 10 Z</StreamGeometry>
+    <StreamGeometry x:Key="IconArrowDown">M12 21 L5 14 L6.5 12.5 L11 17 V3 H13 V17 L17.5 12.5 L19 14 Z</StreamGeometry>
+</ResourceDictionary>

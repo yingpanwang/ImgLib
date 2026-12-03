@@ -17,13 +17,21 @@ public sealed partial class ExportProgressViewModel : ViewModelBase
 
     // 既有绑定语义保持不变：CompletedCount 只表示真实成功数，不包含失败或取消。
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CompletedLabel))]
     public partial int CompletedCount { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasFailures))]
+    [NotifyPropertyChangedFor(nameof(FailedLabel))]
     public partial int FailedCount { get; set; }
 
     public bool HasFailures => FailedCount > 0;
+
+    // 结果文案（非仅颜色的文字承载）：与图标 + signal 语义色共同表达成功/失败计数。
+    // 保持既有 Count 绑定语义不变，仅为视图提供可直接显示的标签文本。
+    public string CompletedLabel => $"成功 {CompletedCount}";
+
+    public string FailedLabel => $"失败 {FailedCount}";
 
     /// <summary>当前正在并行处理的文件数</summary>
     [ObservableProperty]

@@ -48,7 +48,8 @@ public partial class SettingsWindowViewModel : ViewModelBase
     {
         try
         {
-            ClearThumbnailCacheButtonText = "⭕";
+            // 清理期间用纯文字反馈（不使用 emoji 功能性符号，符合回退红线）。
+            ClearThumbnailCacheButtonText = "清理中…";
 
             await Task.Delay(Random.Shared.Next(500, 5000)).ContinueWith((delayTask) =>
             {

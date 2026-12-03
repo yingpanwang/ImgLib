@@ -32,7 +32,7 @@ public sealed partial class ToastViewModel : ViewModelBase
     /// 显示一条通知。可在任意线程调用：非 UI 线程只会把强类型请求 Post 到 UI 线程，
     /// 实际的 Messages.Add 永远发生在 UI 上下文。
     /// </summary>
-    public void ShowMessage(string message, ToastType type = ToastType.Info, int durationMs = 3000)
+    public void ShowMessage(string message, ToastType type = ToastType.Info, int durationMs = 4000)
     {
         if (Dispatcher.UIThread.CheckAccess())
         {
@@ -183,6 +183,12 @@ public sealed partial class ToastMessage : ObservableObject
     public partial string Message { get; set; } = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Icon))]
+    [NotifyPropertyChangedFor(nameof(IconKey))]
+    [NotifyPropertyChangedFor(nameof(TypeColor))]
+    [NotifyPropertyChangedFor(nameof(TypeLabel))]
+    [NotifyPropertyChangedFor(nameof(SignalBrushKey))]
+    [NotifyPropertyChangedFor(nameof(TypeBrush))]
     public partial ToastType Type { get; set; } = ToastType.Info;
 
     [ObservableProperty]
@@ -200,6 +206,13 @@ public sealed partial class ToastMessage : ObservableObject
     /// <summary>是否已请求关闭，用于手动/自动关闭竞争的幂等判定。</summary>
     internal bool IsCloseRequested { get; set; }
 
+    // ══════════════════════════════════════════════════════════════════════
+    //  旧成员（emoji / 裸色字符串）：为公共 API 兼容保留，不删除。
+    //  新视图不再直接使用它们，改由下方图标键 + 语义画刷 + 文字标签共同呈现，
+    //  以保证灰度下仍可凭「矢量图标 + 文字」区分类型（spec §5.15.2 / design §2.3.8）。
+    // ══════════════════════════════════════════════════════════════════════
+
+    /// <summary>【兼容保留】旧 emoji 图标；新视图改用 <see cref="IconKey"/>。</summary>
     public string Icon => Type switch
     {
         ToastType.Success => "✓",
@@ -208,6 +221,7 @@ public sealed partial class ToastMessage : ObservableObject
         _ => "ℹ"
     };
 
+    /// <summary>【兼容保留】旧裸色字符串；新视图改用 <see cref="TypeBrush"/>。</summary>
     public string TypeColor => Type switch
     {
         ToastType.Success => "#10B981",
@@ -215,4 +229,55 @@ public sealed partial class ToastMessage : ObservableObject
         ToastType.Error => "#EF4444",
         _ => "#3B82F6"
     };
+
+    // ══════════════════════════════════════════════════════════════════════
+    //  新增兼容成员：以“资源键 / 语义画刷 / 文字标签”替代 emoji 与裸色，
+    //  不破坏旧属性，视图侧通过转换器把图标键解析为矢量几何。
+    // ══════════════════════════════════════════════════════════════════════
+
+    /// <summary>类型对应的矢量图标资源键（Themes/Icons.axaml 的 StreamGeometry 键名）。</summary>
+    public string IconKey => Type switch
+    {
+        ToastType.Success => "IconCheck",
+        ToastType.Warning => "IconWarning",
+        ToastType.Error => "IconXmark",
+        _ => "IconInfo"
+    };
+
+    /// <summary>类型对应的语义信号画刷资源键（signal.*，含 Light/Dark 双变体）。</summary>
+    public string SignalBrushKey => Type switch
+    {
+        ToastType.Success => "SignalSuccessBrush",
+        ToastType.Warning => "SignalWarningBrush",
+        ToastType.Error => "SignalErrorBrush",
+        _ => "SignalInfoBrush"
+    };
+
+    /// <summary>类型文字标签，保证灰度/色觉障碍下仍可仅凭文字区分四种类型。</summary>
+    public string TypeLabel => Type switch
+    {
+        ToastType.Success => "成功",
+        ToastType.Warning => "警告",
+        ToastType.Error => "错误",
+        _ => "信息"
+    };
+
+    /// <summary>
+    /// 直接暴露的语义画刷（design §2.4.7 风险②：字符串键→Brush 的兼容做法之一）。
+    /// 从当前应用主题按信号键解析；解析不到时回退为中性灰，保证不抛异常且始终可渲染。
+    /// </summary>
+    public IBrush TypeBrush => ResolveSignalBrush(SignalBrushKey);
+
+    private static IBrush ResolveSignalBrush(string key)
+    {
+        if (Avalonia.Application.Current is { } app
+            && app.TryGetResource(key, app.ActualThemeVariant, out object? value)
+            && value is IBrush brush)
+        {
+            return brush;
+        }
+
+        // 兜底：中性灰（非 hex 字面量，且仅作运行期降级，不参与静态扫描）。
+        return new SolidColorBrush(Colors.Gray);
+    }
 }

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using ImgLib.UI.Services;
+using ImgLib.UI.Services.Accessibility;
 using ImgLib.UI.Services.Export;
 using ImgLib.UI.ViewModels;
 using ImgLib.UI.ViewModels.Design;
@@ -15,6 +16,9 @@ namespace ImgLib.UI
         /// <summary>应用级服务容器；保留引用以便退出时统一释放长期存活的单例订阅。</summary>
         private IServiceProvider? _serviceProvider;
 
+        /// <summary>可访问性偏好服务（内部类型）；保留引用以在主题切换时重新下发降级资源。</summary>
+        private PlatformAccessibilityPreferences? _accessibilityPreferences;
+
         public override void Initialize()
         {
             AvaloniaXamlLoader.Load(this);
@@ -22,6 +26,9 @@ namespace ImgLib.UI
 
         public override void OnFrameworkInitializationCompleted()
         {
+            // 启动期装配可访问性偏好：读取系统设置并向应用资源下发降级令牌（Reduce Motion/Transparency）。
+            // 先于任何窗口创建，确保首帧即按降级策略呈现。
+            InitializeAccessibilityPreferences();
 
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
@@ -55,6 +62,33 @@ namespace ImgLib.UI
             }
 
             base.OnFrameworkInitializationCompleted();
+        }
+
+        /// <summary>
+        /// 初始化可访问性偏好服务：读取平台设置并把 Reduce Motion/Transparency 的降级令牌下发到应用资源；
+        /// 订阅偏好变化与主题切换，及时重新下发（材质不透明回退需按当前外观解析 SurfaceOverlayBrush）。
+        /// 服务本身为内部类型，不在公共 API 暴露。
+        /// </summary>
+        private void InitializeAccessibilityPreferences()
+        {
+            if (Application.Current is not { } application)
+            {
+                return;
+            }
+
+            var preferences = PlatformAccessibilityPreferences.CreateDefault();
+            _accessibilityPreferences = preferences;
+
+            // 首次下发：以当前实际主题解析材质不透明回退色。
+            AccessibilityResourceApplicator.Apply(preferences, application.Resources, application.ActualThemeVariant);
+
+            // 系统设置变化（用户切换减少动态/透明度）时重新下发。
+            preferences.PreferencesChanged += (_, _) =>
+                AccessibilityResourceApplicator.Apply(preferences, application.Resources, application.ActualThemeVariant);
+
+            // 外观切换时材质不透明回退色需按新主题重新解析。
+            application.ActualThemeVariantChanged += (_, _) =>
+                AccessibilityResourceApplicator.Apply(preferences, application.Resources, application.ActualThemeVariant);
         }
 
         /// <summary>应用退出：释放长期存活单例的订阅，避免 Messenger 保留已退出对象。</summary>

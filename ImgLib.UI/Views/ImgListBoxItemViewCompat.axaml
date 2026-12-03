@@ -12,40 +12,41 @@
  <Design.DataContext>
 		 		<vmd:Design_ImgListBoxItemViewCompatViewModel/>
  </Design.DataContext>
-				 <!-- Card: subtle border + white bg for visibility, ListBoxItem handles hover/selected -->
+				 <!-- 卡片：弹性宽度（移除原 MinWidth=380，改 HorizontalAlignment=Stretch），
+				      窄窗口下不产生横向溢出；背景保持 Transparent 以让 ListBoxItem 的
+				      选中持久高亮透出；边框/圆角引用语义令牌（BorderSubtle / RadiusCard）。 -->
 				 <Border
 					Padding="10,10,24,10"
-					MinWidth="380"
+					HorizontalAlignment="Stretch"
 					Background="Transparent"
-					BorderBrush="{StaticResource BorderSubtle}"
+					BorderBrush="{DynamicResource BorderSubtleBrush}"
 					BorderThickness="1"
-					CornerRadius="8">
+					CornerRadius="{DynamicResource RadiusCard}">
 						<Grid ColumnDefinitions="100,*" ColumnSpacing="10">
 
-							<!-- 缩略图 -->
+							<!-- 缩略图：固定 100×82 宽高比 + 圆角；加载前用 ThumbPlaceholderBg 令牌占位，避免空白闪烁 -->
 							<Border
 							Width="100"
 							Height="82"
-							CornerRadius="6"
+							CornerRadius="{DynamicResource RadiusControl}"
 							ClipToBounds="True"
-							Background="{StaticResource ThumbPlaceholderBg}">
+							Background="{DynamicResource ThumbPlaceholderBg}">
 
 								<Image
 								Stretch="UniformToFill"
 								Source="{Binding ImageSource^}" />
 							</Border>
 
-							<!-- 信息区 -->
+							<!-- 信息区：文件名用 Headline，类型/日期用 Subheadline（次要信息走 content.secondary，对比度达标） -->
 							<StackPanel
 							Grid.Column="1"
 							VerticalAlignment="Center"
-							Spacing="5">
+							Spacing="4">
 
-								<!-- 文件名 -->
+								<!-- 文件名：长文件名以 CharacterEllipsis 省略，最多两行，不破坏布局 -->
 								<TextBlock
-								FontSize="13"
-								FontWeight="SemiBold"
-								Foreground="{StaticResource TextPrimary}"
+								Classes="headline"
+								Foreground="{DynamicResource ContentPrimaryBrush}"
 								Text="{Binding FileName}"
 								TextTrimming="CharacterEllipsis"
 								MaxLines="2" />
@@ -53,12 +54,12 @@
 								<!-- 类型 -->
 								<StackPanel Orientation="Horizontal" Spacing="6">
 									<TextBlock
-									FontSize="11.5"
-									Foreground="{StaticResource TextSecondary}"
+									Classes="subheadline"
+									Foreground="{DynamicResource ContentSecondaryBrush}"
 									Text="类型" />
 									<TextBlock
-									FontSize="11.5"
-									Foreground="{StaticResource TextPrimary}"
+									Classes="subheadline"
+									Foreground="{DynamicResource ContentPrimaryBrush}"
 									Text="{Binding FileExtension}"
 									TextTrimming="CharacterEllipsis" />
 								</StackPanel>
@@ -66,12 +67,12 @@
 								<!-- 日期 -->
 								<StackPanel Orientation="Horizontal" Spacing="6">
 									<TextBlock
-									FontSize="11.5"
-									Foreground="{StaticResource TextSecondary}"
+									Classes="subheadline"
+									Foreground="{DynamicResource ContentSecondaryBrush}"
 									Text="日期" />
 									<TextBlock
-									FontSize="11.5"
-									Foreground="{StaticResource TextPrimary}"
+									Classes="subheadline"
+									Foreground="{DynamicResource ContentPrimaryBrush}"
 									Text="{Binding FileCreationTime}"
 									TextTrimming="CharacterEllipsis" />
 								</StackPanel>

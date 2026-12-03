@@ -4,28 +4,30 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:ImgLib.UI.ViewModels"
     x:DataType="vm:GalleryViewModel">
-    <Border Padding="40"
-            Background="#FAFAFA">
-        <StackPanel Spacing="14"
+    <!-- 空状态/占位视图：背景 SurfaceBase 令牌（原裸色 #FAFAFA），
+         主标题用 LargeTitle（26）文本样式，说明用 Body，颜色全部走 content 语义令牌。 -->
+    <Border Padding="{DynamicResource Space40}"
+            Background="{DynamicResource SurfaceBaseBrush}">
+        <StackPanel Spacing="16"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
             <TextBlock Text="{Binding Title}"
-                       FontSize="28"
-                       FontWeight="Bold"
-                       Foreground="{StaticResource TextPrimary}"
+                       Classes="large-title"
+                       Foreground="{DynamicResource ContentPrimaryBrush}"
                        HorizontalAlignment="Center" />
             <TextBlock Text="{Binding Description}"
-                       FontSize="14"
-                       Foreground="{StaticResource TextSecondary}"
+                       Classes="body"
+                       Foreground="{DynamicResource ContentSecondaryBrush}"
                        TextWrapping="Wrap"
                        HorizontalAlignment="Center"
                        MaxWidth="400" />
             <Border Height="1"
-                    Background="{StaticResource BorderSubtle}"
+                    Background="{DynamicResource BorderSubtleBrush}"
                     Margin="0,8" />
-            <TextBlock Text="👈 点击左侧导航按钮可切换不同工作区"
-                       FontSize="12"
-                       Foreground="{StaticResource TextTertiary}"
+            <!-- 提示文案：emoji 👈 已去除，改为纯文字提示（避免以 emoji 作为功能性符号） -->
+            <TextBlock Text="点击左侧导航按钮可切换不同工作区"
+                       Classes="callout"
+                       Foreground="{DynamicResource ContentTertiaryBrush}"
                        HorizontalAlignment="Center" />
         </StackPanel>
     </Border>

@@ -1,5 +1,19 @@
 # ImgLib.UI public API baseline v1
 public class CompiledAvaloniaXaml.!AvaloniaResources
+  public static Avalonia.Styling.Styles Build:/Styles/Controls.axaml(System.IServiceProvider )
+  public static Avalonia.Styling.Styles Build:/Styles/Focus.axaml(System.IServiceProvider )
+  public static Avalonia.Controls.ResourceDictionary Build:/Themes/ColorTokens.axaml(System.IServiceProvider )
+  public static Avalonia.Controls.ResourceDictionary Build:/Themes/Icons.axaml(System.IServiceProvider )
+  public static Avalonia.Controls.ResourceDictionary Build:/Themes/LegacyAliases.axaml(System.IServiceProvider )
+  public static Avalonia.Controls.ResourceDictionary Build:/Themes/Metrics.axaml(System.IServiceProvider )
+  public static Avalonia.Styling.Styles Build:/Themes/Typography.axaml(System.IServiceProvider )
+  public static System.Void Populate:/Styles/Controls.axaml(System.IServiceProvider , Avalonia.Styling.Styles )
+  public static System.Void Populate:/Styles/Focus.axaml(System.IServiceProvider , Avalonia.Styling.Styles )
+  public static System.Void Populate:/Themes/ColorTokens.axaml(System.IServiceProvider , Avalonia.Controls.ResourceDictionary )
+  public static System.Void Populate:/Themes/Icons.axaml(System.IServiceProvider , Avalonia.Controls.ResourceDictionary )
+  public static System.Void Populate:/Themes/LegacyAliases.axaml(System.IServiceProvider , Avalonia.Controls.ResourceDictionary )
+  public static System.Void Populate:/Themes/Metrics.axaml(System.IServiceProvider , Avalonia.Controls.ResourceDictionary )
+  public static System.Void Populate:/Themes/Typography.axaml(System.IServiceProvider , Avalonia.Styling.Styles )
 
 public class CompiledAvaloniaXaml.!XamlLoader
   public static System.Object TryLoad(System.IServiceProvider , System.String )
@@ -10,8 +24,16 @@ public class ImgLib.UI.App : Avalonia.Application, Avalonia.Controls.IGlobalData
   public System.Void Initialize() virtual
   public System.Void OnFrameworkInitializationCompleted() virtual
 
+public static class ImgLib.UI.Converters.IconConverters
+  public static readonly Avalonia.Data.Converters.IValueConverter KeyToGeometry
+
 public static class ImgLib.UI.Converters.NavConverters
   public static readonly Avalonia.Data.Converters.IValueConverter BoolToSelectedBg
+
+public static class ImgLib.UI.Converters.StateModeConverters
+  public static readonly Avalonia.Data.Converters.IValueConverter IsEmpty
+  public static readonly Avalonia.Data.Converters.IValueConverter IsError
+  public static readonly Avalonia.Data.Converters.IValueConverter IsLoading
 
 public class ImgLib.UI.DebugView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
   public ImgLib.UI.DebugView()
@@ -155,10 +177,10 @@ public static class ImgLib.UI.Services.SystemSettingsService
 
 public static class ImgLib.UI.Services.ToastService
   public static System.Void Initialize(ImgLib.UI.ViewModels.ToastViewModel toastViewModel)
-  public static System.Void ShowError(System.String message, System.Int32 durationMs = 3000)
-  public static System.Void ShowInfo(System.String message, System.Int32 durationMs = 3000)
-  public static System.Void ShowSuccess(System.String message, System.Int32 durationMs = 3000)
-  public static System.Void ShowWarning(System.String message, System.Int32 durationMs = 3000)
+  public static System.Void ShowError(System.String message, System.Int32 durationMs = 4000)
+  public static System.Void ShowInfo(System.String message, System.Int32 durationMs = 4000)
+  public static System.Void ShowSuccess(System.String message, System.Int32 durationMs = 4000)
+  public static System.Void ShowWarning(System.String message, System.Int32 durationMs = 4000)
 
 public class ImgLib.UI.ViewModels.DebugViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
   public ImgLib.UI.ViewModels.DebugViewModel()
@@ -208,9 +230,11 @@ public class ImgLib.UI.ViewModels.ExportDialogItemViewModel : ImgLib.UI.ViewMode
 public class ImgLib.UI.ViewModels.ExportDialogViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
   public ImgLib.UI.ViewModels.ExportDialogViewModel()
   public CommunityToolkit.Mvvm.Input.IRelayCommand CancelCommand { public get; }
+  public System.Boolean CanExport { public get; }
   public CommunityToolkit.Mvvm.Input.IRelayCommand ConfirmCommand { public get; }
   public System.Boolean Confirmed { public get; }
   public System.Nullable<System.Boolean> IsAllSelected { public get; }
+  public System.Boolean IsEmpty { public get; }
   public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ExportDialogItemViewModel> Items { public get; }
   public System.Int32 SelectedCount { public get; public set; }
   public System.Collections.Generic.IReadOnlyList<System.String> SelectedPaths { public get; }
@@ -227,9 +251,11 @@ public sealed class ImgLib.UI.ViewModels.ExportProgressViewModel : ImgLib.UI.Vie
   public System.Int32 ActiveCount { public get; public set; }
   public CommunityToolkit.Mvvm.Input.IRelayCommand CancelExportCommand { public get; }
   public System.Int32 CompletedCount { public get; public set; }
+  public System.String CompletedLabel { public get; }
   public System.String CurrentFileName { public get; public set; }
   public CommunityToolkit.Mvvm.Input.IRelayCommand DismissCommand { public get; }
   public System.Int32 FailedCount { public get; public set; }
+  public System.String FailedLabel { public get; }
   public System.Boolean HasFailures { public get; }
   public System.Boolean IsExporting { public get; public set; }
   public System.Boolean IsVisible { public get; public set; }
@@ -314,12 +340,15 @@ public class ImgLib.UI.ViewModels.ImgListItemViewModel : ImgLib.UI.ViewModels.Vi
 public class ImgLib.UI.ViewModels.MainWindowViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
   public ImgLib.UI.ViewModels.MainWindowViewModel(Avalonia.Platform.Storage.IStorageProvider storageProvider, System.IServiceProvider serviceProvider, ImgLib.UI.ViewModels.ImgListBoxViewModel imgListBoxViewModel, ImgLib.UI.ViewModels.ToastViewModel toastViewModel, ImgLib.UI.ViewModels.ExportProgressViewModel exportProgressViewModel, ImgLib.UI.ViewModels.WatermarkDesignViewModel watermarkDesignViewModel, ImgLib.UI.ViewModels.GalleryViewModel galleryViewModel, ImgLib.UI.ViewModels.DebugViewModel debugViewModel)
   public ImgLib.UI.ViewModels.ViewModelBase ActiveWorkspace { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand CancelCommand { public get; }
   public System.String CurrentRootFolder { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand DefaultCommand { public get; }
   public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand ExportBatchCommand { public get; }
   public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand ExportCurrentCommand { public get; }
   public ImgLib.UI.ViewModels.ExportProgressViewModel ExportProgressViewModel { public get; }
   public ImgLib.UI.ViewModels.ImgListBoxViewModel ImgListBoxViewModel { public get; public set; }
   public System.Boolean IsImageListVisible { public get; public set; }
+  public System.Boolean IsToolbarVisible { public get; public set; }
   public CommunityToolkit.Mvvm.Input.IRelayCommand<ImgLib.UI.Models.NavigationItem> NavigateCommand { public get; }
   public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.Models.NavigationItem> NavigationItems { public get; }
   public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand OpenRootFolderCommand { public get; }
@@ -329,7 +358,10 @@ public class ImgLib.UI.ViewModels.MainWindowViewModel : ImgLib.UI.ViewModels.Vie
   public ImgLib.UI.Models.NavigationItem SelectedNavigationItem { public get; public set; }
   public CommunityToolkit.Mvvm.Input.IRelayCommand TestToastCommand { public get; }
   public ImgLib.UI.ViewModels.ToastViewModel ToastViewModel { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand ToggleSidebarCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand ToggleToolbarCommand { public get; }
   public ImgLib.UI.ViewModels.WatermarkDesignViewModel WatermarkDesignViewModel { public get; }
+  public System.String WindowTitle { public get; public set; }
   public System.Double WorkspaceOpacity { public get; public set; }
   public System.Threading.Tasks.Task ExportBatchAsync()
   public System.Threading.Tasks.Task ExportCurrentAsync()
@@ -394,12 +426,16 @@ public class ImgLib.UI.ViewModels.SystemSettingsViewModel : ImgLib.UI.ViewModels
 public sealed class ImgLib.UI.ViewModels.ToastMessage : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
   public ImgLib.UI.ViewModels.ToastMessage()
   public System.String Icon { public get; }
+  public System.String IconKey { public get; }
   public System.Guid Id { public get; public set; }
   public System.Boolean IsClosing { public get; public set; }
   public System.String Message { public get; public set; }
   public System.Double Opacity { public get; }
+  public System.String SignalBrushKey { public get; }
   public ImgLib.UI.ViewModels.ToastType Type { public get; public set; }
+  public Avalonia.Media.IBrush TypeBrush { public get; }
   public System.String TypeColor { public get; }
+  public System.String TypeLabel { public get; }
 
 public enum ImgLib.UI.ViewModels.ToastType : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
   public const ImgLib.UI.ViewModels.ToastType Error = 3
@@ -412,7 +448,7 @@ public sealed class ImgLib.UI.ViewModels.ToastViewModel : ImgLib.UI.ViewModels.V
   public ImgLib.UI.ViewModels.ToastViewModel()
   public System.Windows.Input.ICommand CloseCommand { public get; }
   public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ToastMessage> Messages { public get; }
-  public System.Void ShowMessage(System.String message, ImgLib.UI.ViewModels.ToastType type = ImgLib.UI.ViewModels.ToastType.Info, System.Int32 durationMs = 3000)
+  public System.Void ShowMessage(System.String message, ImgLib.UI.ViewModels.ToastType type = ImgLib.UI.ViewModels.ToastType.Info, System.Int32 durationMs = 4000)
 
 public abstract class ImgLib.UI.ViewModels.ViewModelBase : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
   protected ImgLib.UI.ViewModels.ViewModelBase()
@@ -507,9 +543,30 @@ public class ImgLib.UI.Views.ExportProgressView : Avalonia.Controls.UserControl,
 public class ImgLib.UI.Views.FolderPickerDialog : Avalonia.Controls.Window, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.ICloseable, Avalonia.Input.IFocusScope, Avalonia.Input.IInputElement, Avalonia.Input.IInputRoot, Avalonia.Input.TextInput.ITextInputMethodRoot, Avalonia.Layout.ILayoutRoot, Avalonia.LogicalTree.ILogical, Avalonia.LogicalTree.ILogicalRoot, Avalonia.Rendering.IRenderRoot, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
   public ImgLib.UI.Views.FolderPickerDialog()
   public System.Void InitializeComponent(System.Boolean loadXaml = true)
+  protected System.Void OnKeyDown(Avalonia.Input.KeyEventArgs e) virtual
 
 public class ImgLib.UI.Views.SettingsWindow : Avalonia.Controls.Window, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.ICloseable, Avalonia.Input.IFocusScope, Avalonia.Input.IInputElement, Avalonia.Input.IInputRoot, Avalonia.Input.TextInput.ITextInputMethodRoot, Avalonia.Layout.ILayoutRoot, Avalonia.LogicalTree.ILogical, Avalonia.LogicalTree.ILogicalRoot, Avalonia.Rendering.IRenderRoot, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
   public ImgLib.UI.Views.SettingsWindow()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public enum ImgLib.UI.Views.Shared.StateMode : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  public const ImgLib.UI.Views.Shared.StateMode Empty = 0
+  public const ImgLib.UI.Views.Shared.StateMode Error = 2
+  public const ImgLib.UI.Views.Shared.StateMode Loading = 1
+  public System.Int32 value__
+
+public class ImgLib.UI.Views.Shared.StateView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public static readonly Avalonia.StyledProperty<System.Windows.Input.ICommand> ActionCommandProperty
+  public static readonly Avalonia.StyledProperty<System.String> ActionTextProperty
+  public static readonly Avalonia.StyledProperty<ImgLib.UI.Views.Shared.StateMode> ModeProperty
+  public static readonly Avalonia.StyledProperty<System.String> PrimaryTextProperty
+  public static readonly Avalonia.StyledProperty<System.String> SecondaryTextProperty
+  public ImgLib.UI.Views.Shared.StateView()
+  public System.Windows.Input.ICommand ActionCommand { public get; public set; }
+  public System.String ActionText { public get; public set; }
+  public ImgLib.UI.Views.Shared.StateMode Mode { public get; public set; }
+  public System.String PrimaryText { public get; public set; }
+  public System.String SecondaryText { public get; public set; }
   public System.Void InitializeComponent(System.Boolean loadXaml = true)
 
 public class ImgLib.UI.Views.ToastView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize

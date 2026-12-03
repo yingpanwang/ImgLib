@@ -13,6 +13,26 @@ public partial class FolderPickerDialog : Window
     }
 
     /// <summary>
+    /// Esc 安全取消：与「取消」按钮同语义，取消 VM 确认状态并以 null 关闭，
+    /// 保证 ShowDialog 返回值语义与既有取消路径完全一致（spec §5.7.4）。
+    /// </summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            if (DataContext is OpenFolderDialogViewModel vm)
+            {
+                vm.Cancel();
+            }
+            Close(null);
+            e.Handled = true;
+            return;
+        }
+
+        base.OnKeyDown(e);
+    }
+
+    /// <summary>
     /// 用户点击"打开"按钮
     /// </summary>
     private void OnConfirmClick(object? sender, RoutedEventArgs e)

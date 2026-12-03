@@ -15,30 +15,22 @@
         <vmd:Design_ImgListBoxViewModel />
     </Design.DataContext>
     <UserControl.Styles>
-        <!-- Empty state -->
+        <!-- 空状态：保留 ListBox:empty 选择器语义（不影响绑定/虚拟化），
+             图标由 emoji 改为矢量 IconFolderOpen，配色走 empty-state 统一状态样式类
+             （图标 content.tertiary、主/次文案语义色），与其它内容区空状态视觉一致。 -->
         <Style Selector="ListBox:empty">
             <Setter Property="Template">
                 <ControlTemplate>
-                    <Border
-                        Background="Transparent">
-                        <StackPanel
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Spacing="8">
+                    <Border Background="Transparent">
+                        <StackPanel Classes="empty-state">
+                            <Path
+                                Classes="empty-state-icon"
+                                Data="{DynamicResource IconFolderOpen}" />
                             <TextBlock
-                                HorizontalAlignment="Center"
-                                FontSize="28"
-                                Foreground="{StaticResource TextTertiary}"
-                                Text="📂" />
-                            <TextBlock
-                                HorizontalAlignment="Center"
-                                FontSize="13"
-                                Foreground="{StaticResource TextTertiary}"
+                                Classes="empty-state-title"
                                 Text="暂无图片" />
                             <TextBlock
-                                HorizontalAlignment="Center"
-                                FontSize="11"
-                                Foreground="{StaticResource TextTertiary}"
+                                Classes="empty-state-caption"
                                 Text="通过菜单打开图片目录" />
                         </StackPanel>
                     </Border>
@@ -53,30 +45,30 @@
                 Padding="12,6,12,10">
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                 <TextBlock Grid.Row="0" Grid.Column="0"
+                           Classes="title3"
                            Text="{Binding HeaderText}"
-                           FontSize="14"
-                           FontWeight="SemiBold"
-                           Foreground="{StaticResource TextPrimary}"
+                           Foreground="{DynamicResource ContentPrimaryBrush}"
                            VerticalAlignment="Center" />
                 <StackPanel Grid.Row="0" Grid.Column="1"
                             Orientation="Horizontal" Spacing="4">
-                    <!-- 排序模式 -->
+                    <!-- 排序模式：下拉尺寸由 B1 输入控件样式统一（高 28），此处仅隐藏边框融入表头 -->
                     <ComboBox ItemsSource="{Binding SortModes}"
                               BorderBrush="Transparent"
                               SelectedItem="{Binding CurrentSortMode, Mode=TwoWay}"
-                              MinWidth="80"
-                              FontSize="11" />
-                    <!-- 升降序切换 -->
+                              MinWidth="80" />
+                    <!-- 升降序切换：28×28 命中区 + 语义令牌边框 + 可访问名称（spec §5.11.5 / §7.3） -->
                     <Button Width="28" Height="28"
+                            MinWidth="28" MinHeight="28"
                             Padding="0"
                             Background="Transparent"
-                            BorderBrush="{StaticResource BorderSubtle}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
                             BorderThickness="1"
-                            CornerRadius="4"
+                            CornerRadius="{DynamicResource RadiusControl}"
                             Cursor="Hand"
+                            AutomationProperties.Name="切换排序方向"
                             Command="{Binding ToggleSortDirectionCommand}">
                         <TextBlock Text="{Binding SortDirectionArrow}"
-                                   FontSize="12"
+                                   Classes="body"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
                     </Button>

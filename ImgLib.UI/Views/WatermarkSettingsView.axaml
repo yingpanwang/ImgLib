@@ -16,15 +16,15 @@
             <!-- ═══ 图像设置 Tab ═══ -->
             <TabItem Header="图像设置">
                 <ScrollViewer Padding="12,8">
-                    <StackPanel Spacing="14">
+                    <StackPanel Spacing="16">
 
                         <!-- 中心缩放比例 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="中心缩放比例"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <NumericUpDown
                                 Increment="0.05"
                                 Maximum="1"
@@ -33,12 +33,12 @@
                         </StackPanel>
 
                         <!-- 圆角 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="圆角"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <ComboBox SelectedIndex="{Binding CornerRadiusPresetIndex, Mode=TwoWay}">
                                 <ComboBoxItem>直角 (0)</ComboBoxItem>
                                 <ComboBoxItem>轻微圆角 (15)</ComboBoxItem>
@@ -47,7 +47,7 @@
                                 <ComboBoxItem>超大圆角 (120)</ComboBoxItem>
                                 <ComboBoxItem>自定义...</ComboBoxItem>
                             </ComboBox>
-                            <StackPanel Spacing="5" IsVisible="{Binding IsCornerRadiusCustom}">
+                            <StackPanel Spacing="8" IsVisible="{Binding IsCornerRadiusCustom}">
                                 <NumericUpDown
                                     Increment="5"
                                     Minimum="0"
@@ -56,18 +56,18 @@
                                     Value="{Binding Settings.CornerRadius, Mode=TwoWay}" />
                                 <TextBlock
                                     Text="圆角半径（像素），0=直角"
-                                    FontSize="10"
-                                    Foreground="{StaticResource TextTertiary}" />
+                                    Classes="footnote"
+                                    Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
                         </StackPanel>
 
                         <!-- 虚化Blur值 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="虚化 Blur 值"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <ComboBox SelectedIndex="{Binding BlurSigmaPresetIndex, Mode=TwoWay}">
                                 <ComboBoxItem>无虚化 (0)</ComboBoxItem>
                                 <ComboBoxItem>轻微虚化 (10)</ComboBoxItem>
@@ -76,7 +76,7 @@
                                 <ComboBoxItem>极强虚化 (80)</ComboBoxItem>
                                 <ComboBoxItem>自定义...</ComboBoxItem>
                             </ComboBox>
-                            <StackPanel Spacing="5" IsVisible="{Binding IsBlurSigmaCustom}">
+                            <StackPanel Spacing="8" IsVisible="{Binding IsBlurSigmaCustom}">
                                 <NumericUpDown
                                     Increment="5"
                                     Minimum="0"
@@ -85,18 +85,18 @@
                                     Value="{Binding Settings.BlurSigma, Mode=TwoWay}" />
                                 <TextBlock
                                     Text="高斯模糊 Sigma 值，0=无虚化，值越大背景越模糊"
-                                    FontSize="10"
-                                    Foreground="{StaticResource TextTertiary}" />
+                                    Classes="footnote"
+                                    Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
                         </StackPanel>
 
                         <!-- 阴影偏移 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="阴影偏移"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <ComboBox SelectedIndex="{Binding ShadowOffsetPresetIndex, Mode=TwoWay}">
                                 <ComboBoxItem>无偏移 (0, 0)</ComboBoxItem>
                                 <ComboBoxItem>右下微偏 (20, 20)</ComboBoxItem>
@@ -105,11 +105,11 @@
                                 <ComboBoxItem>自定义...</ComboBoxItem>
                             </ComboBox>
                             <StackPanel Spacing="8" IsVisible="{Binding IsShadowOffsetCustom}">
-                                <StackPanel Spacing="3">
+                                <StackPanel Spacing="4">
                                     <TextBlock
                                         Text="X 偏移（像素）"
-                                        FontSize="11"
-                                        Foreground="{StaticResource TextSecondary}" />
+                                        Classes="subheadline"
+                                        Foreground="{DynamicResource ContentSecondaryBrush}" />
                                     <NumericUpDown
                                         Increment="5"
                                         Minimum="-200"
@@ -117,11 +117,11 @@
                                         FormatString="F0"
                                         Value="{Binding Settings.ShadowOffsetX, Mode=TwoWay}" />
                                 </StackPanel>
-                                <StackPanel Spacing="3">
+                                <StackPanel Spacing="4">
                                     <TextBlock
                                         Text="Y 偏移（像素）"
-                                        FontSize="11"
-                                        Foreground="{StaticResource TextSecondary}" />
+                                        Classes="subheadline"
+                                        Foreground="{DynamicResource ContentSecondaryBrush}" />
                                     <NumericUpDown
                                         Increment="5"
                                         Minimum="-200"
@@ -131,8 +131,8 @@
                                 </StackPanel>
                                 <TextBlock
                                     Text="正=右/下，负=左/上"
-                                    FontSize="10"
-                                    Foreground="{StaticResource TextTertiary}" />
+                                    Classes="footnote"
+                                    Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
                         </StackPanel>
 
@@ -146,16 +146,16 @@
                     <StackPanel Spacing="12">
 
                         <!-- ═══ 水印文本列表 ═══ -->
-                        <StackPanel Spacing="6">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="水印文本列表"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <TextBlock
                                 Text="可添加多条水印文本，按列表顺序从上到下绘制（列表中靠下的文字叠在上方）"
-                                FontSize="10"
-                                Foreground="{StaticResource TextTertiary}" />
+                                Classes="footnote"
+                                Foreground="{DynamicResource ContentTertiaryBrush}" />
 
                             <!-- 列表 -->
                             <ListBox
@@ -165,10 +165,10 @@
                                 MaxHeight="120">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate x:DataType="models:WatermarkTextItemSettings">
-                                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="2">
                                             <TextBlock
                                                 Text="{Binding DisplayLabel}"
-                                                FontSize="11"
+                                                Classes="subheadline"
                                                 VerticalAlignment="Center"
                                                 TextWrapping="NoWrap"
                                                 TextTrimming="CharacterEllipsis"
@@ -178,56 +178,50 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
 
-                            <!-- 操作按钮 -->
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <!-- 文字次按钮：统一 secondary 样式 + 最小高 28（命中区达标），
+                                 字号/内边距交由样式承载，不再内联覆盖（spec §5.6.3 / design §2.3.2「现状修正」）。 -->
+                            <StackPanel Orientation="Horizontal" Spacing="8">
                                 <Button
                                     Content="+ 添加"
                                     Classes="secondary"
-                                    Command="{Binding AddWatermarkTextCommand}"
-                                    FontSize="11"
-                                    Padding="8,4" />
+                                    Command="{Binding AddWatermarkTextCommand}" />
                                 <Button
                                     Content="× 删除"
                                     Classes="secondary"
-                                    Command="{Binding RemoveWatermarkTextCommand}"
-                                    FontSize="11"
-                                    Padding="8,4" />
+                                    Command="{Binding RemoveWatermarkTextCommand}" />
                                 <Button
                                     Content="↑ 上移"
                                     Classes="secondary"
-                                    Command="{Binding MoveWatermarkTextUpCommand}"
-                                    FontSize="11"
-                                    Padding="8,4" />
+                                    Command="{Binding MoveWatermarkTextUpCommand}" />
                                 <Button
                                     Content="↓ 下移"
                                     Classes="secondary"
-                                    Command="{Binding MoveWatermarkTextDownCommand}"
-                                    FontSize="11"
-                                    Padding="8,4" />
+                                    Command="{Binding MoveWatermarkTextDownCommand}" />
                             </StackPanel>
                         </StackPanel>
 
                         <!-- 分隔线 -->
-                        <Border Height="1" Background="#E0E0E0" Margin="0,4" />
+                        <!-- 分组分隔线：裸色 #E0E0E0 → BorderSubtle 语义令牌（separator） -->
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,8" />
 
                         <!-- ═══ 编辑选中水印 ═══ -->
                         <TextBlock
                             Text="编辑选中水印"
-                            FontSize="12"
+                            Classes="callout"
                             FontWeight="Medium"
-                            Foreground="{StaticResource TextSecondary}" />
+                            Foreground="{DynamicResource ContentSecondaryBrush}" />
 
                         <!-- 文本模板 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="文本模板"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <TextBlock
                                 Text="在文本框中右键选择 EXIF 字段插入，也可手动编辑模板"
-                                FontSize="10"
-                                Foreground="{StaticResource TextTertiary}"
+                                Classes="footnote"
+                                Foreground="{DynamicResource ContentTertiaryBrush}"
                                 Margin="0,0,0,4" />
 
                             <TextBox
@@ -240,28 +234,28 @@
                         </StackPanel>
 
                         <!-- 预览文本 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="预览"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
-                            <Border Background="#F5F5F5" Padding="8,4" CornerRadius="4">
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
+                            <Border Background="{DynamicResource SurfaceSunkenBrush}" Padding="8,4" CornerRadius="{DynamicResource RadiusControl}">
                                 <TextBlock
                                     Text="{Binding PreviewWatermarkText}"
-                                    FontSize="11"
-                                    Foreground="{StaticResource TextPrimary}"
+                                    Classes="subheadline"
+                                    Foreground="{DynamicResource ContentPrimaryBrush}"
                                     TextWrapping="Wrap" />
                             </Border>
                         </StackPanel>
 
                         <!-- 字体大小比例 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="字体大小比例 (0.01-0.1)"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <NumericUpDown
                                 Increment="0.005"
                                 Maximum="0.1"
@@ -271,22 +265,22 @@
                         </StackPanel>
 
                         <!-- 字体加粗 -->
-                        <StackPanel Orientation="Horizontal" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
                             <CheckBox IsChecked="{Binding SelectedWatermarkText.Bold, Mode=TwoWay}" />
                             <TextBlock
                                 Text="字体加粗"
-                                FontSize="12.5"
-                                Foreground="{StaticResource TextPrimary}"
+                                Classes="body"
+                                Foreground="{DynamicResource ContentPrimaryBrush}"
                                 VerticalAlignment="Center" />
                         </StackPanel>
 
                         <!-- 行间距 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="行间距系数"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <NumericUpDown
                                 Increment="0.1"
                                 Maximum="3.0"
@@ -295,47 +289,47 @@
                                 Value="{Binding SelectedWatermarkText.LineSpacing, Mode=TwoWay}" />
                             <TextBlock
                                 Text="1.0=标准行距，大于1.0增大间距（仅多行生效）"
-                                FontSize="10"
-                                Foreground="{StaticResource TextTertiary}" />
+                                Classes="footnote"
+                                Foreground="{DynamicResource ContentTertiaryBrush}" />
                         </StackPanel>
 
                         <!-- 自动缩放适应 -->
-                        <StackPanel Orientation="Horizontal" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
                             <CheckBox IsChecked="{Binding SelectedWatermarkText.AutoFitFont, Mode=TwoWay}" />
                             <TextBlock
                                 Text="自动缩放适应区域"
-                                FontSize="12.5"
-                                Foreground="{StaticResource TextPrimary}"
+                                Classes="body"
+                                Foreground="{DynamicResource ContentPrimaryBrush}"
                                 VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock
                             Text="当文本块高度超出水印区域时自动缩小字体以适应"
-                            FontSize="10"
-                            Foreground="{StaticResource TextTertiary}"
+                            Classes="footnote"
+                            Foreground="{DynamicResource ContentTertiaryBrush}"
                             Margin="24,0,0,0" />
 
                         <!-- 高级定位开关 -->
-                        <StackPanel Orientation="Horizontal" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
                             <CheckBox IsChecked="{Binding SelectedWatermarkText.UseAdvancedPositioning, Mode=TwoWay}" />
                             <TextBlock
                                 Text="高级定位"
-                                FontSize="12.5"
-                                Foreground="{StaticResource TextPrimary}"
+                                Classes="body"
+                                Foreground="{DynamicResource ContentPrimaryBrush}"
                                 VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock
                             Text="开启后可在图片任意位置放置水印，支持平铺重复"
-                            FontSize="10"
-                            Foreground="{StaticResource TextTertiary}"
+                            Classes="footnote"
+                            Foreground="{DynamicResource ContentTertiaryBrush}"
                             Margin="24,0,0,0" />
 
                         <!-- ═══ 简单定位（默认） ═══ -->
-                        <StackPanel Spacing="10"
+                        <StackPanel Spacing="12"
                                     IsVisible="{Binding SelectedWatermarkText.UseAdvancedPositioning, Converter={x:Static BoolConverters.Not}}">
                             <!-- 水平对齐 -->
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="水平对齐" FontSize="12" FontWeight="Medium"
-                                           Foreground="{StaticResource TextSecondary}" />
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="水平对齐" Classes="callout" FontWeight="Medium"
+                                           Foreground="{DynamicResource ContentSecondaryBrush}" />
                                 <ComboBox SelectedIndex="{Binding HorizontalAlignIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Left"/>
                                     <ComboBoxItem Content="Center"/>
@@ -344,123 +338,123 @@
                             </StackPanel>
 
                             <!-- 垂直位置 -->
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="垂直位置 (0=底部, 1=顶部)" FontSize="12" FontWeight="Medium"
-                                           Foreground="{StaticResource TextSecondary}" />
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="垂直位置 (0=底部, 1=顶部)" Classes="callout" FontWeight="Medium"
+                                           Foreground="{DynamicResource ContentSecondaryBrush}" />
                                 <NumericUpDown Increment="0.1" Maximum="1" Minimum="0" FormatString="F1"
                                                Value="{Binding SelectedWatermarkText.VerticalPosition, Mode=TwoWay}" />
                             </StackPanel>
                         </StackPanel>
 
                         <!-- ═══ 高级定位 ═══ -->
-                        <StackPanel Spacing="10"
+                        <StackPanel Spacing="12"
                                     IsVisible="{Binding SelectedWatermarkText.UseAdvancedPositioning, Mode=TwoWay}">
                             <!-- X 位置 -->
-                            <StackPanel Spacing="3">
+                            <StackPanel Spacing="4">
                                 <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
                                     <TextBlock Text="X 位置"
-                                               FontSize="12" FontWeight="Medium"
-                                               Foreground="{StaticResource TextSecondary}"
+                                               Classes="callout" FontWeight="Medium"
+                                               Foreground="{DynamicResource ContentSecondaryBrush}"
                                                VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding PositionXPercent, StringFormat={}{0}%}"
-                                               FontSize="12" FontWeight="Bold"
-                                               Foreground="{StaticResource AccentBrush}"
+                                               Classes="callout" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"
                                                HorizontalAlignment="Right"
                                                VerticalAlignment="Center" />
                                 </Grid>
                                 <Slider Minimum="0" Maximum="100" TickFrequency="5"
                                         Value="{Binding PositionXPercent, Mode=TwoWay}"
                                         MinWidth="240" />
-                                <TextBlock Text="0%=左边 · 100%=右边" FontSize="10"
-                                           Foreground="{StaticResource TextTertiary}" />
+                                <TextBlock Text="0%=左边 · 100%=右边" Classes="footnote"
+                                           Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
 
                             <!-- Y 位置 -->
-                            <StackPanel Spacing="3">
+                            <StackPanel Spacing="4">
                                 <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
                                     <TextBlock Text="Y 位置"
-                                               FontSize="12" FontWeight="Medium"
-                                               Foreground="{StaticResource TextSecondary}"
+                                               Classes="callout" FontWeight="Medium"
+                                               Foreground="{DynamicResource ContentSecondaryBrush}"
                                                VerticalAlignment="Center" />
                                     <TextBlock Grid.Column="1"
                                                Text="{Binding PositionYPercent, StringFormat={}{0}%}"
-                                               FontSize="12" FontWeight="Bold"
-                                               Foreground="{StaticResource AccentBrush}"
+                                               Classes="callout" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"
                                                HorizontalAlignment="Right"
                                                VerticalAlignment="Center" />
                                 </Grid>
                                 <Slider Minimum="0" Maximum="100" TickFrequency="5"
                                         Value="{Binding PositionYPercent, Mode=TwoWay}"
                                         MinWidth="240" />
-                                <TextBlock Text="0%=顶部 · 100%=底部" FontSize="10"
-                                           Foreground="{StaticResource TextTertiary}" />
+                                <TextBlock Text="0%=顶部 · 100%=底部" Classes="footnote"
+                                           Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
 
                             <!-- 水平锚点 -->
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="水平锚点" FontSize="12" FontWeight="Medium"
-                                           Foreground="{StaticResource TextSecondary}" />
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="水平锚点" Classes="callout" FontWeight="Medium"
+                                           Foreground="{DynamicResource ContentSecondaryBrush}" />
                                 <ComboBox SelectedIndex="{Binding AdvancedHAlignIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Left"/>
                                     <ComboBoxItem Content="Center"/>
                                     <ComboBoxItem Content="Right"/>
                                 </ComboBox>
-                                <TextBlock Text="文本相对于锚点的水平对齐方式" FontSize="10"
-                                           Foreground="{StaticResource TextTertiary}" />
+                                <TextBlock Text="文本相对于锚点的水平对齐方式" Classes="footnote"
+                                           Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
 
                             <!-- 垂直锚点 -->
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="垂直锚点" FontSize="12" FontWeight="Medium"
-                                           Foreground="{StaticResource TextSecondary}" />
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="垂直锚点" Classes="callout" FontWeight="Medium"
+                                           Foreground="{DynamicResource ContentSecondaryBrush}" />
                                 <ComboBox SelectedIndex="{Binding AdvancedVAlignIndex, Mode=TwoWay}">
                                     <ComboBoxItem Content="Top"/>
                                     <ComboBoxItem Content="Center"/>
                                     <ComboBoxItem Content="Bottom"/>
                                 </ComboBox>
-                                <TextBlock Text="文本相对于锚点的垂直对齐方式" FontSize="10"
-                                           Foreground="{StaticResource TextTertiary}" />
+                                <TextBlock Text="文本相对于锚点的垂直对齐方式" Classes="footnote"
+                                           Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
 
                             <!-- 画布参考 -->
-                            <StackPanel Orientation="Horizontal" Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
                                 <CheckBox IsChecked="{Binding SelectedWatermarkText.RelativeToCanvas, Mode=TwoWay}" />
-                                <TextBlock Text="坐标相对于整个画布" FontSize="12.5"
-                                           Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                                <TextBlock Text="坐标相对于整个画布" Classes="body"
+                                           Foreground="{DynamicResource ContentPrimaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="开启后 0-100% 映射到含模糊边框的完整画布，关闭则仅映射到图片区域"
-                                       FontSize="10" Foreground="{StaticResource TextTertiary}" Margin="24,0,0,0" />
+                                       Classes="footnote" Foreground="{DynamicResource ContentTertiaryBrush}" Margin="24,0,0,0" />
                         </StackPanel>
 
                         <!-- ═══ 平铺重复（独立于简单/高级模式） ═══ -->
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
                                 <CheckBox IsChecked="{Binding SelectedWatermarkText.Repeat, Mode=TwoWay}" />
-                                <TextBlock Text="平铺重复" FontSize="12.5"
-                                           Foreground="{StaticResource TextPrimary}" VerticalAlignment="Center" />
+                                <TextBlock Text="平铺重复" Classes="body"
+                                           Foreground="{DynamicResource ContentPrimaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <StackPanel Spacing="8"
                                         IsVisible="{Binding SelectedWatermarkText.Repeat, Mode=TwoWay}">
-                                <StackPanel Spacing="3">
+                                <StackPanel Spacing="4">
                                     <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
-                                        <TextBlock Text="水平间距" FontSize="12" FontWeight="Medium"
-                                                   Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="水平间距" Classes="callout" FontWeight="Medium"
+                                                   Foreground="{DynamicResource ContentSecondaryBrush}" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding SelectedWatermarkText.RepeatSpacingX, StringFormat={}{0:P0}}"
-                                                   FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                                   Classes="callout" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
                                                    HorizontalAlignment="Right" />
                                     </Grid>
                                     <Slider Minimum="0.05" Maximum="1" TickFrequency="0.05"
                                             Value="{Binding SelectedWatermarkText.RepeatSpacingX, Mode=TwoWay}" MinWidth="240" />
                                 </StackPanel>
-                                <StackPanel Spacing="3">
+                                <StackPanel Spacing="4">
                                     <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
-                                        <TextBlock Text="垂直间距" FontSize="12" FontWeight="Medium"
-                                                   Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="垂直间距" Classes="callout" FontWeight="Medium"
+                                                   Foreground="{DynamicResource ContentSecondaryBrush}" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding SelectedWatermarkText.RepeatSpacingY, StringFormat={}{0:P0}}"
-                                                   FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                                   Classes="callout" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
                                                    HorizontalAlignment="Right" />
                                     </Grid>
                                     <Slider Minimum="0.05" Maximum="1" TickFrequency="0.05"
@@ -468,32 +462,32 @@
                                 </StackPanel>
 
                                 <!-- 旋转角度 -->
-                                <StackPanel Spacing="3">
+                                <StackPanel Spacing="4">
                                     <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,2">
-                                        <TextBlock Text="旋转角度" FontSize="12" FontWeight="Medium"
-                                                   Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="旋转角度" Classes="callout" FontWeight="Medium"
+                                                   Foreground="{DynamicResource ContentSecondaryBrush}" VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
                                                    Text="{Binding SelectedWatermarkText.RepeatAngle, StringFormat={}{0}°}"
-                                                   FontSize="12" FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                                   Classes="callout" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"
                                                    HorizontalAlignment="Right" />
                                     </Grid>
                                     <Slider Minimum="-90" Maximum="90" TickFrequency="5"
                                             Value="{Binding SelectedWatermarkText.RepeatAngle, Mode=TwoWay}"
                                             MinWidth="240" />
-                                    <TextBlock Text="0°=水平 · 45°=对角线 · 90°=垂直" FontSize="10"
-                                               Foreground="{StaticResource TextTertiary}" />
+                                    <TextBlock Text="0°=水平 · 45°=对角线 · 90°=垂直" Classes="footnote"
+                                               Foreground="{DynamicResource ContentTertiaryBrush}" />
                                 </StackPanel>
                             </StackPanel>
                         </StackPanel>
 
-                        <Border Height="1" Background="{StaticResource BorderSubtle}" Margin="0,4" />
-                        <TextBlock Text="文字阴影" FontSize="13" FontWeight="SemiBold"
-                                   Foreground="{StaticResource TextSecondary}" />
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" Margin="0,4" />
+                        <TextBlock Text="文字阴影" Classes="headline" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ContentSecondaryBrush}" />
 
                         <!-- 阴影偏移 -->
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="阴影偏移" FontSize="12" FontWeight="Medium"
-                                       Foreground="{StaticResource TextSecondary}" />
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="阴影偏移" Classes="callout" FontWeight="Medium"
+                                       Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <ComboBox SelectedIndex="{Binding TextShadowOffsetPresetIndex, Mode=TwoWay}">
                                 <ComboBoxItem>无偏移 (0, 0)</ComboBoxItem>
                                 <ComboBoxItem>右下微偏 (1, 1)</ComboBoxItem>
@@ -503,27 +497,27 @@
                                 <ComboBoxItem>自定义...</ComboBoxItem>
                             </ComboBox>
                             <StackPanel Spacing="8" IsVisible="{Binding IsTextShadowOffsetCustom}">
-                                <StackPanel Spacing="3">
-                                    <TextBlock Text="X 偏移" FontSize="11"
-                                               Foreground="{StaticResource TextSecondary}" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="X 偏移" Classes="subheadline"
+                                               Foreground="{DynamicResource ContentSecondaryBrush}" />
                                     <NumericUpDown Increment="1" Minimum="-20" Maximum="20" FormatString="F0"
                                                    Value="{Binding SelectedWatermarkText.ShadowOffsetX, Mode=TwoWay}" />
                                 </StackPanel>
-                                <StackPanel Spacing="3">
-                                    <TextBlock Text="Y 偏移" FontSize="11"
-                                               Foreground="{StaticResource TextSecondary}" />
+                                <StackPanel Spacing="4">
+                                    <TextBlock Text="Y 偏移" Classes="subheadline"
+                                               Foreground="{DynamicResource ContentSecondaryBrush}" />
                                     <NumericUpDown Increment="1" Minimum="-20" Maximum="20" FormatString="F0"
                                                    Value="{Binding SelectedWatermarkText.ShadowOffsetY, Mode=TwoWay}" />
                                 </StackPanel>
-                                <TextBlock Text="正=右/下，负=左/上" FontSize="10"
-                                           Foreground="{StaticResource TextTertiary}" />
+                                <TextBlock Text="正=右/下，负=左/上" Classes="footnote"
+                                           Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
                         </StackPanel>
 
                         <!-- 阴影模糊半径 -->
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="阴影模糊半径" FontSize="12" FontWeight="Medium"
-                                       Foreground="{StaticResource TextSecondary}" />
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="阴影模糊半径" Classes="callout" FontWeight="Medium"
+                                       Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <ComboBox SelectedIndex="{Binding TextShadowSigmaPresetIndex, Mode=TwoWay}">
                                 <ComboBoxItem>无模糊 (0)</ComboBoxItem>
                                 <ComboBoxItem>轻微模糊 (2)</ComboBoxItem>
@@ -532,35 +526,35 @@
                                 <ComboBoxItem>强模糊 (15)</ComboBoxItem>
                                 <ComboBoxItem>自定义...</ComboBoxItem>
                             </ComboBox>
-                            <StackPanel Spacing="5" IsVisible="{Binding IsTextShadowSigmaCustom}">
+                            <StackPanel Spacing="8" IsVisible="{Binding IsTextShadowSigmaCustom}">
                                 <NumericUpDown Increment="1" Minimum="0" Maximum="20" FormatString="F0"
                                                Value="{Binding SelectedWatermarkText.ShadowSigma, Mode=TwoWay}" />
-                                <TextBlock Text="阴影模糊半径，0=无模糊" FontSize="10"
-                                           Foreground="{StaticResource TextTertiary}" />
+                                <TextBlock Text="阴影模糊半径，0=无模糊" Classes="footnote"
+                                           Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
                         </StackPanel>
 
                         <!-- 阴影颜色 -->
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="阴影颜色" FontSize="12" FontWeight="Medium"
-                                       Foreground="{StaticResource TextSecondary}" />
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="阴影颜色" Classes="callout" FontWeight="Medium"
+                                       Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBox Text="{Binding SelectedWatermarkText.ShadowColorHex, Mode=TwoWay}" MinWidth="80" />
                                 <Border Width="24" Height="24" Background="{Binding WatermarkShadowColorBrush}"
-                                        CornerRadius="4" BorderBrush="#CCCCCC" BorderThickness="1" />
+                                        CornerRadius="4" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" />
                             </StackPanel>
                         </StackPanel>
 
                         <!-- 文字颜色 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="文字颜色"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBox Text="{Binding SelectedWatermarkText.ColorHex, Mode=TwoWay}" MinWidth="80"/>
-                                <Border Width="24" Height="24" Background="{Binding WatermarkColorBrush}" CornerRadius="4" BorderBrush="#CCCCCC" BorderThickness="1"/>
+                                <Border Width="24" Height="24" Background="{Binding WatermarkColorBrush}" CornerRadius="4" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"/>
                             </StackPanel>
                         </StackPanel>
 
@@ -570,38 +564,38 @@
 
             <TabItem Header="调试选项">
                 <ScrollViewer Padding="12,8">
-                    <StackPanel Spacing="14">
+                    <StackPanel Spacing="16">
 
                         <!-- 显示水印边框 -->
-                        <StackPanel Orientation="Horizontal" Spacing="10">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
                             <CheckBox IsChecked="{Binding SelectedWatermarkText.ShowBorder, Mode=TwoWay}" />
                             <TextBlock
                                 Text="显示水印边框"
-                                FontSize="12.5"
-                                Foreground="{StaticResource TextPrimary}"
+                                Classes="body"
+                                Foreground="{DynamicResource ContentPrimaryBrush}"
                                 VerticalAlignment="Center" />
                         </StackPanel>
 
                         <!-- 边框颜色 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="边框颜色"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <TextBox Text="{Binding SelectedWatermarkText.BorderColorHex, Mode=TwoWay}" MinWidth="80"/>
-                                <Border Width="24" Height="24" Background="{Binding WatermarkBorderColorBrush}" CornerRadius="4" BorderBrush="#CCCCCC" BorderThickness="1"/>
+                                <Border Width="24" Height="24" Background="{Binding WatermarkBorderColorBrush}" CornerRadius="4" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"/>
                             </StackPanel>
                         </StackPanel>
 
                         <!-- 边框宽度 -->
-                        <StackPanel Spacing="5">
+                        <StackPanel Spacing="8">
                             <TextBlock
                                 Text="边框宽度"
-                                FontSize="12"
+                                Classes="callout"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <NumericUpDown
                                 Increment="1"
                                 Maximum="10"
@@ -637,16 +631,16 @@
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <TextBlock
                                         Text="{Binding Name}"
-                                        Foreground="{StaticResource TextSecondary}"
-                                        FontSize="12" />
+                                        Foreground="{DynamicResource ContentSecondaryBrush}"
+                                        Classes="callout" />
                                     <TextBlock
                                         Text=":"
-                                        Foreground="{StaticResource TextTertiary}"
-                                        FontSize="12" />
+                                        Foreground="{DynamicResource ContentTertiaryBrush}"
+                                        Classes="callout" />
                                     <TextBlock
                                         Text="{Binding Value}"
-                                        Foreground="{StaticResource TextPrimary}"
-                                        FontSize="12" />
+                                        Foreground="{DynamicResource ContentPrimaryBrush}"
+                                        Classes="callout" />
                                 </StackPanel>
                             </TreeDataTemplate>
                         </TreeView.ItemTemplate>
@@ -664,7 +658,8 @@
                 Margin="12,8,12,12"
                 Command="{Binding TriggerPreviewCommand}"
                 Content="预览更改" />
-            <Button Content="保存水印设置" Command="{Binding SaveWatermarkSettingsCommand}"></Button>
+            <!-- 「保存水印设置」由裸按钮改为 secondary 次要样式（与主操作「预览更改」区分层级） -->
+            <Button Classes="secondary" Content="保存水印设置" Command="{Binding SaveWatermarkSettingsCommand}"></Button>
         </StackPanel>
     </Grid>
 </UserControl>

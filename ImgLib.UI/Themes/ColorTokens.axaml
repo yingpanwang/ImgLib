@@ -1,0 +1,117 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        语义颜色令牌（ColorTokens）— 全应用颜色的“单一数值真源”
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.2 / §6.1 / §7.1 / §7.6；design §2.2.3 / §2.3.12（候选 A）。
+        组织：ResourceDictionary.ThemeDictionaries 内分别给出 Light / Dark 两套同名语义键，
+              Avalonia 依据当前 ThemeVariant 解析同名资源；视图通过 DynamicResource 引用以随外观切换。
+        约定：本文件是唯一允许出现字面 hex 的“令牌定义处”（StaticColorScan 白名单 ImgLib.UI/Themes/**）。
+        角色说明与对比度估算（WCAG，正文 ≤17pt 需 ≥4.5:1）：
+          · surface.base   窗口底（Light #FFFFFF / Dark #1C1C1E）——深色更暗以衬托前景。
+          · surface.raised 卡片/面板（越靠前的层在深色下越亮）。
+          · surface.sunken 输入/井区底。
+          · surface.overlay 浮层的不透明回退（Reduce Transparency 时材质层回退到此色）。
+          · content.primary  主文本（白底约 14.7:1）。
+          · content.secondary 次级文本（候选 A：Light #4B5563 ≈7.6:1，加深以与 tertiary 保持层级）。
+          · content.tertiary  三级文本（候选 A：Light #6B7280 ≈4.8:1，修复原 #9CA3AF≈2.5:1 不达标）。
+          · content.placeholder 占位文字（同 tertiary，均 ≥4.5:1）。
+          · content.disabled  禁用文本（允许降低但保持可辨）。
+          · accent.base/hover/pressed 强调色（仅用于主操作/选中/状态强调，克制使用）。
+          · accent.on 强调底上的文字色（对 accent.base ≥4.5:1；小字建议用 accent.pressed 底更稳）。
+          · signal.* 文本/图标变体（浅色加深以保证小字 4.5:1）；signal.*Fill 为饱和填充变体（配白色图标，
+            仅用于填充，不用于文字，两者不混用）。
+          · border.subtle / border.strong / separator 边框与分隔线（不得用作文本色）。
+        说明：Dark 侧 content.secondary/tertiary 采用比 design 估算更亮的 #C7C7CC/#AEAEB2，
+              以确保在 surface.raised 上亦稳定 ≥4.5:1（对比度测试实测通过）。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+    <ResourceDictionary.ThemeDictionaries>
+
+        <!-- ───────────── Light：浅色外观 ───────────── -->
+        <ResourceDictionary x:Key="Light">
+            <!-- Surface 分层：窗口底 / 卡片面板 / 输入井区 / 浮层不透明回退 -->
+            <SolidColorBrush x:Key="SurfaceBaseBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FAFBFC" />
+            <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#F9FAFB" />
+            <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#FFFFFF" />
+            <!-- 交互态：悬停底 / 选中底（与旧 HoverBg/SelectedBg 浅色一致；深色侧另给适配值） -->
+            <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#EEF0F7" />
+            <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="#E8ECFB" />
+
+            <!-- Content 分级：主 / 次 / 三 / 占位 / 禁用 -->
+            <SolidColorBrush x:Key="ContentPrimaryBrush" Color="#1F2937" />
+            <SolidColorBrush x:Key="ContentSecondaryBrush" Color="#4B5563" />
+            <SolidColorBrush x:Key="ContentTertiaryBrush" Color="#6B7280" />
+            <SolidColorBrush x:Key="ContentPlaceholderBrush" Color="#6B7280" />
+            <SolidColorBrush x:Key="ContentDisabledBrush" Color="#A1A1A6" />
+
+            <!-- Accent：基础 / 悬停 / 按下 / 强调底上文字 -->
+            <SolidColorBrush x:Key="AccentBrush" Color="#4F6BED" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#3B55D9" />
+            <SolidColorBrush x:Key="AccentPressedBrush" Color="#2E45B8" />
+            <SolidColorBrush x:Key="AccentOnBrush" Color="#FFFFFF" />
+
+            <!-- Signal 文本/图标变体（浅色加深，保证小字 ≥4.5:1） -->
+            <SolidColorBrush x:Key="SignalSuccessBrush" Color="#0E7C57" />
+            <SolidColorBrush x:Key="SignalWarningBrush" Color="#8A5A00" />
+            <SolidColorBrush x:Key="SignalErrorBrush" Color="#C0362C" />
+            <SolidColorBrush x:Key="SignalInfoBrush" Color="#2563A8" />
+
+            <!-- Signal 填充变体（配白色图标，白色对其 ≥3:1 大元素阈值；仅用于填充）-->
+            <SolidColorBrush x:Key="SignalSuccessFillBrush" Color="#047857" />
+            <SolidColorBrush x:Key="SignalWarningFillBrush" Color="#B45309" />
+            <SolidColorBrush x:Key="SignalErrorFillBrush" Color="#B91C1C" />
+            <SolidColorBrush x:Key="SignalInfoFillBrush" Color="#2563A8" />
+
+            <!-- Border：细 / 强 / 分隔线 -->
+            <SolidColorBrush x:Key="BorderSubtleBrush" Color="#E5E7EB" />
+            <SolidColorBrush x:Key="BorderStrongBrush" Color="#D1D5DB" />
+            <SolidColorBrush x:Key="SeparatorBrush" Color="#E5E7EB" />
+        </ResourceDictionary>
+
+        <!-- ───────────── Dark：深色外观 ───────────── -->
+        <ResourceDictionary x:Key="Dark">
+            <!-- Surface 分层：深色下越靠前越亮，层级由明度差体现 -->
+            <SolidColorBrush x:Key="SurfaceBaseBrush" Color="#1C1C1E" />
+            <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#2C2C2E" />
+            <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#3A3A3C" />
+            <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#2C2C2E" />
+            <!-- 交互态：悬停底（略亮于 raised）/ 选中底（偏强调蓝的深色，避免与主操作填充混淆） -->
+            <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#3A3A3C" />
+            <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="#33406E" />
+
+            <!-- Content 分级：深底高对比（primary #F5F5F7；secondary/tertiary 提亮以保证 raised 上仍达标） -->
+            <SolidColorBrush x:Key="ContentPrimaryBrush" Color="#F5F5F7" />
+            <SolidColorBrush x:Key="ContentSecondaryBrush" Color="#C7C7CC" />
+            <SolidColorBrush x:Key="ContentTertiaryBrush" Color="#AEAEB2" />
+            <SolidColorBrush x:Key="ContentPlaceholderBrush" Color="#AEAEB2" />
+            <SolidColorBrush x:Key="ContentDisabledBrush" Color="#6E6E73" />
+
+            <!-- Accent：深色下提升明度；base 取 #3B55D9 保证白字 ≥4.5:1（design 的 #6C86F5 白字仅约 3.3:1） -->
+            <SolidColorBrush x:Key="AccentBrush" Color="#3B55D9" />
+            <SolidColorBrush x:Key="AccentHoverBrush" Color="#4F6BED" />
+            <SolidColorBrush x:Key="AccentPressedBrush" Color="#2637A0" />
+            <SolidColorBrush x:Key="AccentOnBrush" Color="#FFFFFF" />
+
+            <!-- Signal 文本/图标变体（深色下提亮，深底上 ≥4.5:1） -->
+            <SolidColorBrush x:Key="SignalSuccessBrush" Color="#34D399" />
+            <SolidColorBrush x:Key="SignalWarningBrush" Color="#F5B54A" />
+            <SolidColorBrush x:Key="SignalErrorBrush" Color="#FF6B6B" />
+            <SolidColorBrush x:Key="SignalInfoBrush" Color="#5AA9F0" />
+
+            <!-- Signal 填充变体（深色下仍为饱和填充 + 白色图标，保证白色 ≥3:1） -->
+            <SolidColorBrush x:Key="SignalSuccessFillBrush" Color="#047857" />
+            <SolidColorBrush x:Key="SignalWarningFillBrush" Color="#B45309" />
+            <SolidColorBrush x:Key="SignalErrorFillBrush" Color="#B91C1C" />
+            <SolidColorBrush x:Key="SignalInfoFillBrush" Color="#1D4ED8" />
+
+            <!-- Border：深色下更克制 -->
+            <SolidColorBrush x:Key="BorderSubtleBrush" Color="#38383A" />
+            <SolidColorBrush x:Key="BorderStrongBrush" Color="#48484A" />
+            <SolidColorBrush x:Key="SeparatorBrush" Color="#38383A" />
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

@@ -4,92 +4,97 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:ImgLib.UI.ViewModels"
              xmlns:models="using:ImgLib.UI.Models"
+             xmlns:shared="using:ImgLib.UI.Views.Shared"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="ImgLib.UI.Views.WatermarkSettingListView"
              x:DataType="vm:WatermarkSettingListViewModel">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        水印设置列表（任务 6.4）
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.14.4 / §7.3；design §2.4.6。
+        命中区：刷新/加载/删除等文字按钮统一 secondary 类（高度 28），移除偏小的 FontSize/Padding 覆盖。
+        空状态：无已保存预设时复用统一 StateView 空状态（矢量图标 + 文案），与其它列表视觉一致。
+        令牌：颜色全部引用语义令牌，禁止裸色；说明文字使用 footnote（10pt 下限）。
+        ════════════════════════════════════════════════════════════════════════
+    -->
     <Grid RowDefinitions="Auto,*">
         <!-- 顶部操作栏 -->
-        <StackPanel Grid.Row="0" Spacing="6" Margin="0,0,0,10">
+        <StackPanel Grid.Row="0" Spacing="8" Margin="16,12,16,10">
             <!-- 存储路径提示 -->
             <TextBlock
+                Classes="footnote"
                 Text="预设文件存储在系统 AppData 目录，启动时自动加载"
-                FontSize="10"
-                Foreground="{StaticResource TextTertiary}" />
+                Foreground="{DynamicResource ContentTertiaryBrush}" />
             <!-- 刷新按钮 -->
             <Button
                 Content="刷新列表"
                 Classes="secondary"
-                FontSize="11"
-                Padding="8,3"
                 HorizontalAlignment="Left"
                 Command="{Binding RefreshListCommand}" />
         </StackPanel>
 
-        <!-- 空状态提示 -->
-        <TextBlock
-            Grid.Row="1"
-            Text="暂无已保存的水印设置"
-            FontSize="12"
-            Foreground="{StaticResource TextTertiary}"
-            HorizontalAlignment="Center"
-            Margin="0,20,0,0"
-            IsVisible="{Binding HasFiles, Converter={x:Static BoolConverters.Not}}" />
+        <!-- 列表内容区：空状态与文件列表叠放 -->
+        <Grid Grid.Row="1">
+            <!-- 空状态：统一视觉语言 -->
+            <shared:StateView
+                Mode="Empty"
+                IsVisible="{Binding HasFiles, Converter={x:Static BoolConverters.Not}}"
+                PrimaryText="暂无已保存的水印设置"
+                SecondaryText="在水印设置面板中保存后，会出现在此列表。" />
 
-        <!-- 文件列表 -->
-        <ListBox Grid.Row="1"
-                 IsVisible="{Binding HasFiles}"
-                 ItemsSource="{Binding SavedFiles}" >
-            <ListBox.ItemTemplate>
-                <DataTemplate x:DataType="models:WatermarkSettingFileEntry">
-                    <Border
-                        BorderBrush="{StaticResource BorderSubtle}"
-                        BorderThickness="0,0,0,1"
-                        Padding="4,6">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <!-- 文件信息 -->
-                            <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
-                                <TextBlock
-                                    Text="{Binding FileName}"
-                                    FontSize="12"
-                                    FontWeight="Medium"
-                                    Foreground="{StaticResource TextPrimary}"
-                                    TextTrimming="CharacterEllipsis" />
-                                <TextBlock
-                                    Text="{Binding DirectoryName}"
-                                    FontSize="10"
-                                    Foreground="{StaticResource TextTertiary}"
-                                    TextTrimming="CharacterEllipsis" />
-                                <TextBlock
-                                    Text="{Binding SavedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}"
-                                    FontSize="10"
-                                    Foreground="{StaticResource TextTertiary}" />
-                            </StackPanel>
+            <!-- 文件列表 -->
+            <ListBox
+                IsVisible="{Binding HasFiles}"
+                ItemsSource="{Binding SavedFiles}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:WatermarkSettingFileEntry">
+                        <Border
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="4,6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <!-- 文件信息 -->
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="{Binding FileName}"
+                                        FontSize="12"
+                                        FontWeight="Medium"
+                                        Foreground="{DynamicResource ContentPrimaryBrush}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Text="{Binding DirectoryName}"
+                                        Classes="footnote"
+                                        Foreground="{DynamicResource ContentTertiaryBrush}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock
+                                        Text="{Binding SavedAt, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss}'}"
+                                        Classes="footnote"
+                                        Foreground="{DynamicResource ContentTertiaryBrush}" />
+                                </StackPanel>
 
-                            <!-- 操作按钮 -->
-                            <StackPanel Grid.Column="1"
-                                        Orientation="Horizontal"
-                                        Spacing="6"
-                                        VerticalAlignment="Center"
-                                        Margin="8,0,0,0">
-                                <Button
-                                    Content="加载"
-                                    Classes="secondary"
-                                    FontSize="11"
-                                    Padding="8,3"
-                                    Command="{Binding $parent[UserControl].DataContext.LoadWatermarkSettingCommand}"
-                                    CommandParameter="{Binding}" />
-                                <Button
-                                    Content="删除"
-                                    Classes="secondary"
-                                    FontSize="11"
-                                    Padding="8,3"
-                                    Command="{Binding $parent[UserControl].DataContext.RemoveEntryCommand}"
-                                    CommandParameter="{Binding}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-                </DataTemplate>
-            </ListBox.ItemTemplate>
-        </ListBox>
+                                <!-- 操作按钮：文字按钮命中区 ≥28 -->
+                                <StackPanel Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Spacing="6"
+                                            VerticalAlignment="Center"
+                                            Margin="8,0,0,0">
+                                    <Button
+                                        Content="加载"
+                                        Classes="secondary"
+                                        Command="{Binding $parent[UserControl].DataContext.LoadWatermarkSettingCommand}"
+                                        CommandParameter="{Binding}" />
+                                    <Button
+                                        Content="删除"
+                                        Classes="secondary"
+                                        Command="{Binding $parent[UserControl].DataContext.RemoveEntryCommand}"
+                                        CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
     </Grid>
 </UserControl>

@@ -20,24 +20,24 @@ public static class ToastService
     /// <summary>
     /// 显示信息通知
     /// </summary>
-    public static void ShowInfo(string message, int durationMs = 3000)
+    public static void ShowInfo(string message, int durationMs = 4000)
         => _toastViewModel?.ShowMessage(message, ToastType.Info, durationMs);
 
     /// <summary>
     /// 显示成功通知
     /// </summary>
-    public static void ShowSuccess(string message, int durationMs = 3000)
+    public static void ShowSuccess(string message, int durationMs = 4000)
         => _toastViewModel?.ShowMessage(message, ToastType.Success, durationMs);
 
     /// <summary>
     /// 显示警告通知
     /// </summary>
-    public static void ShowWarning(string message, int durationMs = 3000)
+    public static void ShowWarning(string message, int durationMs = 4000)
         => _toastViewModel?.ShowMessage(message, ToastType.Warning, durationMs);
 
     /// <summary>
     /// 显示错误通知
     /// </summary>
-    public static void ShowError(string message, int durationMs = 3000)
+    public static void ShowError(string message, int durationMs = 4000)
         => _toastViewModel?.ShowMessage(message, ToastType.Error, durationMs);
 }

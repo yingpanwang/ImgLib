@@ -6,23 +6,50 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:ImgLib.UI.ViewModels"
     Title="设置"
-    Width="520"
+    Width="560"
     Height="620"
-    MinWidth="420"
+    MinWidth="460"
     MinHeight="400"
     WindowStartupLocation="CenterOwner"
     CanResize="True"
     d:DesignHeight="520"
-    d:DesignWidth="520"
+    d:DesignWidth="560"
     x:DataType="vm:SettingsWindowViewModel"
     mc:Ignorable="d">
-
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        设置窗口（任务 6.3，OQ-7 默认决策：固定工具栏 + 多窗格）
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.14.1 / §5.14.3；design §2.4.6、§2.6 B4。
+        形态：左侧 ListBox 窗格列表（系统设置 / 预览设置）+ 右侧内容区固定联动；
+              切换窗格时右侧内容显隐切换、窗口标题随之更新（由代码后置 OnPaneSelectionChanged 承载）。
+        约束：SettingsWindowViewModel 公共属性与全部绑定保持不变，仅调整布局；不新增 ViewModel 成员。
+        说明文字：统一使用 footnote（10pt 下限）与 content.tertiary 令牌，保证可读且达最小字号。
+        令牌：颜色全部引用语义令牌，禁止裸色。
+        ════════════════════════════════════════════════════════════════════════
+    -->
     <Grid RowDefinitions="*,Auto">
-        <TabControl Grid.Row="0" Padding="0" Margin="0,8,0,0">
+        <Grid Grid.Row="0" ColumnDefinitions="200,*">
+            <!-- ═══ 左：窗格列表（固定工具栏形态） ═══ -->
+            <Border
+                Grid.Column="0"
+                Background="{DynamicResource SurfaceRaisedBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="0,0,1,0">
+                <ListBox
+                    x:Name="PaneList"
+                    Classes="nav-rail"
+                    SelectedIndex="0"
+                    SelectionChanged="OnPaneSelectionChanged">
+                    <ListBoxItem Content="系统设置" Classes="nav-item" />
+                    <ListBoxItem Content="预览设置" Classes="nav-item" />
+                </ListBox>
+            </Border>
 
-            <!-- ═══ 系统设置 Tab ═══ -->
-            <TabItem Header="系统设置">
-                <ScrollViewer Padding="16,12">
+            <!-- ═══ 右：内容区（两页叠放，按窗格切换可见性） ═══ -->
+            <Grid Grid.Column="1">
+                <!-- ───── 系统设置页 ───── -->
+                <ScrollViewer x:Name="SystemPane" Padding="16,12" IsVisible="True">
                     <StackPanel Spacing="16">
 
                         <!-- 默认输出格式 -->
@@ -31,15 +58,15 @@
                                 Text="默认输出格式"
                                 FontSize="12"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <ComboBox SelectedIndex="{Binding SystemSettings.DefaultOutputFormatIndex, Mode=TwoWay}">
                                 <ComboBoxItem>JPEG (*.jpg)</ComboBoxItem>
                                 <ComboBoxItem>PNG (*.png)</ComboBoxItem>
                             </ComboBox>
                             <TextBlock
+                                Classes="footnote"
                                 Text="批量导出时使用的默认图片格式"
-                                FontSize="10"
-                                Foreground="{StaticResource TextTertiary}" />
+                                Foreground="{DynamicResource ContentTertiaryBrush}" />
                         </StackPanel>
 
                         <!-- JPEG 质量 -->
@@ -48,7 +75,7 @@
                                 Text="JPEG 质量 (1-100)"
                                 FontSize="12"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <NumericUpDown
                                 Increment="5"
                                 Maximum="100"
@@ -56,9 +83,9 @@
                                 FormatString="F0"
                                 Value="{Binding SystemSettings.JpegQuality, Mode=TwoWay}" />
                             <TextBlock
+                                Classes="footnote"
                                 Text="值越大画质越高，文件越大（仅 JPEG 格式生效）"
-                                FontSize="10"
-                                Foreground="{StaticResource TextTertiary}" />
+                                Foreground="{DynamicResource ContentTertiaryBrush}" />
                         </StackPanel>
 
                         <Separator />
@@ -70,29 +97,29 @@
                                     Text="缩略图缓存"
                                     FontSize="12"
                                     FontWeight="Medium"
-                                    Foreground="{StaticResource TextSecondary}" />
+                                    Foreground="{DynamicResource ContentSecondaryBrush}" />
                                 <TextBlock
                                     Text="{Binding ThumbnailCachePath}"
                                     FontSize="11"
-                                    Foreground="{StaticResource TextPrimary}"
+                                    Foreground="{DynamicResource ContentPrimaryBrush}"
                                     TextWrapping="Wrap" />
                                 <TextBlock
+                                    Classes="footnote"
                                     Text="缩略图文件缓存在上述目录，可手动删除以释放磁盘空间"
-                                    FontSize="10"
-                                    Foreground="{StaticResource TextTertiary}" />
+                                    Foreground="{DynamicResource ContentTertiaryBrush}" />
                             </StackPanel>
                             <Button Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Margin="12,0,0,0"
                                     Content="{Binding ClearThumbnailCacheButtonText}"
                                     Command="{Binding ClearThumbnailCacheCommand}" />
                         </Grid>
 
                     </StackPanel>
                 </ScrollViewer>
-            </TabItem>
 
-            <!-- ═══ 预览设置 Tab ═══ -->
-            <TabItem Header="预览设置">
-                <ScrollViewer Padding="16,12">
+                <!-- ───── 预览设置页 ───── -->
+                <ScrollViewer x:Name="PreviewPane" Padding="16,12" IsVisible="False">
                     <StackPanel Spacing="14">
 
                         <!-- 显示直方图 -->
@@ -101,13 +128,13 @@
                             <TextBlock
                                 Text="显示直方图"
                                 FontSize="12.5"
-                                Foreground="{StaticResource TextPrimary}"
+                                Foreground="{DynamicResource ContentPrimaryBrush}"
                                 VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock
+                            Classes="footnote"
                             Text="在预览图像右下角显示 RGB 直方图"
-                            FontSize="10"
-                            Foreground="{StaticResource TextTertiary}"
+                            Foreground="{DynamicResource ContentTertiaryBrush}"
                             Margin="24,0,0,0" />
 
                         <Separator />
@@ -119,13 +146,13 @@
                                 <TextBlock
                                     Text="自动预览"
                                     FontSize="12.5"
-                                    Foreground="{StaticResource TextPrimary}"
+                                    Foreground="{DynamicResource ContentPrimaryBrush}"
                                     VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock
+                                Classes="footnote"
                                 Text="参数变化后自动刷新预览图像"
-                                FontSize="10"
-                                Foreground="{StaticResource TextTertiary}"
+                                Foreground="{DynamicResource ContentTertiaryBrush}"
                                 Margin="24,0,0,0" />
                         </StackPanel>
 
@@ -135,7 +162,7 @@
                                 Text="预览触发间隔 (ms)"
                                 FontSize="12"
                                 FontWeight="Medium"
-                                Foreground="{StaticResource TextSecondary}" />
+                                Foreground="{DynamicResource ContentSecondaryBrush}" />
                             <NumericUpDown
                                 Increment="100"
                                 Maximum="5000"
@@ -143,9 +170,9 @@
                                 FormatString="F0"
                                 Value="{Binding SystemSettings.PreviewSettings.AutoPreviewIntervalMs, Mode=TwoWay}" />
                             <TextBlock
+                                Classes="footnote"
                                 Text="参数变化后等待指定毫秒再触发预览，值越小响应越快但更频繁"
-                                FontSize="10"
-                                Foreground="{StaticResource TextTertiary}" />
+                                Foreground="{DynamicResource ContentTertiaryBrush}" />
                         </StackPanel>
 
                         <Separator />
@@ -157,13 +184,13 @@
                                 <TextBlock
                                     Text="启用预览降采样"
                                     FontSize="12.5"
-                                    Foreground="{StaticResource TextPrimary}"
+                                    Foreground="{DynamicResource ContentPrimaryBrush}"
                                     VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock
+                                Classes="footnote"
                                 Text="降低预览图像分辨率以提升渲染速度"
-                                FontSize="10"
-                                Foreground="{StaticResource TextTertiary}"
+                                Foreground="{DynamicResource ContentTertiaryBrush}"
                                 Margin="24,0,0,0" />
 
                             <StackPanel Spacing="5" Margin="24,0,0,0" IsEnabled="{Binding SystemSettings.PreviewSettings.EnablePreviewDownsampling}">
@@ -172,7 +199,7 @@
                                     <TextBlock
                                         Text="固定像素值"
                                         FontSize="11"
-                                        Foreground="{StaticResource TextSecondary}"
+                                        Foreground="{DynamicResource ContentSecondaryBrush}"
                                         VerticalAlignment="Center" />
                                     <ToggleSwitch
                                         IsChecked="{Binding SystemSettings.PreviewSettings.UsePreviewPercentMode, Mode=TwoWay}"
@@ -181,7 +208,7 @@
                                     <TextBlock
                                         Text="百分比"
                                         FontSize="11"
-                                        Foreground="{StaticResource TextSecondary}"
+                                        Foreground="{DynamicResource ContentSecondaryBrush}"
                                         VerticalAlignment="Center" />
                                 </StackPanel>
 
@@ -191,16 +218,16 @@
                                         Text="预览最大边长 (像素)"
                                         FontSize="12"
                                         FontWeight="Medium"
-                                        Foreground="{StaticResource TextSecondary}" />
+                                        Foreground="{DynamicResource ContentSecondaryBrush}" />
                                     <NumericUpDown
                                         Increment="200"
                                         Maximum="4000"
                                         Minimum="400"
                                         Value="{Binding SystemSettings.PreviewSettings.PreviewMaxDimension, Mode=TwoWay}" />
                                     <TextBlock
+                                        Classes="footnote"
                                         Text="值越小预览越快，但画质降低"
-                                        FontSize="10"
-                                        Foreground="{StaticResource TextTertiary}" />
+                                        Foreground="{DynamicResource ContentTertiaryBrush}" />
                                 </StackPanel>
 
                                 <!-- 百分比输入 -->
@@ -209,7 +236,7 @@
                                         Text="预览百分比 (相对于原图最长边)"
                                         FontSize="12"
                                         FontWeight="Medium"
-                                        Foreground="{StaticResource TextSecondary}" />
+                                        Foreground="{DynamicResource ContentSecondaryBrush}" />
                                     <NumericUpDown
                                         Increment="5"
                                         Maximum="100"
@@ -217,18 +244,17 @@
                                         FormatString="F0"
                                         Value="{Binding SystemSettings.PreviewSettings.PreviewMaxPercent, Mode=TwoWay}" />
                                     <TextBlock
+                                        Classes="footnote"
                                         Text="百分比越低预览越快，但画质降低"
-                                        FontSize="10"
-                                        Foreground="{StaticResource TextTertiary}" />
+                                        Foreground="{DynamicResource ContentTertiaryBrush}" />
                                 </StackPanel>
                             </StackPanel>
                         </StackPanel>
 
                     </StackPanel>
                 </ScrollViewer>
-            </TabItem>
-
-        </TabControl>
+            </Grid>
+        </Grid>
 
         <!-- ═══ 关闭按钮 ═══ -->
         <Button
