@@ -1,15 +1,22 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- TargetFramework / Nullable / LangVersion 由仓库根 Directory.Build.props 统一提供，可在此覆盖。 -->
     <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <LangVersion>preview</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="MetadataExtractor" Version="2.8.1" />
     <PackageReference Include="SkiaSharp" Version="3.119.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 内部值对象由桌面程序复用；仅两个测试程序集可访问其余内部编排接口。 -->
+    <InternalsVisibleTo Include="ImgLib.UI" />
+    <InternalsVisibleTo Include="ImgLib.Tests" />
+    <InternalsVisibleTo Include="ImgLib.UI.Tests" />
+    <!-- AOT Smoke 宿主为独立非产品验证程序，仅开放验证所需的内部接口，不扩大公共 API。 -->
+    <InternalsVisibleTo Include="ImgLib.AotSmoke" />
   </ItemGroup>
 </Project>

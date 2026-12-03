@@ -28,6 +28,20 @@ public sealed class PreviewSettings
     public float PreviewMaxPercent { get; set; } = 50f;
 
     /// <summary>
+    /// 创建深拷贝。设置加载/保存的规范化在副本上执行，避免修改调用方或共享实例。
+    /// </summary>
+    internal PreviewSettings Clone() => new()
+    {
+        ShowHistogram = ShowHistogram,
+        AutoPreview = AutoPreview,
+        AutoPreviewIntervalMs = AutoPreviewIntervalMs,
+        EnablePreviewDownsampling = EnablePreviewDownsampling,
+        UsePreviewPercentMode = UsePreviewPercentMode,
+        PreviewMaxDimension = PreviewMaxDimension,
+        PreviewMaxPercent = PreviewMaxPercent,
+    };
+
+    /// <summary>
     /// 转换为视图模型。
     /// </summary>
     public PreviewSettingsViewModel ToViewModel()

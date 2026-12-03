@@ -1,0 +1,541 @@
+# ImgLib.UI public API baseline v1
+public class CompiledAvaloniaXaml.!AvaloniaResources
+
+public class CompiledAvaloniaXaml.!XamlLoader
+  public static System.Object TryLoad(System.IServiceProvider , System.String )
+  public static System.Object TryLoad(System.String )
+
+public class ImgLib.UI.App : Avalonia.Application, Avalonia.Controls.IGlobalDataTemplates, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.Platform.IApplicationPlatformEvents, Avalonia.Platform.IOptionalFeatureProvider, Avalonia.Styling.IGlobalStyles, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged
+  public ImgLib.UI.App()
+  public System.Void Initialize() virtual
+  public System.Void OnFrameworkInitializationCompleted() virtual
+
+public static class ImgLib.UI.Converters.NavConverters
+  public static readonly Avalonia.Data.Converters.IValueConverter BoolToSelectedBg
+
+public class ImgLib.UI.DebugView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.DebugView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.GalleryView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.GalleryView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.HistogramView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.HistogramView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.ImgFileDescView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.ImgFileDescView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.ImgLibUIJsonContext : System.Text.Json.Serialization.JsonSerializerContext, System.Text.Json.Serialization.Metadata.IBuiltInJsonTypeInfoResolver, System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver
+  public ImgLib.UI.ImgLibUIJsonContext()
+  public ImgLib.UI.ImgLibUIJsonContext(System.Text.Json.JsonSerializerOptions options)
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Boolean> Boolean { public get; }
+  public static ImgLib.UI.ImgLibUIJsonContext Default { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.Dictionary<System.String, System.String>> DictionaryStringString { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ImgLib.Models.ExifInfo> ExifInfo { public get; }
+  protected System.Text.Json.JsonSerializerOptions GeneratedSerializerOptions virtual { protected get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Int32> Int32 { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ImgLib.Models.NikonExifInfo> NikonExifInfo { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.Models.WatermarkTextItemSettings>> ObservableCollectionWatermarkTextItemSettings { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ImgLib.UI.Models.PreviewSettings> PreviewSettings { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Single> Single { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.String> String { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ImgLib.UI.Models.SystemSettings> SystemSettings { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ImgLib.UI.Models.WatermarkSettings> WatermarkSettings { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ImgLib.UI.Models.WatermarkTextItemSettings> WatermarkTextItemSettings { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo GetTypeInfo(System.Type type) virtual
+
+public class ImgLib.UI.ImgListBoxItemViewCompat : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.ImgListBoxItemViewCompat()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.ImgListBoxView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.ImgListBoxView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.MainWindow : Avalonia.Controls.Window, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.ICloseable, Avalonia.Input.IFocusScope, Avalonia.Input.IInputElement, Avalonia.Input.IInputRoot, Avalonia.Input.TextInput.ITextInputMethodRoot, Avalonia.Layout.ILayoutRoot, Avalonia.LogicalTree.ILogical, Avalonia.LogicalTree.ILogicalRoot, Avalonia.Rendering.IRenderRoot, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.MainWindow()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public sealed class ImgLib.UI.Messages.LoadWatermarkSettingsMessage
+  public ImgLib.UI.Messages.LoadWatermarkSettingsMessage(ImgLib.UI.Models.WatermarkSettings settings)
+  public ImgLib.UI.Models.WatermarkSettings Settings { public get; }
+
+public sealed class ImgLib.UI.Messages.PreviewRequestedMessage
+  public ImgLib.UI.Messages.PreviewRequestedMessage()
+
+public sealed class ImgLib.UI.Messages.SettingsFileSavedMessage
+  public ImgLib.UI.Messages.SettingsFileSavedMessage(System.String filePath)
+  public System.String FilePath { public get; }
+
+public class ImgLib.UI.Models.NavigationItem : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.Models.NavigationItem(System.String key, System.String name, System.String icon)
+  public System.String Icon { public get; }
+  public System.Boolean IsSelected { public get; public set; }
+  public System.String Key { public get; }
+  public System.String Name { public get; }
+
+public sealed class ImgLib.UI.Models.PreviewSettings
+  public ImgLib.UI.Models.PreviewSettings()
+  public System.Boolean AutoPreview { public get; public set; }
+  public System.Int32 AutoPreviewIntervalMs { public get; public set; }
+  public System.Boolean EnablePreviewDownsampling { public get; public set; }
+  public System.Int32 PreviewMaxDimension { public get; public set; }
+  public System.Single PreviewMaxPercent { public get; public set; }
+  public System.Boolean ShowHistogram { public get; public set; }
+  public System.Boolean UsePreviewPercentMode { public get; public set; }
+  public ImgLib.UI.ViewModels.PreviewSettingsViewModel ToViewModel()
+
+public sealed class ImgLib.UI.Models.SystemSettings
+  public ImgLib.UI.Models.SystemSettings()
+  public static ImgLib.UI.Models.SystemSettings Default { public get; }
+  public System.Int32 DefaultOutputFormatIndex { public get; public set; }
+  public System.Int32 JpegQuality { public get; public set; }
+  public ImgLib.UI.Models.PreviewSettings PreviewSettings { public get; public set; }
+  public ImgLib.UI.ViewModels.SystemSettingsViewModel ToViewModel()
+
+public class ImgLib.UI.Models.WatermarkSettingFileEntry : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.Models.WatermarkSettingFileEntry()
+  public System.String DirectoryName { public get; }
+  public System.String FileName { public get; }
+  public System.String FilePath { public get; public set; }
+  public System.DateTime SavedAt { public get; public set; }
+
+public class ImgLib.UI.Models.WatermarkSettings : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.Models.WatermarkSettings()
+  public System.Single BlurSigma { public get; public set; }
+  public System.Single CornerRadius { public get; public set; }
+  public System.Single Scale { public get; public set; }
+  public System.Single ShadowOffsetX { public get; public set; }
+  public System.Single ShadowOffsetY { public get; public set; }
+  public System.Single ShadowSigma { public get; public set; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.Models.WatermarkTextItemSettings> WatermarkTextItems { public get; public set; }
+  public System.Void FromImageGenerateOption(ImgLib.ImageGenerateOption option)
+  public ImgLib.ImageGenerateOption ToImageGenerateOption()
+
+public class ImgLib.UI.Models.WatermarkTextItemSettings : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.Models.WatermarkTextItemSettings()
+  public System.String AdvancedHAlign { public get; public set; }
+  public System.String AdvancedVAlign { public get; public set; }
+  public System.Boolean AutoFitFont { public get; public set; }
+  public System.Boolean Bold { public get; public set; }
+  public System.String BorderColorHex { public get; public set; }
+  public System.Single BorderWidth { public get; public set; }
+  public System.String ColorHex { public get; public set; }
+  public System.String DisplayLabel { public get; }
+  public System.Single FontSizeRatio { public get; public set; }
+  public System.String HorizontalAlignment { public get; public set; }
+  public System.Single LineSpacing { public get; public set; }
+  public System.Single PositionX { public get; public set; }
+  public System.Single PositionY { public get; public set; }
+  public System.Boolean RelativeToCanvas { public get; public set; }
+  public System.Boolean Repeat { public get; public set; }
+  public System.Single RepeatAngle { public get; public set; }
+  public System.Single RepeatSpacingX { public get; public set; }
+  public System.Single RepeatSpacingY { public get; public set; }
+  public System.String ShadowColorHex { public get; public set; }
+  public System.Single ShadowOffsetX { public get; public set; }
+  public System.Single ShadowOffsetY { public get; public set; }
+  public System.Single ShadowSigma { public get; public set; }
+  public System.Boolean ShowBorder { public get; public set; }
+  public System.String Template { public get; public set; }
+  public System.Boolean UseAdvancedPositioning { public get; public set; }
+  public System.Single VerticalPosition { public get; public set; }
+  public System.Void FromWatermarkTextItem(ImgLib.WatermarkTextItem item)
+  public System.Void RefreshDisplayLabel()
+  public ImgLib.WatermarkTextItem ToWatermarkTextItem()
+
+public static class ImgLib.UI.Services.SystemSettingsService
+  public static ImgLib.UI.ViewModels.SystemSettingsViewModel Current { public get; }
+  public static ImgLib.UI.Models.SystemSettings Load()
+  public static System.Void Save(ImgLib.UI.Models.SystemSettings settings)
+
+public static class ImgLib.UI.Services.ToastService
+  public static System.Void Initialize(ImgLib.UI.ViewModels.ToastViewModel toastViewModel)
+  public static System.Void ShowError(System.String message, System.Int32 durationMs = 3000)
+  public static System.Void ShowInfo(System.String message, System.Int32 durationMs = 3000)
+  public static System.Void ShowSuccess(System.String message, System.Int32 durationMs = 3000)
+  public static System.Void ShowWarning(System.String message, System.Int32 durationMs = 3000)
+
+public class ImgLib.UI.ViewModels.DebugViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.DebugViewModel()
+  public System.String AppVersion { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand ClearThumbnailCacheCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand<System.String> OpenInExplorerCommand { public get; }
+  public System.String OSVersion { public get; }
+  public System.String ProcessMemory { public get; }
+  public System.String ProcessorCount { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand RefreshCommand { public get; }
+  public System.String RuntimeVersion { public get; }
+  public System.String SkiaSharpVersion { public get; }
+  public System.String ThumbnailCacheDir { public get; }
+  public System.String ThumbnailCacheSize { public get; }
+  public System.String Title { public get; }
+  public System.String WorkingDirectory { public get; }
+
+public sealed class ImgLib.UI.ViewModels.Design.Deisgn_MainWindowViewModel : ImgLib.UI.ViewModels.MainWindowViewModel, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.Design.Deisgn_MainWindowViewModel(Avalonia.Platform.Storage.IStorageProvider storageProvider, ImgLib.UI.ViewModels.WatermarkDesignViewModel wdvm)
+
+public sealed class ImgLib.UI.ViewModels.Design.Design_ImgListBoxViewModel : ImgLib.UI.ViewModels.ImgListBoxViewModel, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.Design.Design_ImgListBoxViewModel()
+  public ImgLib.UI.ViewModels.Design.Design_ImgListBoxViewModel(ImgLib.UI.ViewModels.WatermarkDesignViewModel wdvm)
+
+public class ImgLib.UI.ViewModels.ExifFieldItem
+  public ImgLib.UI.ViewModels.ExifFieldItem(System.String key, System.String displayName)
+  public System.String DisplayName { public get; }
+  public System.String Key { public get; }
+  public System.String Placeholder { public get; }
+  public System.String ToString() virtual
+
+public class ImgLib.UI.ViewModels.ExifInfoNode : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.ExifInfoNode(System.String name, System.String value, System.String displayName = null, System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ExifInfoNode> children = null)
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ExifInfoNode> Children { public get; public set; }
+  public System.String DisplayName { public get; public set; }
+  public System.String Name { public get; public set; }
+  public System.String Value { public get; public set; }
+
+public class ImgLib.UI.ViewModels.ExportDialogItemViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging, System.IDisposable
+  public ImgLib.UI.ViewModels.ExportDialogItemViewModel(System.String filePath)
+  public System.String FileName { public get; public set; }
+  public System.String FilePath { public get; public set; }
+  public System.Boolean IsSelected { public get; public set; }
+  public System.Threading.Tasks.Task<Avalonia.Media.Imaging.Bitmap> Thumbnail { public get; }
+  public System.Void Dispose()
+
+public class ImgLib.UI.ViewModels.ExportDialogViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.ExportDialogViewModel()
+  public CommunityToolkit.Mvvm.Input.IRelayCommand CancelCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand ConfirmCommand { public get; }
+  public System.Boolean Confirmed { public get; }
+  public System.Nullable<System.Boolean> IsAllSelected { public get; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ExportDialogItemViewModel> Items { public get; }
+  public System.Int32 SelectedCount { public get; public set; }
+  public System.Collections.Generic.IReadOnlyList<System.String> SelectedPaths { public get; }
+  public System.String StatusText { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand ToggleSelectAllCommand { public get; }
+  public System.Int32 TotalCount { public get; public set; }
+  public System.Void Cancel()
+  public System.Void Confirm()
+  public System.Void Initialize(System.Collections.Generic.IReadOnlyList<System.String> filePaths)
+  public System.Void ToggleSelectAll()
+
+public sealed class ImgLib.UI.ViewModels.ExportProgressViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.ExportProgressViewModel()
+  public System.Int32 ActiveCount { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand CancelExportCommand { public get; }
+  public System.Int32 CompletedCount { public get; public set; }
+  public System.String CurrentFileName { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand DismissCommand { public get; }
+  public System.Int32 FailedCount { public get; public set; }
+  public System.Boolean HasFailures { public get; }
+  public System.Boolean IsExporting { public get; public set; }
+  public System.Boolean IsVisible { public get; public set; }
+  public System.Int32 MaxConcurrency { public get; public set; }
+  public System.Double Progress { public get; public set; }
+  public System.String StatusText { public get; public set; }
+  public System.Int32 TotalCount { public get; public set; }
+  public System.Void BeginExport(System.Int32 totalCount, System.Threading.CancellationTokenSource cts, System.Int32 maxConcurrency)
+  public System.Void Cancel()
+  public System.Void CancelExport()
+  public System.Void Complete()
+  public System.Void Dismiss()
+  public System.Void ReportProgress(System.Int32 completed, System.Int32 failed, System.Int32 active)
+
+public class ImgLib.UI.ViewModels.GalleryViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.GalleryViewModel()
+  public System.String Description { public get; }
+  public System.String Title { public get; }
+
+public class ImgLib.UI.ViewModels.HistogramData
+  public ImgLib.UI.ViewModels.HistogramData()
+  public System.String BPath { public get; public set; }
+  public System.String GPath { public get; public set; }
+  public System.Boolean IsEmpty { public get; }
+  public System.String RPath { public get; public set; }
+
+public class ImgLib.UI.ViewModels.HistogramViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.HistogramViewModel()
+  public ImgLib.UI.ViewModels.HistogramData HistogramData { public get; public set; }
+  public System.String ImageFilePath { public get; public set; }
+  public System.Boolean IsLoading { public get; public set; }
+  public System.Void LoadHistogram(System.String filePath)
+
+public sealed class ImgLib.UI.ViewModels.ImgFileDescViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.ImgFileDescViewModel(System.String filePath = null)
+  public System.String DimensionDisplay { public get; }
+  public System.String DirectoryPath { public get; }
+  public System.String FileCreationTime { public get; public set; }
+  public System.String FileExtension { public get; }
+  public System.String FileModifiedTime { public get; public set; }
+  public System.String FileName { public get; }
+  public System.String FilePath { public get; public set; }
+  public System.String FileSize { public get; public set; }
+  public Avalonia.Media.Imaging.Bitmap ImageFileSource { public get; public set; }
+  public System.String MegapixelDisplay { public get; }
+  public System.Int32 PixelHeight { public get; public set; }
+  public System.Int32 PixelWidth { public get; public set; }
+  public System.Void Clear()
+  public System.Void UpdateFromFile(System.String filePath)
+
+public class ImgLib.UI.ViewModels.ImgListBoxViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.ImgListBoxViewModel(ImgLib.UI.ViewModels.WatermarkDesignViewModel watermarkDesignViewModel)
+  public System.Collections.Generic.IReadOnlyList<System.String> AllFilePaths { public get; }
+  public ImgLib.UI.ViewModels.SortMode CurrentSortMode { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand DeleteSelectedImageCommand { public get; }
+  public System.Boolean HasItems { public get; }
+  public System.Boolean HasMoreItems { public get; }
+  public System.String HeaderText { public get; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ImgListItemViewModel> ImgListItems { public get; public set; }
+  public System.Int32 LoadedCount { public get; public set; }
+  public System.String Path { public get; public set; }
+  public ImgLib.UI.ViewModels.ImgListItemViewModel SelectedImgItem { public get; public set; }
+  public System.Boolean SortAscending { public get; public set; }
+  public System.String SortDirectionArrow { public get; }
+  public static System.Collections.Generic.IReadOnlyList<ImgLib.UI.ViewModels.SortMode> SortModes { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand ToggleSortDirectionCommand { public get; }
+  public System.Threading.Tasks.Task LoadNextPageAsync()
+
+public class ImgLib.UI.ViewModels.ImgListItemViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging, System.IDisposable
+  public ImgLib.UI.ViewModels.ImgListItemViewModel(ImgLib.Models.ImageFile sourceFile)
+  public System.String FileCreationTime { public get; }
+  public System.String FileExtension { public get; }
+  public System.String FileName { public get; }
+  public System.String FilePath { public get; }
+  public System.String FileSize { public get; }
+  public System.Threading.Tasks.Task<Avalonia.Media.Imaging.Bitmap> ImageSource { public get; }
+  public ImgLib.Models.ImageFile SourceFile { public get; public set; }
+  public static System.Collections.Generic.IEnumerable<ImgLib.UI.ViewModels.ImgListItemViewModel> Create(System.String folderPath, System.Threading.CancellationToken ct = null)
+  public static ImgLib.UI.ViewModels.ImgListItemViewModel CreateFromPath(System.String filePath)
+  public System.Void Dispose()
+
+public class ImgLib.UI.ViewModels.MainWindowViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.MainWindowViewModel(Avalonia.Platform.Storage.IStorageProvider storageProvider, System.IServiceProvider serviceProvider, ImgLib.UI.ViewModels.ImgListBoxViewModel imgListBoxViewModel, ImgLib.UI.ViewModels.ToastViewModel toastViewModel, ImgLib.UI.ViewModels.ExportProgressViewModel exportProgressViewModel, ImgLib.UI.ViewModels.WatermarkDesignViewModel watermarkDesignViewModel, ImgLib.UI.ViewModels.GalleryViewModel galleryViewModel, ImgLib.UI.ViewModels.DebugViewModel debugViewModel)
+  public ImgLib.UI.ViewModels.ViewModelBase ActiveWorkspace { public get; public set; }
+  public System.String CurrentRootFolder { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand ExportBatchCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand ExportCurrentCommand { public get; }
+  public ImgLib.UI.ViewModels.ExportProgressViewModel ExportProgressViewModel { public get; }
+  public ImgLib.UI.ViewModels.ImgListBoxViewModel ImgListBoxViewModel { public get; public set; }
+  public System.Boolean IsImageListVisible { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand<ImgLib.UI.Models.NavigationItem> NavigateCommand { public get; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.Models.NavigationItem> NavigationItems { public get; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand OpenRootFolderCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand OpenSettingsCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand OpenWatermarkPresetsCommand { public get; }
+  public Avalonia.Controls.Window ParentWindow { public get; public set; }
+  public ImgLib.UI.Models.NavigationItem SelectedNavigationItem { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand TestToastCommand { public get; }
+  public ImgLib.UI.ViewModels.ToastViewModel ToastViewModel { public get; }
+  public ImgLib.UI.ViewModels.WatermarkDesignViewModel WatermarkDesignViewModel { public get; }
+  public System.Double WorkspaceOpacity { public get; public set; }
+  public System.Threading.Tasks.Task ExportBatchAsync()
+  public System.Threading.Tasks.Task ExportCurrentAsync()
+  public System.Void InitializeNavigation()
+  public System.Threading.Tasks.Task OpenRootFolder()
+  public System.Threading.Tasks.Task OpenSettingsAsync()
+  public System.Void OpenWatermarkPresets()
+  public System.Void TestToast()
+
+public class ImgLib.UI.ViewModels.OpenFolderDialogViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.OpenFolderDialogViewModel(Avalonia.Platform.Storage.IStorageProvider storageProvider)
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand BrowseFolderCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand CancelCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand ConfirmCommand { public get; }
+  public System.Boolean Confirmed { public get; public set; }
+  public System.String DisplayFolderPath { public get; public set; }
+  public System.String FolderPath { public get; public set; }
+  public System.Threading.Tasks.Task BrowseFolder()
+  public System.Void Cancel()
+  public System.Void Confirm()
+  public System.Void ExpandForEditing()
+  public System.Void TruncateForDisplay()
+
+public class ImgLib.UI.ViewModels.PreviewSettingsViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.PreviewSettingsViewModel()
+  public System.Boolean AutoPreview { public get; public set; }
+  public System.Int32 AutoPreviewIntervalMs { public get; public set; }
+  public System.Boolean EnablePreviewDownsampling { public get; public set; }
+  public System.Int32 PreviewMaxDimension { public get; public set; }
+  public System.Single PreviewMaxPercent { public get; public set; }
+  public System.Boolean ShowHistogram { public get; public set; }
+  public System.Boolean UsePreviewPercentMode { public get; public set; }
+  public System.Void ApplyTo(ImgLib.UI.Models.PreviewSettings model)
+  public System.Void FromModel(ImgLib.UI.Models.PreviewSettings model)
+  public ImgLib.UI.Models.PreviewSettings ToModel()
+
+public class ImgLib.UI.ViewModels.SettingsWindowViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.SettingsWindowViewModel()
+  public System.String ClearThumbnailCacheButtonText { public get; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand ClearThumbnailCacheCommand { public get; }
+  public ImgLib.UI.ViewModels.SystemSettingsViewModel SystemSettings { public get; public set; }
+  public System.String ThumbnailCachePath { public get; }
+  public ImgLib.UI.Models.SystemSettings Capture()
+  public System.Threading.Tasks.Task ClearThumbnailCache()
+
+public enum ImgLib.UI.ViewModels.SortMode : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  public const ImgLib.UI.ViewModels.SortMode FileDate = 1
+  public const ImgLib.UI.ViewModels.SortMode FileName = 0
+  public const ImgLib.UI.ViewModels.SortMode FileSize = 2
+  public const ImgLib.UI.ViewModels.SortMode FileType = 3
+  public System.Int32 value__
+
+public class ImgLib.UI.ViewModels.SystemSettingsViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.SystemSettingsViewModel()
+  public System.Int32 DefaultOutputFormatIndex { public get; public set; }
+  public System.Int32 JpegQuality { public get; public set; }
+  public ImgLib.UI.ViewModels.PreviewSettingsViewModel PreviewSettings { public get; public set; }
+  public System.Void ApplyTo(ImgLib.UI.Models.SystemSettings model)
+  public System.Void FromModel(ImgLib.UI.Models.SystemSettings model)
+  public ImgLib.UI.Models.SystemSettings ToModel()
+
+public sealed class ImgLib.UI.ViewModels.ToastMessage : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.ToastMessage()
+  public System.String Icon { public get; }
+  public System.Guid Id { public get; public set; }
+  public System.Boolean IsClosing { public get; public set; }
+  public System.String Message { public get; public set; }
+  public System.Double Opacity { public get; }
+  public ImgLib.UI.ViewModels.ToastType Type { public get; public set; }
+  public System.String TypeColor { public get; }
+
+public enum ImgLib.UI.ViewModels.ToastType : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  public const ImgLib.UI.ViewModels.ToastType Error = 3
+  public const ImgLib.UI.ViewModels.ToastType Info = 0
+  public const ImgLib.UI.ViewModels.ToastType Success = 1
+  public System.Int32 value__
+  public const ImgLib.UI.ViewModels.ToastType Warning = 2
+
+public sealed class ImgLib.UI.ViewModels.ToastViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.ToastViewModel()
+  public System.Windows.Input.ICommand CloseCommand { public get; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ToastMessage> Messages { public get; }
+  public System.Void ShowMessage(System.String message, ImgLib.UI.ViewModels.ToastType type = ImgLib.UI.ViewModels.ToastType.Info, System.Int32 durationMs = 3000)
+
+public abstract class ImgLib.UI.ViewModels.ViewModelBase : CommunityToolkit.Mvvm.ComponentModel.ObservableObject, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  protected ImgLib.UI.ViewModels.ViewModelBase()
+
+public sealed class ImgLib.UI.ViewModels.WatermarkDesignViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging, System.IDisposable
+  public ImgLib.UI.ViewModels.WatermarkDesignViewModel(ImgLib.UI.ViewModels.WatermarkSettingsViewModel watermarkSettingsViewModel, ImgLib.UI.ViewModels.HistogramViewModel histogramViewModel, ImgLib.UI.ViewModels.PreviewSettingsViewModel previewSettingsViewModel, ImgLib.UI.ViewModels.WatermarkSettingListViewModel watermarkSettingListViewModel)
+  public System.Double HistogramTranslateX { public get; public set; }
+  public System.Double HistogramTranslateY { public get; public set; }
+  public ImgLib.UI.ViewModels.HistogramViewModel HistogramViewModel { public get; }
+  public System.Boolean IsDraggingHistogram { public get; public set; }
+  public System.Boolean IsLoading { public get; public set; }
+  public System.Boolean IsSettingsPanelExpanded { public get; public set; }
+  public System.Double PreviewAngle { public get; }
+  public System.String PreviewFilePath { public get; public set; }
+  public Avalonia.Media.Imaging.Bitmap PreviewImageSource { public get; }
+  public System.Double PreviewOpacity { public get; public set; }
+  public ImgLib.UI.ViewModels.PreviewSettingsViewModel PreviewSettingsViewModel { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand SetBackgroundCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand ToggleSettingsPanelCommand { public get; }
+  public ImgLib.UI.ViewModels.WatermarkSettingListViewModel WatermarkSettingListViewModel { public get; }
+  public ImgLib.UI.ViewModels.WatermarkSettingsViewModel WatermarkSettingsViewModel { public get; }
+  public System.Void Dispose()
+  public System.Void Reset()
+  public System.Threading.Tasks.Task SetBackground()
+  public System.Threading.Tasks.Task SetBackgroundWithPipeline()
+
+public class ImgLib.UI.ViewModels.WatermarkSettingListViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public static readonly System.String PresetsDirectory
+  public ImgLib.UI.ViewModels.WatermarkSettingListViewModel()
+  public System.Boolean HasFiles { public get; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand<ImgLib.UI.Models.WatermarkSettingFileEntry> LoadWatermarkSettingCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand RefreshListCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand<ImgLib.UI.Models.WatermarkSettingFileEntry> RemoveEntryCommand { public get; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.Models.WatermarkSettingFileEntry> SavedFiles { public get; public set; }
+  public System.Void AddSavedFile(System.String filePath)
+  public System.Void ScanPresetsDirectory()
+
+public class ImgLib.UI.ViewModels.WatermarkSettingsViewModel : ImgLib.UI.ViewModels.ViewModelBase, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
+  public ImgLib.UI.ViewModels.WatermarkSettingsViewModel()
+  public ImgLib.UI.ViewModels.WatermarkSettingsViewModel(ImgLib.ImageGenerateOption option = null, ImgLib.Models.ExifInfo exifInfo = null)
+  public CommunityToolkit.Mvvm.Input.IRelayCommand AddWatermarkTextCommand { public get; }
+  public System.Int32 AdvancedHAlignIndex { public get; public set; }
+  public System.Int32 AdvancedVAlignIndex { public get; public set; }
+  public System.Int32 BlurSigmaPresetIndex { public get; public set; }
+  public System.Boolean CanMoveDown { public get; }
+  public System.Boolean CanMoveUp { public get; }
+  public System.Boolean CanRemoveWatermarkText { public get; }
+  public System.Int32 CornerRadiusPresetIndex { public get; public set; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ExifFieldItem> ExifFieldItems { public get; }
+  public ImgLib.Models.ExifInfo ExifInfo { public get; public set; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.ViewModels.ExifInfoNode> ExifInfoTree { public get; }
+  public System.Windows.Input.ICommand GetExifInfoCommand { public get; }
+  public System.Int32 HorizontalAlignIndex { public get; public set; }
+  public ImgLib.UI.ViewModels.ImgFileDescViewModel ImageInfo { public get; public set; }
+  public System.Boolean IsBlurSigmaCustom { public get; public set; }
+  public System.Boolean IsCornerRadiusCustom { public get; public set; }
+  public System.Boolean IsShadowOffsetCustom { public get; public set; }
+  public System.Boolean IsTextShadowOffsetCustom { public get; public set; }
+  public System.Boolean IsTextShadowSigmaCustom { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand MoveWatermarkTextDownCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand MoveWatermarkTextUpCommand { public get; }
+  public System.Int32 PositionXPercent { public get; public set; }
+  public System.Int32 PositionYPercent { public get; public set; }
+  public System.String PreviewWatermarkText { public get; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand RemoveWatermarkTextCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand SaveWartermarkSettingsCommand { public get; }
+  public CommunityToolkit.Mvvm.Input.IAsyncRelayCommand SaveWatermarkSettingsCommand { public get; }
+  public ImgLib.UI.Models.WatermarkTextItemSettings SelectedWatermarkText { public get; }
+  public System.Int32 SelectedWatermarkTextIndex { public get; public set; }
+  public ImgLib.UI.Models.WatermarkSettings Settings { public get; public set; }
+  public System.Int32 ShadowOffsetPresetIndex { public get; public set; }
+  public Avalonia.Platform.Storage.IStorageProvider StorageProvider { public get; public set; }
+  public System.Int32 TextShadowOffsetPresetIndex { public get; public set; }
+  public System.Int32 TextShadowSigmaPresetIndex { public get; public set; }
+  public CommunityToolkit.Mvvm.Input.IRelayCommand TriggerPreviewCommand { public get; }
+  public Avalonia.Media.IBrush WatermarkBorderColorBrush { public get; }
+  public Avalonia.Media.IBrush WatermarkColorBrush { public get; }
+  public Avalonia.Media.IBrush WatermarkShadowColorBrush { public get; }
+  public System.Collections.ObjectModel.ObservableCollection<ImgLib.UI.Models.WatermarkTextItemSettings> WatermarkTextItems { public get; }
+  public System.Void BuildExifInfoTree()
+  public System.Threading.Tasks.Task SaveWartermarkSettings()
+  public System.Threading.Tasks.Task SaveWatermarkSettings()
+
+public class ImgLib.UI.Views.ExportDialog : Avalonia.Controls.Window, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.ICloseable, Avalonia.Input.IFocusScope, Avalonia.Input.IInputElement, Avalonia.Input.IInputRoot, Avalonia.Input.TextInput.ITextInputMethodRoot, Avalonia.Layout.ILayoutRoot, Avalonia.LogicalTree.ILogical, Avalonia.LogicalTree.ILogicalRoot, Avalonia.Rendering.IRenderRoot, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.Views.ExportDialog()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.Views.ExportProgressView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.Views.ExportProgressView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.Views.FolderPickerDialog : Avalonia.Controls.Window, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.ICloseable, Avalonia.Input.IFocusScope, Avalonia.Input.IInputElement, Avalonia.Input.IInputRoot, Avalonia.Input.TextInput.ITextInputMethodRoot, Avalonia.Layout.ILayoutRoot, Avalonia.LogicalTree.ILogical, Avalonia.LogicalTree.ILogicalRoot, Avalonia.Rendering.IRenderRoot, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.Views.FolderPickerDialog()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.Views.SettingsWindow : Avalonia.Controls.Window, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.ICloseable, Avalonia.Input.IFocusScope, Avalonia.Input.IInputElement, Avalonia.Input.IInputRoot, Avalonia.Input.TextInput.ITextInputMethodRoot, Avalonia.Layout.ILayoutRoot, Avalonia.LogicalTree.ILogical, Avalonia.LogicalTree.ILogicalRoot, Avalonia.Rendering.IRenderRoot, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.Views.SettingsWindow()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.Views.ToastView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.Views.ToastView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.Views.WatermarkPresetsWindow : Avalonia.Controls.Window, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.ICloseable, Avalonia.Input.IFocusScope, Avalonia.Input.IInputElement, Avalonia.Input.IInputRoot, Avalonia.Input.TextInput.ITextInputMethodRoot, Avalonia.Layout.ILayoutRoot, Avalonia.LogicalTree.ILogical, Avalonia.LogicalTree.ILogicalRoot, Avalonia.Rendering.IRenderRoot, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.Views.WatermarkPresetsWindow()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.Views.WatermarkSettingListView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.Views.WatermarkSettingListView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+
+public class ImgLib.UI.WatermarkDesignView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.WatermarkDesignView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+  protected System.Void OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) virtual
+  protected System.Void OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs e) virtual
+  public System.Void OnHistogramPointerMoved(System.Object sender, Avalonia.Input.PointerEventArgs e)
+  public System.Void OnHistogramPointerPressed(System.Object sender, Avalonia.Input.PointerPressedEventArgs e)
+  public System.Void OnHistogramPointerReleased(System.Object sender, Avalonia.Input.PointerReleasedEventArgs e)
+  public System.Void OnHistogramPointerReleased(System.Object sender, Avalonia.Input.PointerCaptureLostEventArgs e)
+  public System.Void ResetHistogramPosition()
+
+public class ImgLib.UI.WatermarkSettingsView : Avalonia.Controls.UserControl, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.LogicalTree.ILogical>, Avalonia.Collections.IAvaloniaListItemValidator<Avalonia.Visual>, Avalonia.Controls.IContentControl, Avalonia.Controls.IResourceHost, Avalonia.Controls.IResourceHost2, Avalonia.Controls.IResourceNode, Avalonia.Controls.ISetInheritanceParent, Avalonia.Controls.ISetLogicalParent, Avalonia.Controls.Presenters.IContentPresenterHost, Avalonia.Controls.Templates.IDataTemplateHost, Avalonia.Diagnostics.IAvaloniaObjectDebug, Avalonia.IDataContextProvider, Avalonia.INamed, Avalonia.Input.IInputElement, Avalonia.LogicalTree.ILogical, Avalonia.Rendering.IVisualBrushInitialize, Avalonia.Styling.ISetterValue, Avalonia.Styling.IStyleable, Avalonia.Styling.IStyleHost, Avalonia.Styling.IThemeVariantHost, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.ISupportInitialize
+  public ImgLib.UI.WatermarkSettingsView()
+  public System.Void InitializeComponent(System.Boolean loadXaml = true)
+

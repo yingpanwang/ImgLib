@@ -20,6 +20,9 @@ public partial class WatermarkSettingListViewModel : ViewModelBase
     /// <summary>是否有已保存的文件（用于空状态 UI 显示）</summary>
     public bool HasFiles => SavedFiles.Count > 0;
 
+    /// <summary>释放幂等标记。</summary>
+    private bool _disposed;
+
     public WatermarkSettingListViewModel()
     {
         // 启动时扫描预设目录
@@ -156,5 +159,18 @@ public partial class WatermarkSettingListViewModel : ViewModelBase
 
         SavedFiles.Remove(entry);
         OnPropertyChanged(nameof(HasFiles));
+    }
+
+    /// <summary>
+    /// 注销本列表对 SettingsFileSavedMessage 的全局订阅。保持 internal 以不扩大公共 API；
+    /// 由应用退出统一调用，重复调用安全。
+    /// </summary>
+    internal void Dispose()
+    {
+        if (_disposed)
+            return;
+
+        _disposed = true;
+        WeakReferenceMessenger.Default.Unregister<SettingsFileSavedMessage>(this);
     }
 }

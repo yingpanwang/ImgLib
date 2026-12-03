@@ -1,0 +1,20 @@
+ImgLib B0 测试资产来源与限制
+============================
+
+1. JPEG、PNG、透明 PNG、损坏图片和截断 PNG
+   来源：全部由 tests/ImgLib.Tests/TestUtilities/TestImageAssetGenerator.cs 在测试运行时程序生成。
+   像素内容：固定的 12x10 色块；不读取开发者本机图片，不包含第三方照片。
+   编码：使用生产项目已有的 SkiaSharp 依赖；JPEG 质量固定为 85，PNG 使用固定像素。
+   损坏样本：固定字节序列；截断样本：保留完整 PNG 的前三分之一（至少 16 字节）。
+   再分发：这些确定性字节由本仓库代码生成，不引入外部素材许可。
+
+2. NEF / Nikon 元数据
+   当前没有随仓库附带真实 NEF 二进制样本。未找到同时能够核验来源、许可和再分发权限的最小样本，
+   因此没有从网络下载来路不明的 RAW 文件，也不声称已验证真实相机 NEF 的端到端读取。
+   B0 使用 tests/ImgLib.Tests/TestDoubles/ExifMetadataTestDouble.cs 注入 MetadataExtractor 的真实
+   ExifIfd0Directory 与 NikonType2MakernoteDirectory，以可控字段验证通用及 Nikon 专用访问器。
+   该替身只覆盖元数据访问和模板字段语义，不能替代后续对合法真实 NEF 样本的解码与发布验收。
+   后续若加入真实样本，必须在此记录原始来源、作者/版权方、许可文本及是否修改。
+
+3. 文件生命周期
+   图片不会签入为生成产物；测试在 TemporaryDirectory 独占的随机系统临时目录内创建并自动清理。

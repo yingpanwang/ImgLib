@@ -18,6 +18,7 @@ global using ImgLib.Models;
 global using ImgLib.UI.Messages;
 global using ImgLib.UI.Models;
 global using ImgLib.UI.Services;
+global using ImgLib.UI.Services.Thumbnails;
 global using ImgLib.UI.Views;
 global using ImgLib.WatermarkPipeline;
 global using ImgLib.Services;

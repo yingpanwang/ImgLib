@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- TargetFramework / Nullable / LangVersion 由仓库根 Directory.Build.props 统一提供。 -->
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ImgLib.AotSmoke</AssemblyName>
+    <RootNamespace>ImgLib.AotSmoke</RootNamespace>
+    <!-- 与两个生产项目一致的发布 RID；实际 AOT 发布只在脚本中按 RID 触发。 -->
+    <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!--
+      Smoke 宿主是独立非产品控制台：不加入 ImgLib.UI 产品包，也不作为产品 CLI 发布。
+      AOT/裁剪发布参数（PublishAot、TrimMode、PublishTrimmed 等）由
+      tests/Scripts/Run-AotSmoke.ps1 在 publish 时显式传入，避免普通 build/run 也触发原生链接。
+      这里只在运行时禁用反射式 JSON，确保框架运行与 AOT 运行都真实检验"无反射反序列化"约束。
+    -->
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 引用生产核心与桌面程序集：验证 EXIF 映射、导出编码与系统设置的真实 AOT 行为。 -->
+    <ProjectReference Include="..\..\ImgLib\ImgLib.csproj" />
+    <ProjectReference Include="..\..\ImgLib.UI\ImgLib.UI.csproj" />
+  </ItemGroup>
+</Project>

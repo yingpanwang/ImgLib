@@ -1,5 +1,6 @@
 
 global using ImgLib.Models;
+global using ImgLib.Services;
 
 
 global using System.Text.Json.Serialization;

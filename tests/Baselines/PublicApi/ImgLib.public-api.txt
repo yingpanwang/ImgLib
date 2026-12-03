@@ -1,0 +1,443 @@
+# ImgLib public API baseline v1
+public class ImgLib.ImageGenerateOption
+  public ImgLib.ImageGenerateOption(System.Single scale, System.Single cornerRadius = 45, System.Single blurSigma = 25, System.Single shadowOffsetX = 50, System.Single shadowOffsetY = 50, System.Single shadowSigma = 25)
+  public System.Single BlurSigma { public get; public set; }
+  public System.Single CornerRadius { public get; public set; }
+  public System.Boolean EnablePreviewDownsampling { public get; public set; }
+  public System.Int32 PreviewMaxDimension { public get; public set; }
+  public System.Single PreviewMaxPercent { public get; public set; }
+  public System.Single Scale { public get; public set; }
+  public System.Single ShadowOffsetX { public get; public set; }
+  public System.Single ShadowOffsetY { public get; public set; }
+  public System.Single ShadowSigma { public get; public set; }
+  public System.Boolean UsePreviewPercentMode { public get; public set; }
+  public System.Collections.Generic.List<ImgLib.WatermarkTextItem> WatermarkTexts { public get; public set; }
+  public System.Collections.Generic.List<ImgLib.WatermarkTextItem> GetEffectiveWatermarkTexts()
+
+public class ImgLib.ImageGenService
+  public ImgLib.ImageGenService()
+
+public sealed class ImgLib.ImageService
+  public ImgLib.ImageService()
+  public static SkiaSharp.SKBitmap DownsampleImage(SkiaSharp.SKBitmap original, System.Single value, System.Boolean isPercent = false)
+  public static System.Void GenerateWithOptions(System.IO.Stream inputStream, System.IO.Stream outputStream, ImgLib.ImageGenerateOption options, ImgLib.Models.ExifInfo exifInfo = null, System.Boolean isPreview = false)
+  public static System.Void GenerateWithOptions(System.IO.Stream inputStream, System.IO.Stream outputStream, System.Single scale = 0.85, System.Single cornerRadius = 45, System.Single blurSigma = 25, System.Single shadowOffsetX = 50, System.Single shadowOffsetY = 50, System.Single shadowSigma = 25, System.Nullable<SkiaSharp.SKColor> shadowColor = null, ImgLib.Models.ExifInfo exifInfo = null, ImgLib.ImageGenerateOption options = null, System.Boolean isPreview = false)
+
+public class ImgLib.ImgLibJsonContext : System.Text.Json.Serialization.JsonSerializerContext, System.Text.Json.Serialization.Metadata.IBuiltInJsonTypeInfoResolver, System.Text.Json.Serialization.Metadata.IJsonTypeInfoResolver
+  public ImgLib.ImgLibJsonContext()
+  public ImgLib.ImgLibJsonContext(System.Text.Json.JsonSerializerOptions options)
+  public static ImgLib.ImgLibJsonContext Default { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.Collections.Generic.Dictionary<System.String, System.String>> DictionaryStringString { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ImgLib.Models.ExifInfo> ExifInfo { public get; }
+  protected System.Text.Json.JsonSerializerOptions GeneratedSerializerOptions virtual { protected get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<ImgLib.Models.NikonExifInfo> NikonExifInfo { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo<System.String> String { public get; }
+  public System.Text.Json.Serialization.Metadata.JsonTypeInfo GetTypeInfo(System.Type type) virtual
+
+public static class ImgLib.ImgLibSKBitmapExtensions
+  public static SkiaSharp.SKBitmap DownsampleImage(SkiaSharp.SKBitmap original, System.Single value, System.Boolean isPercent = false)
+
+public record class ImgLib.Models.ExifInfo : System.IEquatable<ImgLib.Models.ExifInfo>
+  public ImgLib.Models.ExifInfo(System.String filePath)
+  public ImgLib.Models.ExifInfo(System.IO.Stream fileStream)
+  protected ImgLib.Models.ExifInfo(ImgLib.Models.ExifInfo original)
+  public System.String DateTimeOriginal virtual { public get; }
+  protected System.Type EqualityContract virtual { protected get; }
+  protected MetadataExtractor.Formats.Exif.ExifIfd0Directory ExifIfd0Directory { protected get; }
+  protected MetadataExtractor.Formats.Exif.ExifSubIfdDirectory ExifSubIfdDirectory { protected get; }
+  public System.String ExposureCompensation virtual { public get; }
+  public System.String ExposureProgram virtual { public get; }
+  public System.String ExposureTime virtual { public get; }
+  public System.String FNumber virtual { public get; }
+  public System.String FocalLength virtual { public get; }
+  public System.String FocalLengthIn35mmFormat virtual { public get; }
+  public System.String ISO virtual { public get; }
+  public System.String LensMake virtual { public get; }
+  public System.String LensModel virtual { public get; }
+  public System.String Make virtual { public get; }
+  protected System.Lazy<System.Collections.Generic.IReadOnlyList<MetadataExtractor.Directory>> Metadata { protected get; protected set; }
+  public System.String MeteringMode virtual { public get; }
+  public System.String Model virtual { public get; }
+  public System.String WhiteBalance virtual { public get; }
+  public ImgLib.Models.ExifInfo <Clone>$() virtual
+  public System.Threading.Tasks.ValueTask EnsureMetadataLoadedAsync()
+  public System.Boolean Equals(System.Object obj) virtual
+  public System.Boolean Equals(ImgLib.Models.ExifInfo other) virtual
+  public System.Int32 GetHashCode() virtual
+  public System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> GetTemplateReplacements() virtual
+  public static System.Boolean op_Equality(ImgLib.Models.ExifInfo left, ImgLib.Models.ExifInfo right)
+  public static System.Boolean op_Inequality(ImgLib.Models.ExifInfo left, ImgLib.Models.ExifInfo right)
+  protected System.Boolean PrintMembers(System.Text.StringBuilder builder) virtual
+  public System.String ToJson() virtual
+  public System.String ToString() virtual
+
+public class ImgLib.Models.FileGroup
+  public ImgLib.Models.FileGroup()
+  public System.Int32 Count { public get; }
+  public System.String DisplayName { public get; }
+  public System.String DisplayPath { public get; }
+  public System.Collections.Generic.IEnumerable<ImgLib.Models.ImageFile> Files { public get; public set; }
+  public static ImgLib.Models.FileGroup CreateFromFiles(System.Collections.Generic.IEnumerable<ImgLib.Models.ImageFile> files)
+
+public interface ImgLib.Models.IImageFile
+  public System.IO.Stream GetSourceStream() virtual
+
+public record class ImgLib.Models.ImageFile : ImgLib.Models.IImageFile, System.IEquatable<ImgLib.Models.ImageFile>
+  public ImgLib.Models.ImageFile(System.String filePath)
+  protected ImgLib.Models.ImageFile(ImgLib.Models.ImageFile original)
+  public System.DateTime Created { public get; public set; }
+  protected System.Type EqualityContract virtual { protected get; }
+  public ImgLib.Models.ExifInfo Exif { public get; public set; }
+  public System.Nullable<System.DateTime> Modified { public get; }
+  public System.String Name { public get; }
+  public System.String Path { public get; public set; }
+  public ImgLib.Models.ImageFile <Clone>$() virtual
+  public System.Boolean Equals(System.Object obj) virtual
+  public System.Boolean Equals(ImgLib.Models.ImageFile other) virtual
+  public System.Int32 GetHashCode() virtual
+  public static ImgLib.Models.ImageFile GetImageFile(System.String filePath)
+  public System.IO.Stream GetSourceStream()
+  public static System.Boolean op_Equality(ImgLib.Models.ImageFile left, ImgLib.Models.ImageFile right)
+  public static System.String op_Implicit(ImgLib.Models.ImageFile file)
+  public static System.Boolean op_Inequality(ImgLib.Models.ImageFile left, ImgLib.Models.ImageFile right)
+  protected System.Boolean PrintMembers(System.Text.StringBuilder builder) virtual
+  public System.String ToString() virtual
+
+public record class ImgLib.Models.JpegFile : ImgLib.Models.ImageFile, ImgLib.Models.IImageFile, System.IEquatable<ImgLib.Models.ImageFile>, System.IEquatable<ImgLib.Models.JpegFile>
+  public ImgLib.Models.JpegFile(System.String filePath)
+  protected ImgLib.Models.JpegFile(ImgLib.Models.JpegFile original)
+  protected System.Type EqualityContract virtual { protected get; }
+  public ImgLib.Models.JpegFile <Clone>$() virtual
+  public System.Boolean Equals(System.Object obj) virtual
+  public System.Boolean Equals(ImgLib.Models.ImageFile other)
+  public System.Boolean Equals(ImgLib.Models.JpegFile other) virtual
+  public System.Int32 GetHashCode() virtual
+  public static System.Boolean op_Equality(ImgLib.Models.JpegFile left, ImgLib.Models.JpegFile right)
+  public static System.Boolean op_Inequality(ImgLib.Models.JpegFile left, ImgLib.Models.JpegFile right)
+  protected System.Boolean PrintMembers(System.Text.StringBuilder builder) virtual
+  public System.String ToString() virtual
+
+public sealed record class ImgLib.Models.NikonExifInfo : ImgLib.Models.ExifInfo, System.IEquatable<ImgLib.Models.ExifInfo>, System.IEquatable<ImgLib.Models.NikonExifInfo>
+  public ImgLib.Models.NikonExifInfo(ImgLib.Models.ExifInfo original)
+  public ImgLib.Models.NikonExifInfo(System.String filePath)
+  public ImgLib.Models.NikonExifInfo(System.IO.Stream fileStream)
+  public System.String ActiveDLighting { public get; }
+  public System.String AfFocusPosition { public get; }
+  public System.String AfTune { public get; }
+  public System.String AfType { public get; }
+  public System.String CameraSerialNumber { public get; }
+  public System.String ColorMode { public get; }
+  public System.String DigitalVariProgram { public get; }
+  protected System.Type EqualityContract virtual { protected get; }
+  public System.String ExposureSequenceNumber { public get; }
+  public System.String FirmwareVersion { public get; }
+  public System.String FlashExposureCompensation { public get; }
+  public System.String FlashMode { public get; }
+  public System.String FlashSyncMode { public get; }
+  public System.String FlashUsed { public get; }
+  public System.String HighIsoNoiseReduction { public get; }
+  public System.String ImageStabilisation { public get; }
+  public System.String IsoMode { public get; }
+  public System.String Lens { public get; }
+  public System.String LensType { public get; }
+  public System.String ManualFocusDistance { public get; }
+  public System.String MultiExposure { public get; }
+  public System.String NefCompression { public get; }
+  public System.String NoiseReduction { public get; }
+  public System.String PictureControlBrightness { public get; }
+  public System.String PictureControlClarity { public get; }
+  public System.String PictureControlContrast { public get; }
+  public System.String PictureControlFilterEffect { public get; }
+  public System.String PictureControlHue { public get; }
+  public System.String PictureControlName { public get; }
+  public System.String PictureControlQuickAdjust { public get; }
+  public System.String PictureControlSaturation { public get; }
+  public System.String PictureControlSharpness { public get; }
+  public System.String PictureControlToningEffect { public get; }
+  public System.String PowerUpTime { public get; }
+  public System.String QualityAndFileFormat { public get; }
+  public System.String Saturation { public get; }
+  public System.String SceneMode { public get; }
+  public System.String SensorPixelSize { public get; }
+  public System.String ShootingMode { public get; }
+  public System.String ShutterCount { public get; }
+  public System.String ToningEffect { public get; }
+  public System.String VignetteControl { public get; }
+  public ImgLib.Models.NikonExifInfo <Clone>$() virtual
+  public System.Boolean Equals(System.Object obj) virtual
+  public System.Boolean Equals(ImgLib.Models.ExifInfo other)
+  public System.Boolean Equals(ImgLib.Models.NikonExifInfo other)
+  public System.Int32 GetHashCode() virtual
+  public System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> GetTemplateReplacements() virtual
+  public static System.Boolean op_Equality(ImgLib.Models.NikonExifInfo left, ImgLib.Models.NikonExifInfo right)
+  public static System.Boolean op_Inequality(ImgLib.Models.NikonExifInfo left, ImgLib.Models.NikonExifInfo right)
+  protected System.Boolean PrintMembers(System.Text.StringBuilder builder) virtual
+  public System.String ToString() virtual
+
+public record class ImgLib.Models.PngFile : ImgLib.Models.ImageFile, ImgLib.Models.IImageFile, System.IEquatable<ImgLib.Models.ImageFile>, System.IEquatable<ImgLib.Models.PngFile>
+  public ImgLib.Models.PngFile(System.String filePath)
+  protected ImgLib.Models.PngFile(ImgLib.Models.PngFile original)
+  protected System.Type EqualityContract virtual { protected get; }
+  public ImgLib.Models.PngFile <Clone>$() virtual
+  public System.Boolean Equals(System.Object obj) virtual
+  public System.Boolean Equals(ImgLib.Models.ImageFile other)
+  public System.Boolean Equals(ImgLib.Models.PngFile other) virtual
+  public System.Int32 GetHashCode() virtual
+  public static System.Boolean op_Equality(ImgLib.Models.PngFile left, ImgLib.Models.PngFile right)
+  public static System.Boolean op_Inequality(ImgLib.Models.PngFile left, ImgLib.Models.PngFile right)
+  protected System.Boolean PrintMembers(System.Text.StringBuilder builder) virtual
+  public System.String ToString() virtual
+
+public record class ImgLib.Models.RAWFile : ImgLib.Models.ImageFile, ImgLib.Models.IImageFile, System.IEquatable<ImgLib.Models.ImageFile>, System.IEquatable<ImgLib.Models.RAWFile>
+  public ImgLib.Models.RAWFile(System.String filePath, System.Boolean throwExIfNotSupportRAWType = true)
+  protected ImgLib.Models.RAWFile(ImgLib.Models.RAWFile original)
+  protected System.Type EqualityContract virtual { protected get; }
+  public ImgLib.Models.RAWType RAWType { public get; }
+  public ImgLib.Models.RAWFile <Clone>$() virtual
+  public System.Boolean Equals(System.Object obj) virtual
+  public System.Boolean Equals(ImgLib.Models.ImageFile other)
+  public System.Boolean Equals(ImgLib.Models.RAWFile other) virtual
+  public System.Int32 GetHashCode() virtual
+  public static System.Boolean op_Equality(ImgLib.Models.RAWFile left, ImgLib.Models.RAWFile right)
+  public static ImgLib.Models.RAWFile op_Implicit(System.String filePath)
+  public static System.Boolean op_Inequality(ImgLib.Models.RAWFile left, ImgLib.Models.RAWFile right)
+  protected System.Boolean PrintMembers(System.Text.StringBuilder builder) virtual
+  public System.String ToString() virtual
+
+public enum ImgLib.Models.RAWType : System.IComparable, System.IConvertible, System.IFormattable, System.ISpanFormattable
+  public const ImgLib.Models.RAWType Canon = 3
+  public const ImgLib.Models.RAWType Fujifilm = 5
+  public const ImgLib.Models.RAWType Hasselblad = 9
+  public const ImgLib.Models.RAWType Leica = 8
+  public const ImgLib.Models.RAWType Nikon = 2
+  public const ImgLib.Models.RAWType Olympus = 6
+  public const ImgLib.Models.RAWType Panasonic = 4
+  public const ImgLib.Models.RAWType Pentax = 7
+  public const ImgLib.Models.RAWType Sony = 1
+  public const ImgLib.Models.RAWType Unknown = 0
+  public System.Int32 value__
+
+public record class ImgLib.Models.VirtualFile : ImgLib.Models.IImageFile, System.IEquatable<ImgLib.Models.VirtualFile>
+  public ImgLib.Models.VirtualFile(System.String virtualPath)
+  protected ImgLib.Models.VirtualFile(ImgLib.Models.VirtualFile original)
+  protected System.Type EqualityContract virtual { protected get; }
+  public ImgLib.Models.VirtualFile <Clone>$() virtual
+  public System.Boolean Equals(System.Object obj) virtual
+  public System.Boolean Equals(ImgLib.Models.VirtualFile other) virtual
+  public System.Int32 GetHashCode() virtual
+  public System.IO.Stream GetSourceStream()
+  public static System.Boolean op_Equality(ImgLib.Models.VirtualFile left, ImgLib.Models.VirtualFile right)
+  public static System.Boolean op_Inequality(ImgLib.Models.VirtualFile left, ImgLib.Models.VirtualFile right)
+  protected System.Boolean PrintMembers(System.Text.StringBuilder builder) virtual
+  public System.String ToString() virtual
+
+public static class ImgLib.Services.ExifFieldConfigService
+  public static System.Void ClearCache()
+  public static System.Collections.Generic.Dictionary<System.String, System.String> LoadMappings()
+
+public static class ImgLib.Services.ThumbnailCacheService
+  public static System.String CacheDirectory { public get; }
+  public static System.Int64 GetCacheSize()
+  public static System.Void Remove(System.String filePath)
+  public static System.Void Save(System.String filePath, System.DateTime lastWriteTimeUtc, System.Byte[] pngData)
+  public static System.String TryGet(System.String filePath, System.DateTime lastWriteTimeUtc)
+
+public class ImgLib.WatermarkPipeline.BlurBackgroundCommand : ImgLib.WatermarkPipeline.IWatermarkCommand
+  public ImgLib.WatermarkPipeline.BlurBackgroundCommand(System.Single sigma = 25)
+  public System.Boolean Enabled { public get; public set; }
+  public System.Int32 Order { public get; public set; }
+  public System.Single Sigma { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public class ImgLib.WatermarkPipeline.ClipRoundedRectCommand : ImgLib.WatermarkPipeline.IWatermarkCommand
+  public ImgLib.WatermarkPipeline.ClipRoundedRectCommand(System.Single cornerRadius = 45)
+  public System.Single CornerRadius { public get; public set; }
+  public System.Boolean Enabled { public get; public set; }
+  public System.Int32 Order { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public class ImgLib.WatermarkPipeline.DebugBorderCommand : ImgLib.WatermarkPipeline.IWatermarkCommand
+  public ImgLib.WatermarkPipeline.DebugBorderCommand(System.String colorHex = "#00FF00", System.Single strokeWidth = 2)
+  public System.String ColorHex { public get; public set; }
+  public System.Boolean Enabled { public get; public set; }
+  public System.Int32 Order { public get; public set; }
+  public System.Single StrokeWidth { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public class ImgLib.WatermarkPipeline.DrawImageCommand : ImgLib.WatermarkPipeline.IWatermarkCommand
+  public ImgLib.WatermarkPipeline.DrawImageCommand()
+  public System.Boolean Enabled { public get; public set; }
+  public System.Int32 Order { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public class ImgLib.WatermarkPipeline.ImageShadowCommand : ImgLib.WatermarkPipeline.IWatermarkCommand
+  public ImgLib.WatermarkPipeline.ImageShadowCommand(System.Single offsetX = 50, System.Single offsetY = 50, System.Single sigma = 25, System.String colorHex = "#80000000", System.Single cornerRadius = 45)
+  public System.String ColorHex { public get; public set; }
+  public System.Single CornerRadius { public get; public set; }
+  public System.Boolean Enabled { public get; public set; }
+  public System.Single OffsetX { public get; public set; }
+  public System.Single OffsetY { public get; public set; }
+  public System.Int32 Order { public get; public set; }
+  public System.Single Sigma { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public interface ImgLib.WatermarkPipeline.IWatermarkCommand
+  public System.Boolean Enabled virtual { public get; }
+  public System.Int32 Order virtual { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+
+public interface ImgLib.WatermarkPipeline.IWatermarkCommandVisitor
+  public System.Void VisitBlurBackground(ImgLib.WatermarkPipeline.BlurBackgroundCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+  public System.Void VisitClipRoundedRect(ImgLib.WatermarkPipeline.ClipRoundedRectCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+  public System.Void VisitDebugBorder(ImgLib.WatermarkPipeline.DebugBorderCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+  public System.Void VisitDrawImage(ImgLib.WatermarkPipeline.DrawImageCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+  public System.Void VisitImageShadow(ImgLib.WatermarkPipeline.ImageShadowCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+  public System.Void VisitRestoreCanvas(ImgLib.WatermarkPipeline.RestoreCanvasCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+  public System.Void VisitSaveCanvas(ImgLib.WatermarkPipeline.SaveCanvasCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+  public System.Void VisitTextWatermark(ImgLib.WatermarkPipeline.TextWatermarkCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx) virtual
+
+public class ImgLib.WatermarkPipeline.RestoreCanvasCommand : ImgLib.WatermarkPipeline.IWatermarkCommand
+  public ImgLib.WatermarkPipeline.RestoreCanvasCommand()
+  public System.Boolean Enabled { public get; public set; }
+  public System.Int32 Order { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public class ImgLib.WatermarkPipeline.SaveCanvasCommand : ImgLib.WatermarkPipeline.IWatermarkCommand
+  public ImgLib.WatermarkPipeline.SaveCanvasCommand()
+  public System.Boolean Enabled { public get; public set; }
+  public System.Int32 Order { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public class ImgLib.WatermarkPipeline.SkiaWatermarkRenderer : ImgLib.WatermarkPipeline.IWatermarkCommandVisitor
+  public ImgLib.WatermarkPipeline.SkiaWatermarkRenderer()
+  public System.Void VisitBlurBackground(ImgLib.WatermarkPipeline.BlurBackgroundCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+  public System.Void VisitClipRoundedRect(ImgLib.WatermarkPipeline.ClipRoundedRectCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+  public System.Void VisitDebugBorder(ImgLib.WatermarkPipeline.DebugBorderCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+  public System.Void VisitDrawImage(ImgLib.WatermarkPipeline.DrawImageCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+  public System.Void VisitImageShadow(ImgLib.WatermarkPipeline.ImageShadowCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+  public System.Void VisitRestoreCanvas(ImgLib.WatermarkPipeline.RestoreCanvasCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+  public System.Void VisitSaveCanvas(ImgLib.WatermarkPipeline.SaveCanvasCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+  public System.Void VisitTextWatermark(ImgLib.WatermarkPipeline.TextWatermarkCommand cmd, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public class ImgLib.WatermarkPipeline.TextBlockLayout
+  public ImgLib.WatermarkPipeline.TextBlockLayout()
+  public System.Single AscentAbove { public get; public set; }
+  public System.String BorderColorHex { public get; public set; }
+  public System.Single BorderWidth { public get; public set; }
+  public System.Int32 CommandOrder { public get; public set; }
+  public SkiaSharp.SKRect DebugBorderRect { public get; public set; }
+  public System.Single DescentBelow { public get; public set; }
+  public System.Single FirstLineBaselineY { public get; public set; }
+  public System.Single FontSize { public get; public set; }
+  public System.Single LineHeight { public get; public set; }
+  public System.Single MaxLineWidth { public get; public set; }
+  public System.Boolean ShowBorder { public get; public set; }
+  public SkiaSharp.SKTextAlign TextAlign { public get; public set; }
+  public System.Int32 TextLineCount { public get; public set; }
+  public System.String[] TextLines { public get; public set; }
+  public System.Single TextX { public get; public set; }
+  public System.Single TotalBlockHeight { public get; public set; }
+
+public class ImgLib.WatermarkPipeline.TextWatermarkCommand : ImgLib.WatermarkPipeline.IWatermarkCommand
+  public ImgLib.WatermarkPipeline.TextWatermarkCommand(System.String template = "")
+  public System.String AdvancedHAlign { public get; public set; }
+  public System.String AdvancedVAlign { public get; public set; }
+  public System.Boolean AutoFitFont { public get; public set; }
+  public System.Boolean Bold { public get; public set; }
+  public System.String BorderColorHex { public get; public set; }
+  public System.Single BorderWidth { public get; public set; }
+  public System.String ColorHex { public get; public set; }
+  public System.Boolean Enabled { public get; public set; }
+  public System.Single FontSizeRatio { public get; public set; }
+  public System.String HorizontalAlignment { public get; public set; }
+  public System.Single LineSpacing { public get; public set; }
+  public System.Int32 Order { public get; public set; }
+  public System.Single PositionX { public get; public set; }
+  public System.Single PositionY { public get; public set; }
+  public System.Boolean RelativeToCanvas { public get; public set; }
+  public System.Boolean Repeat { public get; public set; }
+  public System.Single RepeatAngle { public get; public set; }
+  public System.Single RepeatSpacingX { public get; public set; }
+  public System.Single RepeatSpacingY { public get; public set; }
+  public System.String ShadowColorHex { public get; public set; }
+  public System.Single ShadowOffsetX { public get; public set; }
+  public System.Single ShadowOffsetY { public get; public set; }
+  public System.Single ShadowSigma { public get; public set; }
+  public System.Boolean ShowBorder { public get; public set; }
+  public System.String Template { public get; public set; }
+  public System.Boolean UseAdvancedPositioning { public get; public set; }
+  public System.Single VerticalPosition { public get; public set; }
+  public System.Void Accept(ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor, ImgLib.WatermarkPipeline.WatermarkRenderContext ctx)
+
+public class ImgLib.WatermarkPipeline.WatermarkPipelineRunner
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner()
+  public System.Collections.Generic.IReadOnlyList<ImgLib.WatermarkPipeline.IWatermarkCommand> Commands { public get; }
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddBlurBackground(System.Single sigma = 25)
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddClipRoundedRect(System.Single cornerRadius = 45)
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddCommand(ImgLib.WatermarkPipeline.IWatermarkCommand command)
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddDebugBorder(System.String colorHex = "#00FF00", System.Single strokeWidth = 2)
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddDrawImage()
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddImageShadow(System.Single offsetX = 50, System.Single offsetY = 50, System.Single sigma = 25, System.String colorHex = "#80000000", System.Single cornerRadius = 45)
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddRestoreCanvas()
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddSaveCanvas()
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddText(ImgLib.WatermarkPipeline.TextWatermarkCommand cmd)
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner AddText(System.String template, System.String colorHex = "#FFFFFFFF", System.Single fontSizeRatio = 0.03, System.Boolean bold = true, System.Single lineSpacing = 1.2, System.String horizontalAlignment = "Center", System.Single verticalPosition = 0.5)
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner Clear()
+  public System.Void Execute(ImgLib.WatermarkPipeline.WatermarkRenderContext ctx, ImgLib.WatermarkPipeline.IWatermarkCommandVisitor visitor = null)
+  public static ImgLib.WatermarkPipeline.WatermarkPipelineRunner FromOptions(ImgLib.ImageGenerateOption options)
+  public ImgLib.WatermarkPipeline.WatermarkPipelineRunner RemoveCommand(ImgLib.WatermarkPipeline.IWatermarkCommand command)
+
+public class ImgLib.WatermarkPipeline.WatermarkRenderContext
+  public ImgLib.WatermarkPipeline.WatermarkRenderContext(SkiaSharp.SKCanvas canvas, SkiaSharp.SKBitmap sourceBitmap, SkiaSharp.SKBitmap workingBitmap, System.Int32 width, System.Int32 height, System.Single scale, ImgLib.Models.ExifInfo exif = null)
+  public System.Single AscentAbove { public get; public set; }
+  public SkiaSharp.SKCanvas Canvas { public get; }
+  public SkiaSharp.SKRect DebugBorderRect { public get; public set; }
+  public System.Single DescentBelow { public get; public set; }
+  public ImgLib.Models.ExifInfo Exif { public get; }
+  public System.Single FirstLineBaselineY { public get; public set; }
+  public System.Single FontSize { public get; public set; }
+  public System.Int32 Height { public get; }
+  public SkiaSharp.SKRect ImageDestRect { public get; }
+  public System.Single LineHeight { public get; public set; }
+  public System.Single MaxLineWidth { public get; public set; }
+  public System.Single NewHeight { public get; }
+  public System.Single NewWidth { public get; }
+  public SkiaSharp.SKBitmap SourceBitmap { public get; }
+  public SkiaSharp.SKTextAlign TextAlign { public get; public set; }
+  public System.Collections.Generic.List<ImgLib.WatermarkPipeline.TextBlockLayout> TextBlockLayouts { public get; }
+  public System.Int32 TextLineCount { public get; public set; }
+  public System.String[] TextLines { public get; public set; }
+  public System.Single TextX { public get; public set; }
+  public System.Single TotalBlockHeight { public get; public set; }
+  public System.Int32 Width { public get; }
+  public SkiaSharp.SKBitmap WorkingBitmap { public get; }
+
+public class ImgLib.WatermarkTextItem
+  public ImgLib.WatermarkTextItem()
+  public System.String AdvancedHAlign { public get; public set; }
+  public System.String AdvancedVAlign { public get; public set; }
+  public System.Boolean AutoFitFont { public get; public set; }
+  public System.Boolean Bold { public get; public set; }
+  public System.String BorderColorHex { public get; public set; }
+  public System.Single BorderWidth { public get; public set; }
+  public System.String ColorHex { public get; public set; }
+  public System.Single FontSizeRatio { public get; public set; }
+  public System.String HorizontalAlignment { public get; public set; }
+  public System.Single LineSpacing { public get; public set; }
+  public System.Single PositionX { public get; public set; }
+  public System.Single PositionY { public get; public set; }
+  public System.Boolean RelativeToCanvas { public get; public set; }
+  public System.Boolean Repeat { public get; public set; }
+  public System.Single RepeatAngle { public get; public set; }
+  public System.Single RepeatSpacingX { public get; public set; }
+  public System.Single RepeatSpacingY { public get; public set; }
+  public System.String ShadowColorHex { public get; public set; }
+  public System.Single ShadowOffsetX { public get; public set; }
+  public System.Single ShadowOffsetY { public get; public set; }
+  public System.Single ShadowSigma { public get; public set; }
+  public System.Boolean ShowBorder { public get; public set; }
+  public System.String Template { public get; public set; }
+  public System.Boolean UseAdvancedPositioning { public get; public set; }
+  public System.Single VerticalPosition { public get; public set; }
+  public ImgLib.WatermarkTextItem Clone()
+

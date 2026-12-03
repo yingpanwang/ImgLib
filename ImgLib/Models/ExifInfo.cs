@@ -16,10 +16,37 @@ public partial record class ExifInfo
 
     public ExifInfo(Stream fileStream)
     {
+        ArgumentNullException.ThrowIfNull(fileStream);
+        if (!fileStream.CanRead)
+            throw new ArgumentException("元数据源流必须可读。", nameof(fileStream));
+
+        long? originalPosition = fileStream.CanSeek ? fileStream.Position : null;
+        byte[] snapshot;
+        try
+        {
+            // 源流仍归调用方所有；构造完成后，延迟字段不再依赖它的打开状态。
+            using var copy = new MemoryStream();
+            fileStream.CopyTo(copy);
+            snapshot = copy.ToArray();
+        }
+        finally
+        {
+            if (originalPosition.HasValue)
+                fileStream.Position = originalPosition.Value;
+        }
+
+        if (snapshot.Length == 0)
+            throw new ArgumentException("元数据源流不包含可读取的内容。", nameof(fileStream));
+
         Metadata = new Lazy<IReadOnlyList<MetadataExtractor.Directory>>(
-            valueFactory: () => ImageMetadataReader.ReadMetadata(fileStream),
-            true
-            );
+            valueFactory: () => ReadMetadataSnapshot(snapshot),
+            LazyThreadSafetyMode.ExecutionAndPublication);
+    }
+
+    private static IReadOnlyList<MetadataExtractor.Directory> ReadMetadataSnapshot(byte[] snapshot)
+    {
+        using var stream = new MemoryStream(snapshot, writable: false);
+        return ImageMetadataReader.ReadMetadata(stream);
     }
 
     /// <summary>

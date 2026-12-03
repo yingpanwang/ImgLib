@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- TargetFramework / Nullable / LangVersion 由仓库根 Directory.Build.props 统一提供，可在此覆盖。 -->
+    <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="11.3.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ImgLib.UI\ImgLib.UI.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 两个测试工程复用同一份确定性替身实现，避免异步与资源语义发生分叉。 -->
+    <Compile Include="..\ImgLib.Tests\TestDoubles\TrackedDisposable.cs" Link="TestDoubles\TrackedDisposable.cs" />
+    <Compile Include="..\ImgLib.Tests\TestDoubles\ExifMetadataTestDouble.cs" Link="TestDoubles\ExifMetadataTestDouble.cs" />
+    <Compile Include="..\ImgLib.Tests\TestUtilities\AsyncGate.cs" Link="TestUtilities\AsyncGate.cs" />
+    <Compile Include="..\ImgLib.Tests\TestUtilities\TemporaryDirectory.cs" Link="TestUtilities\TemporaryDirectory.cs" />
+    <Compile Include="..\ImgLib.Tests\TestUtilities\TestImageAssetGenerator.cs" Link="TestUtilities\TestImageAssetGenerator.cs" />
+  </ItemGroup>
+</Project>

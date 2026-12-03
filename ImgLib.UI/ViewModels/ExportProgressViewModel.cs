@@ -1,3 +1,5 @@
+using ImgLib.UI.Services.Export;
+
 namespace ImgLib.UI.ViewModels;
 
 public sealed partial class ExportProgressViewModel : ViewModelBase
@@ -13,6 +15,7 @@ public sealed partial class ExportProgressViewModel : ViewModelBase
     [ObservableProperty]
     public partial int TotalCount { get; set; }
 
+    // 既有绑定语义保持不变：CompletedCount 只表示真实成功数，不包含失败或取消。
     [ObservableProperty]
     public partial int CompletedCount { get; set; }
 
@@ -22,15 +25,11 @@ public sealed partial class ExportProgressViewModel : ViewModelBase
 
     public bool HasFailures => FailedCount > 0;
 
-    /// <summary>
-    /// 当前正在并行处理的文件数
-    /// </summary>
+    /// <summary>当前正在并行处理的文件数</summary>
     [ObservableProperty]
     public partial int ActiveCount { get; set; }
 
-    /// <summary>
-    /// 并行度（最大并发数）
-    /// </summary>
+    /// <summary>并行度（最大并发数）</summary>
     [ObservableProperty]
     public partial int MaxConcurrency { get; set; }
 
@@ -43,62 +42,119 @@ public sealed partial class ExportProgressViewModel : ViewModelBase
     [ObservableProperty]
     public partial double Progress { get; set; }
 
-    /// <summary>
-    /// 重置进度状态，准备新一轮导出
-    /// </summary>
+    // 新增状态仅供内部编排和测试读取；既有公共 API 与 XAML 入口不扩张，取消数由 StatusText 展示。
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCancellations))]
+    internal partial int CancelledCount { get; set; }
+
+    [ObservableProperty]
+    internal partial int PendingCount { get; set; }
+
+    [ObservableProperty]
+    internal partial string ErrorMessage { get; set; } = string.Empty;
+
+    internal bool HasCancellations => CancelledCount > 0;
+
+    /// <summary>重置进度状态，准备新一轮导出。</summary>
     public void BeginExport(int totalCount, CancellationTokenSource cts, int maxConcurrency)
     {
         _cts = cts;
         TotalCount = totalCount;
         CompletedCount = 0;
         FailedCount = 0;
+        CancelledCount = 0;
+        PendingCount = totalCount;
         ActiveCount = 0;
         MaxConcurrency = maxConcurrency;
         CurrentFileName = string.Empty;
+        ErrorMessage = string.Empty;
         Progress = 0;
         IsExporting = true;
         IsVisible = true;
         StatusText = $"准备导出 {totalCount} 张图片（并行 {maxConcurrency}）...";
     }
 
-    /// <summary>
-    /// 更新导出进度（线程安全）
-    /// </summary>
+    /// <summary>保留旧进度入口；completed 继续只接收成功数。</summary>
     public void ReportProgress(int completed, int failed, int active)
     {
         CompletedCount = completed;
         FailedCount = failed;
         ActiveCount = active;
-        int done = completed + failed;
+        int done = completed + failed + CancelledCount;
+        PendingCount = Math.Max(0, TotalCount - done);
         Progress = TotalCount > 0 ? (double)done / TotalCount : 0;
 
-        if (active > 0)
-            StatusText = $"导出中... {done}/{TotalCount}（并行 {active}）";
-        else
-            StatusText = $"导出中... {done}/{TotalCount}";
+        StatusText = active > 0
+            ? $"导出中... {done}/{TotalCount}（并行 {active}）"
+            : $"导出中... {done}/{TotalCount}";
     }
 
-    /// <summary>
-    /// 导出全部完成
-    /// </summary>
+    internal void ReportProgress(ExportProgressSnapshot snapshot)
+    {
+        CompletedCount = snapshot.Succeeded;
+        FailedCount = snapshot.Failed;
+        CancelledCount = snapshot.Cancelled;
+        PendingCount = snapshot.Pending;
+        ActiveCount = snapshot.Active;
+        int done = snapshot.Succeeded + snapshot.Failed + snapshot.Cancelled;
+        Progress = TotalCount > 0 ? (double)done / TotalCount : 0;
+
+        StatusText = snapshot.Active > 0
+            ? $"导出中... {done}/{TotalCount}（并行 {snapshot.Active}，待完成 {snapshot.Pending}）"
+            : $"导出中... {done}/{TotalCount}（待完成 {snapshot.Pending}）";
+    }
+
+    /// <summary>导出全部完成（保留既有公共调用入口）。</summary>
     public void Complete()
     {
+        _cts = null;
         IsExporting = false;
         ActiveCount = 0;
+        PendingCount = 0;
         if (FailedCount > 0)
             StatusText = $"导出完成：{CompletedCount} 成功，{FailedCount} 失败";
         else
             StatusText = $"导出完成：共 {CompletedCount} 张图片";
     }
 
-    /// <summary>
-    /// 导出被取消
-    /// </summary>
-    public void Cancel()
+    /// <summary>从同一逐项汇总同时更新进度、取消和错误状态，供 UI 与通知共同使用。</summary>
+    internal void Complete(ExportBatchSummary summary)
     {
+        ArgumentNullException.ThrowIfNull(summary);
+        ReportProgress(summary.ToProgress());
+
+        _cts = null;
         IsExporting = false;
         ActiveCount = 0;
-        StatusText = $"已取消（已完成 {CompletedCount + FailedCount}/{TotalCount}）";
+        PendingCount = 0;
+        Progress = TotalCount > 0 ? 1 : 0;
+        ErrorMessage = summary.Results
+            .FirstOrDefault(result => result.Status == ExportItemStatus.Failed)?.Error
+            ?? string.Empty;
+
+        if (summary.Cancelled > 0)
+        {
+            StatusText = $"已取消：{summary.Succeeded} 成功，{summary.Failed} 失败，{summary.Cancelled} 取消";
+        }
+        else if (summary.Failed > 0)
+        {
+            StatusText = $"导出完成：{summary.Succeeded} 成功，{summary.Failed} 失败";
+        }
+        else
+        {
+            StatusText = $"导出完成：共 {summary.Succeeded} 张图片";
+        }
+    }
+
+    /// <summary>导出被取消（保留既有公共调用入口）。</summary>
+    public void Cancel()
+    {
+        _cts = null;
+        IsExporting = false;
+        ActiveCount = 0;
+        CancelledCount = Math.Max(CancelledCount, TotalCount - CompletedCount - FailedCount);
+        PendingCount = 0;
+        StatusText = $"已取消：{CompletedCount} 成功，{FailedCount} 失败，{CancelledCount} 取消";
     }
 
     [RelayCommand]

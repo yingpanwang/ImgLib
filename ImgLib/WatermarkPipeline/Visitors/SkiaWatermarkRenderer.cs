@@ -15,9 +15,12 @@ public class SkiaWatermarkRenderer : IWatermarkCommandVisitor
 
     public void VisitBlurBackground(BlurBackgroundCommand cmd, WatermarkRenderContext ctx)
     {
-        if (cmd.Sigma <= 0)
+        WatermarkRenderValidation.ValidateBlurSigma(cmd.Sigma);
+        ctx.CancellationToken.ThrowIfCancellationRequested();
+
+        if (cmd.Sigma == 0)
         {
-            // 无模糊：直接绘制原图
+            // 零值是明确的清晰背景语义，不是省略背景。
             ctx.Canvas.DrawBitmap(ctx.WorkingBitmap,
                 new SKRect(0, 0, ctx.Width, ctx.Height));
             return;
@@ -43,10 +46,11 @@ public class SkiaWatermarkRenderer : IWatermarkCommandVisitor
             MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, cmd.Sigma)
         };
 
-        ctx.Canvas.Save();
-        ctx.Canvas.Translate(cmd.OffsetX, cmd.OffsetY);
-        ctx.Canvas.DrawRoundRect(ctx.ImageDestRect, cmd.CornerRadius, cmd.CornerRadius, shadowPaint);
-        ctx.Canvas.Restore();
+        SkiaCanvasState.DrawWithSave(ctx.Canvas, canvas =>
+        {
+            canvas.Translate(cmd.OffsetX, cmd.OffsetY);
+            canvas.DrawRoundRect(ctx.ImageDestRect, cmd.CornerRadius, cmd.CornerRadius, shadowPaint);
+        });
     }
 
     public void VisitSaveCanvas(SaveCanvasCommand cmd, WatermarkRenderContext ctx)
@@ -62,10 +66,17 @@ public class SkiaWatermarkRenderer : IWatermarkCommandVisitor
     }
 
     public void VisitDrawImage(DrawImageCommand cmd, WatermarkRenderContext ctx)
-        => ctx.Canvas.DrawBitmap(ctx.WorkingBitmap, ctx.ImageDestRect);
+    {
+        ctx.CancellationToken.ThrowIfCancellationRequested();
+        ctx.Canvas.DrawBitmap(ctx.WorkingBitmap, ctx.ImageDestRect);
+    }
 
     public void VisitTextWatermark(TextWatermarkCommand cmd, WatermarkRenderContext ctx)
     {
+        // 访问者是公共扩展边界，不能假设调用方已经通过 FromOptions 做过校验。
+        WatermarkRenderValidation.ValidateTextCommand(cmd);
+        ctx.CancellationToken.ThrowIfCancellationRequested();
+
         // ── 1. 解析模板 ──
         string text = ctx.Exif != null
             ? ParseTemplate(cmd.Template, ctx.Exif)
@@ -114,36 +125,42 @@ public class SkiaWatermarkRenderer : IWatermarkCommandVisitor
                 shadowColor)
         };
 
-        // ═══ 高级定位且不包含模糊边框时：裁剪到图片区域 ═══
+        // 高级图片参考系必须显式裁剪；裁剪与后续绘制共享异常安全的状态作用域。
         bool needClip = cmd.UseAdvancedPositioning && !cmd.RelativeToCanvas;
-        if (needClip)
+        void DrawTextContent()
         {
-            ctx.Canvas.Save();
-            var roundRect = new SKRoundRect(ctx.ImageDestRect, 0, 0);
-            ctx.Canvas.ClipRoundRect(roundRect, SKClipOperation.Intersect, true);
-        }
-
-        if (cmd.Repeat)
-        {
-            if (cmd.UseAdvancedPositioning)
-                DrawRepeatedLines(ctx, cmd, lines, drawFont, wPaint, lineHeight,
-                    ascentAbove, totalBlockHeight);
-            else
-                DrawSimpleRepeatedLines(ctx, cmd, lines, drawFont, wPaint, lineHeight,
-                    ascentAbove, totalBlockHeight);
-        }
-        else
-        {
-            for (int i = 0; i < lineCount; i++)
+            if (cmd.Repeat)
             {
-                float lineY = firstLineBaselineY + i * lineHeight;
-                ctx.Canvas.DrawText(lines[i], textX, lineY, textAlign, drawFont, wPaint);
+                if (cmd.UseAdvancedPositioning)
+                    DrawRepeatedLines(ctx, cmd, lines, drawFont, wPaint, lineHeight,
+                        ascentAbove, totalBlockHeight);
+                else
+                    DrawSimpleRepeatedLines(ctx, cmd, lines, drawFont, wPaint, lineHeight,
+                        ascentAbove, totalBlockHeight);
+            }
+            else
+            {
+                for (int i = 0; i < lineCount; i++)
+                {
+                    ctx.CancellationToken.ThrowIfCancellationRequested();
+                    float lineY = firstLineBaselineY + i * lineHeight;
+                    ctx.Canvas.DrawText(lines[i], textX, lineY, textAlign, drawFont, wPaint);
+                }
             }
         }
 
         if (needClip)
         {
-            ctx.Canvas.Restore();
+            SkiaCanvasState.DrawWithSave(ctx.Canvas, canvas =>
+            {
+                var roundRect = new SKRoundRect(ctx.ImageDestRect, 0, 0);
+                canvas.ClipRoundRect(roundRect, SKClipOperation.Intersect, true);
+                DrawTextContent();
+            });
+        }
+        else
+        {
+            DrawTextContent();
         }
 
         // ── 7. 缓存布局到上下文（供后续 DebugBorder 命令使用）──
@@ -348,136 +365,167 @@ public class SkiaWatermarkRenderer : IWatermarkCommandVisitor
         else // Center
             blockTop = anchorY - totalBlockHeight / 2f;
 
-        // ═══ 边界裁剪：确保文本始终完全在参考范围内 ═══
-
-        // 水平裁剪
-        switch (align)
+        // 可容纳时保持旧 Clamp；超大文本改为固定锚点，由显式图片裁剪或画布边界裁剪。
+        if (maxLineWidth <= refWidth)
         {
-            case SKTextAlign.Left:
-                textX = Math.Clamp(textX, refLeft, refRight - maxLineWidth);
-                break;
-            case SKTextAlign.Right:
-                textX = Math.Clamp(textX, refLeft + maxLineWidth, refRight);
-                break;
-            default: // Center
-                float halfW = maxLineWidth / 2f;
-                textX = Math.Clamp(textX, refLeft + halfW, refRight - halfW);
-                break;
+            switch (align)
+            {
+                case SKTextAlign.Left:
+                    textX = Math.Clamp(textX, refLeft, refRight - maxLineWidth);
+                    break;
+                case SKTextAlign.Right:
+                    textX = Math.Clamp(textX, refLeft + maxLineWidth, refRight);
+                    break;
+                default:
+                    float halfW = maxLineWidth / 2f;
+                    textX = Math.Clamp(textX, refLeft + halfW, refRight - halfW);
+                    break;
+            }
+        }
+        else
+        {
+            textX = align switch
+            {
+                SKTextAlign.Left => refLeft,
+                SKTextAlign.Right => refRight,
+                _ => refLeft + refWidth / 2f,
+            };
         }
 
-        // 垂直裁剪
-        blockTop = Math.Clamp(blockTop, refTop, refBottom - totalBlockHeight);
+        if (totalBlockHeight <= refHeight)
+        {
+            blockTop = Math.Clamp(blockTop, refTop, refBottom - totalBlockHeight);
+        }
+        else if (cmd.AdvancedVAlign.Equals("Top", StringComparison.OrdinalIgnoreCase))
+        {
+            blockTop = refTop;
+        }
+        else if (cmd.AdvancedVAlign.Equals("Bottom", StringComparison.OrdinalIgnoreCase))
+        {
+            blockTop = refBottom - totalBlockHeight;
+        }
+        else
+        {
+            blockTop = refTop + (refHeight - totalBlockHeight) / 2f;
+        }
+
         float firstLineBaselineY = blockTop + ascentAbove;
 
         return (textX, blockTop, firstLineBaselineY, align);
     }
 
-    /// <summary>平铺模式：在图片范围内网格状重复绘制文本</summary>
+    /// <summary>高级平铺以图片或画布为参考，使用经预算校验的整数网格。</summary>
     private static void DrawRepeatedLines(WatermarkRenderContext ctx, TextWatermarkCommand cmd,
         string[] lines, SKFont font, SKPaint paint, float lineHeight,
         float ascentAbove, float totalBlockHeight)
     {
-        float refLeft, refTop, refRight, refBottom;
-        if (cmd.RelativeToCanvas)
-        {
-            refLeft = 0;
-            refTop = 0;
-            refRight = ctx.Width;
-            refBottom = ctx.Height;
-        }
-        else
-        {
-            refLeft = ctx.ImageDestRect.Left;
-            refTop = ctx.ImageDestRect.Top;
-            refRight = ctx.ImageDestRect.Right;
-            refBottom = ctx.ImageDestRect.Bottom;
-        }
+        SKRect reference = cmd.RelativeToCanvas
+            ? new SKRect(0, 0, ctx.Width, ctx.Height)
+            : ctx.ImageDestRect;
+        var grid = WatermarkRenderValidation.CreateTilingGrid(
+            reference, cmd.RepeatSpacingX, cmd.RepeatSpacingY, totalBlockHeight);
 
-        float refWidth = refRight - refLeft;
-        float refHeight = refBottom - refTop;
-        float spacingX = refWidth * cmd.RepeatSpacingX;
-        float spacingY = refHeight * cmd.RepeatSpacingY;
-
-        // 旋转
-        if (cmd.RepeatAngle != 0)
+        void DrawGrid()
         {
-            float cx = refLeft + refWidth / 2f;
-            float cy = refTop + refHeight / 2f;
-            ctx.Canvas.Save();
-            ctx.Canvas.RotateDegrees(cmd.RepeatAngle, cx, cy);
-        }
-
-        for (float cy = refTop; cy < refBottom + totalBlockHeight; cy += spacingY)
-        {
-            for (float cx = refLeft; cx < refRight; cx += spacingX)
+            for (int row = 0; row < grid.Rows; row++)
             {
-                if (cy + totalBlockHeight < refTop || cy > refBottom)
-                    continue;
+                ctx.CancellationToken.ThrowIfCancellationRequested();
+                float cy = reference.Top + row * grid.SpacingY;
 
-                for (int i = 0; i < lines.Length; i++)
+                for (int column = 0; column < grid.Columns; column++)
                 {
-                    float ly = cy + ascentAbove + i * lineHeight;
-                    if (ly < refTop || ly > refBottom)
+                    // 原生文本绘制不可中断，因此在每个安全块之前提供取消边界。
+                    ctx.CancellationToken.ThrowIfCancellationRequested();
+                    float cx = reference.Left + column * grid.SpacingX;
+                    if (cy + totalBlockHeight < reference.Top || cy > reference.Bottom)
                         continue;
 
-                    float clampedX = Math.Clamp(cx, refLeft, refRight);
-                    ctx.Canvas.DrawText(lines[i], clampedX, ly, SKTextAlign.Left, font, paint);
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        float ly = cy + ascentAbove + i * lineHeight;
+                        if (ly < reference.Top || ly > reference.Bottom)
+                            continue;
+
+                        float clampedX = Math.Clamp(cx, reference.Left, reference.Right);
+                        ctx.Canvas.DrawText(lines[i], clampedX, ly, SKTextAlign.Left, font, paint);
+                    }
                 }
             }
         }
 
         if (cmd.RepeatAngle != 0)
         {
-            ctx.Canvas.Restore();
+            SkiaCanvasState.DrawWithSave(ctx.Canvas, canvas =>
+            {
+                canvas.RotateDegrees(cmd.RepeatAngle, reference.MidX, reference.MidY);
+                DrawGrid();
+            });
+        }
+        else
+        {
+            DrawGrid();
         }
     }
 
-    /// <summary>简单模式平铺：在水印区域（图片下方）内网格状重复</summary>
+    /// <summary>简单平铺优先使用图片下方区域；Scale=1 等退化场景回退到图片矩形。</summary>
     private static void DrawSimpleRepeatedLines(WatermarkRenderContext ctx, TextWatermarkCommand cmd,
         string[] lines, SKFont font, SKPaint paint, float lineHeight,
         float ascentAbove, float totalBlockHeight)
     {
-        float areaLeft = ctx.ImageDestRect.Left;
-        float areaTop = ctx.ImageDestRect.Top + ctx.NewHeight;
-        float areaRight = ctx.ImageDestRect.Right;
-        float areaBottom = ctx.Height;
+        var reference = new SKRect(
+            ctx.ImageDestRect.Left,
+            ctx.ImageDestRect.Top + ctx.NewHeight,
+            ctx.ImageDestRect.Right,
+            ctx.Height);
 
-        float areaWidth = areaRight - areaLeft;
-        float areaHeight = areaBottom - areaTop;
-
-        float spacingX = areaWidth * cmd.RepeatSpacingX;
-        float spacingY = areaHeight * cmd.RepeatSpacingY;
-
-        if (cmd.RepeatAngle != 0)
+        // 没有下方水印带时不能得到零步长；本次渲染确定地改用图片区域。
+        if (!float.IsFinite(reference.Width) || !float.IsFinite(reference.Height) ||
+            reference.Width <= 0 || reference.Height <= 0)
         {
-            float cx = areaLeft + areaWidth / 2f;
-            float cy = areaTop + areaHeight / 2f;
-            ctx.Canvas.Save();
-            ctx.Canvas.RotateDegrees(cmd.RepeatAngle, cx, cy);
+            reference = ctx.ImageDestRect;
         }
 
-        for (float cy = areaTop; cy < areaBottom + totalBlockHeight; cy += spacingY)
-        {
-            for (float cx = areaLeft; cx < areaRight; cx += spacingX)
-            {
-                if (cy + totalBlockHeight < areaTop || cy > areaBottom)
-                    continue;
+        var grid = WatermarkRenderValidation.CreateTilingGrid(
+            reference, cmd.RepeatSpacingX, cmd.RepeatSpacingY, totalBlockHeight);
 
-                for (int i = 0; i < lines.Length; i++)
+        void DrawGrid()
+        {
+            for (int row = 0; row < grid.Rows; row++)
+            {
+                ctx.CancellationToken.ThrowIfCancellationRequested();
+                float cy = reference.Top + row * grid.SpacingY;
+
+                for (int column = 0; column < grid.Columns; column++)
                 {
-                    float ly = cy + ascentAbove + i * lineHeight;
-                    if (ly < areaTop || ly > areaBottom)
+                    ctx.CancellationToken.ThrowIfCancellationRequested();
+                    float cx = reference.Left + column * grid.SpacingX;
+                    if (cy + totalBlockHeight < reference.Top || cy > reference.Bottom)
                         continue;
 
-                    float clampedX = Math.Clamp(cx, areaLeft, areaRight);
-                    ctx.Canvas.DrawText(lines[i], clampedX, ly, SKTextAlign.Left, font, paint);
+                    for (int i = 0; i < lines.Length; i++)
+                    {
+                        float ly = cy + ascentAbove + i * lineHeight;
+                        if (ly < reference.Top || ly > reference.Bottom)
+                            continue;
+
+                        float clampedX = Math.Clamp(cx, reference.Left, reference.Right);
+                        ctx.Canvas.DrawText(lines[i], clampedX, ly, SKTextAlign.Left, font, paint);
+                    }
                 }
             }
         }
 
         if (cmd.RepeatAngle != 0)
         {
-            ctx.Canvas.Restore();
+            SkiaCanvasState.DrawWithSave(ctx.Canvas, canvas =>
+            {
+                canvas.RotateDegrees(cmd.RepeatAngle, reference.MidX, reference.MidY);
+                DrawGrid();
+            });
+        }
+        else
+        {
+            DrawGrid();
         }
     }
 
@@ -597,48 +645,17 @@ public class SkiaWatermarkRenderer : IWatermarkCommandVisitor
         canvas.DrawLine(rect.Right, rect.Bottom - s, rect.Right, rect.Bottom, paint);
     }
 
-    /// <summary>解析 ARGB 十六进制颜色字符串</summary>
-    internal static SKColor ParseColor(string hex, SKColor fallback)
+    /// <summary>按调用点的文本、阴影或边框用途解析颜色并保留各自回退色。</summary>
+    internal static SKColor ParseColor(string? hex, SKColor fallback)
     {
-        hex = hex.TrimStart('#');
-
-        if (hex.Length == 3)
-            hex = $"{hex[0]}{hex[0]}{hex[1]}{hex[1]}{hex[2]}{hex[2]}";
-
-        byte a, r, g, b;
-
-        if (hex.Length == 8)
-        {
-            a = Convert.ToByte(hex.Substring(0, 2), 16);
-            r = Convert.ToByte(hex.Substring(2, 2), 16);
-            g = Convert.ToByte(hex.Substring(4, 2), 16);
-            b = Convert.ToByte(hex.Substring(6, 2), 16);
-        }
-        else if (hex.Length == 6)
-        {
-            a = 255;
-            r = Convert.ToByte(hex.Substring(0, 2), 16);
-            g = Convert.ToByte(hex.Substring(2, 2), 16);
-            b = Convert.ToByte(hex.Substring(4, 2), 16);
-        }
-        else
-        {
-            return fallback;
-        }
-
-        return new SKColor(r, g, b, a);
+        var logicalFallback = new ArgbColor(fallback.Alpha, fallback.Red, fallback.Green, fallback.Blue);
+        ArgbColor color = ColorHexParser.ParseOrFallback(hex, logicalFallback);
+        return new SKColor(color.R, color.G, color.B, color.A);
     }
 
     /// <summary>解析水印模板，替换 EXIF 占位符</summary>
-    private static string ParseTemplate(string template, ExifInfo exif)
-    {
-        string result = template;
-        foreach (var kvp in exif.GetTemplateReplacements())
-        {
-            result = result.Replace($"{{{kvp.Key}}}", kvp.Value ?? "N/A");
-        }
-        return result;
-    }
+    internal static string ParseTemplate(string template, ExifInfo exif)
+        => WatermarkTemplateFormatter.Format(template, exif);
 
     #endregion
 }

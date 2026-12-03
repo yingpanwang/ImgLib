@@ -25,9 +25,15 @@ public partial class WatermarkDesignView : UserControl
         InitializeComponent();
     }
 
+    /// <summary>测试可见：一次性布局订阅是否仍待完成（true 表示尚未完成首次定位）。</summary>
+    internal bool IsInitialPositionPending => !_initialPositionSet;
+
     protected override void OnAttachedToVisualTree(global::Avalonia.VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+
+        // 先移除旧处理器，避免重复附加导致同一 handler 被订阅多次。
+        PreviewGrid.LayoutUpdated -= OnPreviewGridLayoutUpdated;
         PreviewGrid.LayoutUpdated += OnPreviewGridLayoutUpdated;
     }
 
@@ -35,6 +41,9 @@ public partial class WatermarkDesignView : UserControl
     {
         base.OnDetachedFromVisualTree(e);
         PreviewGrid.LayoutUpdated -= OnPreviewGridLayoutUpdated;
+
+        // 复位一次性布局状态，确保重新 attach 后能再次重新订阅并完成首次定位。
+        _initialPositionSet = false;
     }
 
     private void OnPreviewGridLayoutUpdated(object? sender, System.EventArgs e)

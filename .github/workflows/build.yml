@@ -7,9 +7,113 @@ on:
     branches: [master, main]
   workflow_dispatch:
 
+# 本流程只构建、测试并上传 artifact，无需写回仓库；最小权限即可。
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Build (${{ matrix.name }})
+  # ── 测试门禁：Windows 与 macOS 双平台在发布前执行 Release 测试 ──
+  # 任一平台测试失败、或解析出的测试总数为零，都会使本作业失败，
+  # 从而阻断下方发布矩阵（publish 通过 needs: test 依赖本作业）。见 design.md §2.7.3。
+  test:
+    name: Test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+          - os: macos-14
+            name: macos-arm64
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      # 记录运行时、架构与 SDK 信息，便于定位环境相关的偶发问题（design.md §2.7.3-5）。
+      - name: Record environment
+        shell: pwsh
+        run: |
+          Write-Host "OS   : $([System.Runtime.InteropServices.RuntimeInformation]::OSDescription)"
+          Write-Host "Arch : $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)"
+          dotnet --info
+
+      - name: Restore solution
+        shell: pwsh
+        run: dotnet restore ImgLib.sln
+
+      # 发布前格式门禁：仅校验，不修改文件（REQ-QUALITY-004）。
+      - name: Format check
+        shell: pwsh
+        run: dotnet format ImgLib.sln --verify-no-changes --no-restore
+
+      - name: Build solution (Release)
+        shell: pwsh
+        run: dotnet build ImgLib.sln -c Release --no-restore
+
+      # 公共 API 与 XAML 编译绑定基线校验（AC-12）。
+      - name: Verify public API and XAML baseline
+        shell: pwsh
+        run: ./tests/Scripts/CompatibilityBaseline.ps1 -Mode Verify -Configuration Release
+
+      # 在解决方案上统一运行 Release 测试并输出 TRX。
+      # 使用默认 TRX 文件名（不指定 LogFileName）时，VSTest 会为每个测试工程生成
+      # 独立的默认文件名（必要时自动追加 [1]），因此多个项目不会互相覆盖而漏算测试。
+      - name: Run tests (TRX)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $resultsRoot = Join-Path $env:RUNNER_TEMP 'test-results'
+          if (Test-Path -LiteralPath $resultsRoot) {
+            Remove-Item -LiteralPath $resultsRoot -Recurse -Force
+          }
+          New-Item -ItemType Directory -Path $resultsRoot | Out-Null
+
+          dotnet test ImgLib.sln -c Release --no-build --logger "trx" --results-directory $resultsRoot
+          if ($LASTEXITCODE -ne 0) {
+            throw "测试失败（退出码 $LASTEXITCODE）"
+          }
+
+      # 解析 TRX：断言测试总数大于零、失败/错误为零；零测试同样失败。
+      - name: Verify test results (reject zero tests or failures)
+        shell: pwsh
+        run: ./tests/Scripts/Verify-TestResults.ps1 -TestResultsPath (Join-Path $env:RUNNER_TEMP 'test-results')
+
+      # 覆盖率仅作报告，不设门槛；缺少收集器时自动跳过，不影响门禁（design.md §2.7.3-1）。
+      - name: Collect coverage (optional, report only)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $coverageRoot = Join-Path $env:RUNNER_TEMP 'coverage'
+          New-Item -ItemType Directory -Force -Path $coverageRoot | Out-Null
+          dotnet test tests/ImgLib.Tests/ImgLib.Tests.csproj -c Release --no-build --collect "XPlat Code Coverage" --results-directory (Join-Path $coverageRoot 'ImgLib.Tests')
+          dotnet test tests/ImgLib.UI.Tests/ImgLib.UI.Tests.csproj -c Release --no-build --collect "XPlat Code Coverage" --results-directory (Join-Path $coverageRoot 'ImgLib.UI.Tests')
+
+      # 无论测试通过与否都上传 TRX 与可选覆盖率，便于诊断失败原因。
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.name }}
+          path: |
+            ${{ runner.temp }}/test-results
+            ${{ runner.temp }}/coverage
+          if-no-files-found: warn
+          retention-days: 14
+
+  # ── 发布矩阵：仅在双平台测试全部通过后执行（needs: test）──
+  # 保留原有四发布目标与参数：win-x64/osx-arm64 × 框架依赖/AOT。
+  publish:
+    name: Publish (${{ matrix.name }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -36,9 +140,6 @@ jobs:
             name: osx-arm64-aot
             self_contained: true
             aot: true
-
-    runs-on: ${{ matrix.os }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -48,11 +149,68 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      - name: Restore dependencies
+      - name: Record environment
+        shell: pwsh
+        run: |
+          Write-Host "RID           : ${{ matrix.rid }}"
+          Write-Host "AOT           : ${{ matrix.aot }}"
+          Write-Host "SelfContained : ${{ matrix.self_contained }}"
+          Write-Host "OS            : $([System.Runtime.InteropServices.RuntimeInformation]::OSDescription)"
+          Write-Host "Arch          : $([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)"
+          dotnet --info
+
+      - name: Restore (UI, RID)
+        shell: pwsh
         run: dotnet restore ImgLib.UI/ImgLib.UI.csproj -r ${{ matrix.rid }}
 
+      # ── AOT：先发布并运行 ImgLib.AotSmoke，验证真实 AOT 行为（design.md §2.7.3-4）──
+      - name: Restore AOT smoke (RID)
+        if: ${{ matrix.aot == true }}
+        shell: pwsh
+        run: dotnet restore tests/ImgLib.AotSmoke/ImgLib.AotSmoke.csproj -r ${{ matrix.rid }}
+
+      - name: Publish AOT smoke
+        if: ${{ matrix.aot == true }}
+        shell: pwsh
+        run: >
+          dotnet publish tests/ImgLib.AotSmoke/ImgLib.AotSmoke.csproj
+          -c Release
+          -r ${{ matrix.rid }}
+          -p:PublishAot=true
+          -p:PublishTrimmed=true
+          -p:TrimMode=partial
+          -p:IsAotCompatible=true
+          -p:PublishReadyToRun=false
+          -p:InvariantGlobalization=true
+          -p:DebugType=none
+          -p:DebugSymbols=false
+          -p:EventSourceSupport=false
+          -p:EnableUnsafeBinaryFormatterSerialization=false
+          -p:JsonSerializerIsReflectionEnabledByDefault=false
+
+      # 平台可行启动检查：Windows 运行 win-x64、macOS 运行 osx-arm64 的 AOT Smoke 原生产物。
+      # 运行输出同时写入日志，作为后续 artifact 上传。
+      - name: Run AOT smoke (platform launch check)
+        if: ${{ matrix.aot == true }}
+        shell: pwsh
+        run: |
+          $publishDir = 'tests/ImgLib.AotSmoke/bin/Release/net8.0/${{ matrix.rid }}/publish'
+          $exeName = if ($IsWindows) { 'ImgLib.AotSmoke.exe' } else { 'ImgLib.AotSmoke' }
+          $exePath = Join-Path $publishDir $exeName
+          if (-not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
+            throw "未找到 AOT Smoke 产物：$exePath"
+          }
+          $logPath = Join-Path $env:RUNNER_TEMP 'aot-smoke-${{ matrix.name }}.log'
+          & $exePath *>&1 | Tee-Object -FilePath $logPath
+          $exitCode = $LASTEXITCODE
+          if ($exitCode -ne 0) {
+            throw "AOT Smoke 失败，退出码 $exitCode"
+          }
+
+      # ── 框架依赖发布（参数与原 workflow 完全一致）──
       - name: Publish (Framework-dependent)
         if: ${{ matrix.self_contained == false && matrix.aot == false }}
+        shell: pwsh
         run: >
           dotnet publish ImgLib.UI/ImgLib.UI.csproj
           -c Release
@@ -61,8 +219,10 @@ jobs:
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
 
+      # ── UI Native AOT 发布（在 Smoke 通过后进行；参数与原 workflow 完全一致）──
       - name: Publish (AOT)
         if: ${{ matrix.aot == true }}
+        shell: pwsh
         run: >
           dotnet publish ImgLib.UI/ImgLib.UI.csproj
           -c Release
@@ -79,9 +239,31 @@ jobs:
           -p:EnableUnsafeBinaryFormatterSerialization=false
           -p:JsonSerializerIsReflectionEnabledByDefault=false
 
+      # 校验收敛产物中的主程序存在，作为发布成功的最小证据（GUI 启动检查由 Smoke 覆盖）。
+      - name: Verify publish output
+        shell: pwsh
+        run: |
+          $publishDir = 'ImgLib.UI/bin/Release/net8.0/${{ matrix.rid }}/publish'
+          $exeName = if ($IsWindows) { 'ImgLib.UI.exe' } else { 'ImgLib.UI' }
+          $exePath = Join-Path $publishDir $exeName
+          if (-not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
+            throw "发布产物缺少主程序：$exePath"
+          }
+          Write-Host "发布产物已就绪：$exePath"
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ImgLib-${{ matrix.name }}
           path: ImgLib.UI/bin/Release/net8.0/${{ matrix.rid }}/publish/
           if-no-files-found: error
+
+      # AOT 矩阵额外上传 Smoke 运行日志，作为真实 AOT 行为的诊断证据。
+      - name: Upload AOT smoke log
+        if: ${{ matrix.aot == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aot-smoke-${{ matrix.name }}
+          path: ${{ runner.temp }}/aot-smoke-${{ matrix.name }}.log
+          if-no-files-found: warn
+          retention-days: 14

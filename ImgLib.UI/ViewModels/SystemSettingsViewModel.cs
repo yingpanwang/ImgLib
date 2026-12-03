@@ -27,13 +27,18 @@ public partial class SystemSettingsViewModel : ViewModelBase
     public partial PreviewSettingsViewModel PreviewSettings { get; set; } = new();
 
     /// <summary>
-    /// 从数据模型填充视图模型。
+    /// 从数据模型填充视图模型。防御性处理可能为空的 <see cref="SystemSettings.PreviewSettings"/>，
+    /// 避免反序列化出结构不完整对象时在 UI 线程抛出空引用。
     /// </summary>
     public void FromModel(SystemSettings model)
     {
+        ArgumentNullException.ThrowIfNull(model);
+
         DefaultOutputFormatIndex = model.DefaultOutputFormatIndex;
         JpegQuality = model.JpegQuality;
-        PreviewSettings.FromModel(model.PreviewSettings);
+        PreviewSettings ??= new PreviewSettingsViewModel();
+        if (model.PreviewSettings is not null)
+            PreviewSettings.FromModel(model.PreviewSettings);
     }
 
     /// <summary>
@@ -41,8 +46,11 @@ public partial class SystemSettingsViewModel : ViewModelBase
     /// </summary>
     public void ApplyTo(SystemSettings model)
     {
+        ArgumentNullException.ThrowIfNull(model);
+
         model.DefaultOutputFormatIndex = DefaultOutputFormatIndex;
         model.JpegQuality = JpegQuality;
+        model.PreviewSettings ??= new PreviewSettings();
         PreviewSettings.ApplyTo(model.PreviewSettings);
     }
 

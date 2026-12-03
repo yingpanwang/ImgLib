@@ -1,0 +1,17 @@
+<UserControl
+    x:Class="ImgLib.UI.Views.Compatibility.LegacyWatermarkSaveBindings"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:ImgLib.UI.ViewModels"
+    x:DataType="vm:WatermarkSettingsViewModel"
+    x:CompileBindings="True">
+    <!--
+        兼容性编译夹具：仅用于在编译期验证旧拼写命令的 XAML 编译绑定仍然有效，
+        不参与实际界面导航或产品交互。旧保存命令入口至少保留到下一个主版本，
+        推荐新代码使用 SaveWatermarkSettingsCommand。
+    -->
+    <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Command="{Binding SaveWartermarkSettingsCommand}" Content="保存水印设置（旧拼写兼容）" />
+        <Button Command="{Binding SaveWatermarkSettingsCommand}" Content="保存水印设置" />
+    </StackPanel>
+</UserControl>

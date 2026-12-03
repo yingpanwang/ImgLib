@@ -19,49 +19,46 @@ public sealed partial class ImageService
         ImageGenerateOption? options = null,
         bool isPreview = false)
     {
-        using var original = SKBitmap.Decode(inputStream);
+        ArgumentNullException.ThrowIfNull(inputStream);
+        ArgumentNullException.ThrowIfNull(outputStream);
+
+        // 在解码及表面分配前完成参数校验；调用方仍拥有输入流和输出流。
+        var geometryOptions = options ?? new ImageGenerateOption(
+            scale, cornerRadius, blurSigma, shadowOffsetX, shadowOffsetY, shadowSigma);
+        WatermarkPipeline.WatermarkRenderValidation.ValidateOptions(geometryOptions);
+        if (options is not null)
+        {
+            // 旧长重载的几何参数与 options 可同时存在，两者都必须安全。
+            WatermarkPipeline.WatermarkRenderValidation.ValidateOptions(new ImageGenerateOption(
+                scale, cornerRadius, blurSigma, shadowOffsetX, shadowOffsetY, shadowSigma));
+        }
+
+        // Skia 的流解码入口可能接管并释放托管流；改用私有编码字节保留旧 API 的源流所有权。
+        using var encodedInput = new MemoryStream();
+        inputStream.CopyTo(encodedInput);
+        SKBitmap? decodedBitmap;
+        try
+        {
+            decodedBitmap = SKBitmap.Decode(encodedInput.ToArray());
+        }
+        catch (ArgumentNullException ex) when (ex.ParamName == "codec")
+        {
+            // 字节重载对不可识别内容的异常与原流入口的 null 返回不同，统一旧公共行为。
+            throw new InvalidOperationException("无法解码图像", ex);
+        }
+
+        using var original = decodedBitmap;
         if (original == null)
             throw new InvalidOperationException("无法解码图像");
 
-        // 预览降采样处理
-        SKBitmap? workingBitmap = null;
-        bool needDisposeWorking = false;
-
-        if (isPreview && options?.EnablePreviewDownsampling == true)
-        {
-            int maxDimension = Math.Max(original.Width, original.Height);
-            int targetDimension;
-
-            if (options.UsePreviewPercentMode)
-            {
-                // 按百分比计算目标边长
-                targetDimension = (int)(maxDimension * options.PreviewMaxPercent / 100f);
-            }
-            else
-            {
-                // 按固定像素值
-                targetDimension = options.PreviewMaxDimension;
-            }
-
-            if (maxDimension > targetDimension)
-            {
-                float downsampleScale = (float)targetDimension / maxDimension;
-                int resizedWidth = (int)(original.Width * downsampleScale);
-                int resizedHeight = (int)(original.Height * downsampleScale);
-
-                workingBitmap = original.Resize(
-                    new SKImageInfo(resizedWidth, resizedHeight),
-                    new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
-                needDisposeWorking = true;
-            }
-        }
-
-        // 如果 workingBitmap 为空，说明不需要 resize，使用 original
-        if (workingBitmap == null)
-        {
-            workingBitmap = original;
-            needDisposeWorking = false; // original 会自动被 using 释放
-        }
+        // 借用原图时此作用域不释放；只有实际创建的新降采样位图才由作用域释放。
+        using var workingOwnership = isPreview && options?.EnablePreviewDownsampling == true
+            ? DownsampleImageWithOwnership(
+                original,
+                options.UsePreviewPercentMode ? options.PreviewMaxPercent : options.PreviewMaxDimension,
+                options.UsePreviewPercentMode)
+            : Internal.BitmapOwnership<SKBitmap>.Borrowed(original);
+        SKBitmap workingBitmap = workingOwnership.Bitmap;
 
         int width = workingBitmap.Width;
         int height = workingBitmap.Height;
@@ -84,46 +81,56 @@ public sealed partial class ImageService
         // ---------- 5. 导出结果 ----------
         using var image = surface.Snapshot();
 
-        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 100);
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 100)
+            ?? throw new InvalidOperationException("JPEG 编码失败。");
         data.SaveTo(outputStream);
 
         void DrawMainContent()
         {
-            // ---------- 1. 背景模糊 ----------
-            using var blurPaint = new SKPaint
+            // 零虚化直接绘制原图；只有正值才创建并释放原生模糊滤镜。
+            using var blurPaint = new SKPaint { IsAntialias = true };
+            if (blurSigma == 0)
             {
-                ImageFilter = SKImageFilter.CreateBlur(blurSigma, blurSigma),
-                IsAntialias = true
-            };
-            canvas.DrawBitmap(workingBitmap, new SKRect(0, 0, width, height), blurPaint);
+                canvas.DrawBitmap(workingBitmap, new SKRect(0, 0, width, height), blurPaint);
+            }
+            else
+            {
+                using var blurFilter = SKImageFilter.CreateBlur(blurSigma, blurSigma);
+                blurPaint.ImageFilter = blurFilter;
+                canvas.DrawBitmap(workingBitmap, new SKRect(0, 0, width, height), blurPaint);
+            }
 
-            // ---------- 2. 中央图绘制准备 ----------
-            // 绘制"路径阴影"——用 MaskFilter 模糊蒙版
-            using (var shadowPaint = new SKPaint
+            using var shadowMaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, shadowSigma);
+            using var shadowPaint = new SKPaint
             {
                 Color = shadowColor ?? SKColors.Black.WithAlpha(128),
                 IsAntialias = true,
-                // 用 MaskFilter 而不是 ImageFilter
-                MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, shadowSigma)
-            })
+                MaskFilter = shadowMaskFilter,
+            };
+
+            // 阴影平移和圆角裁剪都必须与 Save 成对恢复，异常不能污染后续水印。
+            canvas.Save();
+            try
             {
-                // 平移画布，先画出偏移量上的"毛边"阴影
-                canvas.Save();
                 canvas.Translate(shadowOffsetX, shadowOffsetY);
                 canvas.DrawRoundRect(destRect, cornerRadius, cornerRadius, shadowPaint);
+            }
+            finally
+            {
                 canvas.Restore();
             }
 
-            // 3. 裁剪圆角区域
             canvas.Save();
-            canvas.ClipRoundRect(new SKRoundRect(destRect, cornerRadius, cornerRadius),
-                                 SKClipOperation.Intersect, true);
-
-            // 4. 在裁剪后的区域内绘制原图
-            canvas.DrawBitmap(workingBitmap, destRect);
-
-            // 5. 恢复画布
-            canvas.Restore();
+            try
+            {
+                canvas.ClipRoundRect(new SKRoundRect(destRect, cornerRadius, cornerRadius),
+                                     SKClipOperation.Intersect, true);
+                canvas.DrawBitmap(workingBitmap, destRect);
+            }
+            finally
+            {
+                canvas.Restore();
+            }
         }
 
         void DrawWatermarkText()
@@ -161,21 +168,21 @@ public sealed partial class ImageService
 
                 using var typeface = SKTypeface.Default;
                 using var measurePaint = new SKPaint { IsAntialias = true };
-                SKFont wFont = new(typeface, fontSize) { Embolden = item.Bold };
+                using var measureFont = new SKFont(typeface, fontSize) { Embolden = item.Bold };
 
                 // 测量所有行，找到最长行宽度
                 float maxLineWidth = 0;
                 foreach (string line in lines)
                 {
-                    float lineWidth = string.IsNullOrEmpty(line) ? 0 : wFont.MeasureText(line, measurePaint);
+                    float lineWidth = string.IsNullOrEmpty(line) ? 0 : measureFont.MeasureText(line, measurePaint);
                     if (lineWidth > maxLineWidth) maxLineWidth = lineWidth;
                 }
 
                 // 行高：使用字体推荐行距 × 行间距系数
-                float fontLineHeight = -wFont.Metrics.Ascent + wFont.Metrics.Descent + wFont.Metrics.Leading;
+                float fontLineHeight = -measureFont.Metrics.Ascent + measureFont.Metrics.Descent + measureFont.Metrics.Leading;
                 float lineHeight = fontLineHeight * item.LineSpacing;
-                float ascentAbove = -wFont.Metrics.Ascent;
-                float descentBelow = wFont.Metrics.Descent;
+                float ascentAbove = -measureFont.Metrics.Ascent;
+                float descentBelow = measureFont.Metrics.Descent;
 
                 // 计算水印可用区域
                 float watermarkAreaTop = y + newHeight;
@@ -217,33 +224,35 @@ public sealed partial class ImageService
                 if (needRemeasure)
                 {
                     fontSize = Math.Max(12, fontSize);
-                    wFont.Dispose();
-                    wFont = new SKFont(typeface, fontSize) { Embolden = item.Bold };
+                    using var remeasuredFont = new SKFont(typeface, fontSize) { Embolden = item.Bold };
 
                     maxLineWidth = 0;
                     foreach (string line in lines)
                     {
-                        float lineWidth = string.IsNullOrEmpty(line) ? 0 : wFont.MeasureText(line, measurePaint);
+                        float lineWidth = string.IsNullOrEmpty(line) ? 0 : remeasuredFont.MeasureText(line, measurePaint);
                         if (lineWidth > maxLineWidth) maxLineWidth = lineWidth;
                     }
-                    fontLineHeight = -wFont.Metrics.Ascent + wFont.Metrics.Descent + wFont.Metrics.Leading;
+                    fontLineHeight = -remeasuredFont.Metrics.Ascent + remeasuredFont.Metrics.Descent + remeasuredFont.Metrics.Leading;
                     lineHeight = fontLineHeight * item.LineSpacing;
-                    ascentAbove = -wFont.Metrics.Ascent;
-                    descentBelow = wFont.Metrics.Descent;
+                    ascentAbove = -remeasuredFont.Metrics.Ascent;
+                    descentBelow = remeasuredFont.Metrics.Descent;
                 }
 
+                // 测量字体、重测字体和最终绘制字体分别由各自词法作用域恰好释放一次。
+                using var wFont = new SKFont(typeface, fontSize) { Embolden = item.Bold };
                 float totalBlockHeight = CalcBlockHeight();
 
+                using var textShadowFilter = SKImageFilter.CreateDropShadow(
+                    item.ShadowOffsetX,
+                    item.ShadowOffsetY,
+                    item.ShadowSigma,
+                    item.ShadowSigma,
+                    shadowColor);
                 using var wPaint = new SKPaint
                 {
                     Color = textColor,
                     IsAntialias = true,
-                    ImageFilter = SKImageFilter.CreateDropShadow(
-                        item.ShadowOffsetX,
-                        item.ShadowOffsetY,
-                        item.ShadowSigma,
-                        item.ShadowSigma,
-                        shadowColor)
+                    ImageFilter = textShadowFilter,
                 };
 
                 // 垂直位置
@@ -336,12 +345,6 @@ public sealed partial class ImageService
             canvas.DrawLine(rect.Right - markerSize, rect.Bottom, rect.Right, rect.Bottom, paint);
             canvas.DrawLine(rect.Right, rect.Bottom - markerSize, rect.Right, rect.Bottom, paint);
         }
-
-        // 释放降采样生成的 bitmap（如果需要）
-        if (needDisposeWorking && workingBitmap != null)
-        {
-            workingBitmap.Dispose();
-        }
     }
 
     /// <summary>
@@ -373,54 +376,17 @@ public sealed partial class ImageService
     /// <summary>
     /// 解析水印模板，替换 EXIF 占位符。
     /// </summary>
-    private static string ParseTemplate(string template, ExifInfo exif)
-    {
-        string result = template;
-        foreach (var kvp in exif.GetTemplateReplacements())
-        {
-            result = result.Replace($"{{{kvp.Key}}}", kvp.Value ?? "N/A");
-        }
-        return result;
-    }
+    internal static string ParseTemplate(string template, ExifInfo exif)
+        => WatermarkTemplateFormatter.Format(template, exif);
 
     /// <summary>
-    /// 解析颜色字符串（十六进制格式，如 #FFFFFF 或 #80FFFFFF）
+    /// 旧公共渲染入口沿用白色回退；非法字符与非法长度一样不得中断已有调用方。
     /// </summary>
-    private static SKColor ParseColor(string colorHex)
+    internal static SKColor ParseColor(string? colorHex)
     {
-        // 移除 #
-        string hex = colorHex.TrimStart('#');
-
-        // 处理简写格式（如 #FFF -> #FFFFFF）
-        if (hex.Length == 3)
-        {
-            hex = $"{hex[0]}{hex[0]}{hex[1]}{hex[1]}{hex[2]}{hex[2]}";
-        }
-
-        // 解析 ARGB 或 RGB
-        byte a, r, g, b;
-
-        if (hex.Length == 8) // ARGB
-        {
-            a = Convert.ToByte(hex.Substring(0, 2), 16);
-            r = Convert.ToByte(hex.Substring(2, 2), 16);
-            g = Convert.ToByte(hex.Substring(4, 2), 16);
-            b = Convert.ToByte(hex.Substring(6, 2), 16);
-        }
-        else if (hex.Length == 6) // RGB，默认不透明
-        {
-            a = 255;
-            r = Convert.ToByte(hex.Substring(0, 2), 16);
-            g = Convert.ToByte(hex.Substring(2, 2), 16);
-            b = Convert.ToByte(hex.Substring(4, 2), 16);
-        }
-        else
-        {
-            // 默认白色
-            return SKColors.White;
-        }
-
-        return new SKColor(r, g, b, a);
+        ArgbColor color = ColorHexParser.ParseOrFallback(
+            colorHex, new ArgbColor(byte.MaxValue, byte.MaxValue, byte.MaxValue, byte.MaxValue));
+        return new SKColor(color.R, color.G, color.B, color.A);
     }
 
     [Obsolete("此方法已弃用，请使用带 ImageGenerateOption 参数的版本")]

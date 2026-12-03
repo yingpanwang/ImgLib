@@ -9,6 +9,9 @@ namespace ImgLib;
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(ExifInfo))]
 [JsonSerializable(typeof(NikonExifInfo))]
+// EXIF 自定义字段映射使用 Dictionary<string,string>；登记于此以便核心层在 AOT 下
+// 通过源生成的 JsonTypeInfo 反序列化，避免回退到反射式泛型反序列化。
+[JsonSerializable(typeof(Dictionary<string, string>))]
 public partial class ImgLibJsonContext : JsonSerializerContext
 {
 }

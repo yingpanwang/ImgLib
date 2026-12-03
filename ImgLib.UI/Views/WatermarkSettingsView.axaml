@@ -664,7 +664,7 @@
                 Margin="12,8,12,12"
                 Command="{Binding TriggerPreviewCommand}"
                 Content="预览更改" />
-            <Button Content="保存水印设置" Command="{Binding SaveWartermarkSettingsCommand}"></Button>
+            <Button Content="保存水印设置" Command="{Binding SaveWatermarkSettingsCommand}"></Button>
         </StackPanel>
     </Grid>
 </UserControl>

@@ -1,0 +1,13 @@
+<Project>
+  <!--
+    集中所有项目共享的基础编译属性，避免各 csproj 重复声明。
+    项目级 csproj 仍可覆盖这些值；RID（RuntimeIdentifiers）与 AOT/裁剪等发布参数
+    继续保留在各自项目或 CI 发布命令中，因此本文件不得引入会改变发布语义的设置
+    （例如 PublishAot、TrimMode、JsonSerializerIsReflectionEnabledByDefault）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+  </PropertyGroup>
+</Project>

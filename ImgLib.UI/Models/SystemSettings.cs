@@ -31,6 +31,16 @@ public sealed class SystemSettings
     public static SystemSettings Default => new();
 
     /// <summary>
+    /// 创建深拷贝。规范化与保存都在副本上进行，避免修改调用方（如设置对话框）持有的实例。
+    /// </summary>
+    internal SystemSettings Clone() => new()
+    {
+        DefaultOutputFormatIndex = DefaultOutputFormatIndex,
+        JpegQuality = JpegQuality,
+        PreviewSettings = PreviewSettings?.Clone() ?? new PreviewSettings(),
+    };
+
+    /// <summary>
     /// 转换为视图模型。
     /// </summary>
     public SystemSettingsViewModel ToViewModel()

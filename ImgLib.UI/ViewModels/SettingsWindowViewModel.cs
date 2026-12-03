@@ -33,6 +33,10 @@ public partial class SettingsWindowViewModel : ViewModelBase
         SystemSettings.FromModel(_settings);
     }
 
+    /// <summary>
+    /// 将对话框中用户当前输入写回内部数据模型并返回该实例，供保存使用。
+    /// 保存失败时对话框不会被重建，因此这里返回的对象仍承载用户刚输入的值，可直接重试。
+    /// </summary>
     public SystemSettings Capture()
     {
         SystemSettings.ApplyTo(_settings);
@@ -55,6 +59,8 @@ public partial class SettingsWindowViewModel : ViewModelBase
                 dir.Delete(true);
             });
 
+            // 清理后执行容量维护，保持与常规发布路径一致的容量语义（目录已不存在时为无操作）
+            ThumbnailCacheService.MaintainCapacity();
 
             ToastService.ShowSuccess("清理缩略图完成");
 

@@ -238,13 +238,40 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
 
     private WatermarkSettings? _currentSettings;
 
+    /// <summary>应用预设期间抑制中间回调，避免把旧派生值写回新设置或触发多次预览。</summary>
+    private bool _isApplyingSettings;
+
+    /// <summary>释放幂等标记：Dispose 之后不再接受消息或属性回调。</summary>
+    private bool _disposed;
+
+    /// <summary>
+    /// 当前 EXIF 上下文的只读替换快照缓存。preview 文本与菜单在同一上下文内共用一次
+    /// <see cref="ExifInfo.GetTemplateReplacements"/> 结果，避免逐项或逐次重复构造。
+    /// </summary>
+    private readonly object _replacementsLock = new();
+    private ExifInfo? _replacementsOwner;
+    private IReadOnlyDictionary<string, string?>? _replacementsSnapshot;
+
+    /// <summary>预览请求计数，供测试断言"加载预设后只请求一次"。</summary>
+    internal int PreviewRequestCount { get; private set; }
+
     public WatermarkSettingsViewModel() : this(null, null)
     {
     }
 
     public WatermarkSettingsViewModel(ImageGenerateOption? option = null, ExifInfo? exifInfo = null)
     {
-        Settings = new WatermarkSettings();
+        // 构造阶段暂不触发属性变化链：初始 Settings 在下方显式订阅一次，
+        // 否则生成的 setter 会再经 OnSettingsChanged 订阅一次，造成重复处理器。
+        _isApplyingSettings = true;
+        try
+        {
+            Settings = new WatermarkSettings();
+        }
+        finally
+        {
+            _isApplyingSettings = false;
+        }
 
         if (option != null)
         {
@@ -262,8 +289,8 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
         _currentSettings = Settings;
         _currentSettings.PropertyChanged += OnSettingsPropertyChanged;
 
-        // 订阅水印文本项变化
-        SubscribeWatermarkTextItems(Settings.WatermarkTextItems);
+        // 订阅水印文本集合及每一项变化，保证只有一份处理器。
+        AttachTextItems(Settings.WatermarkTextItems);
 
         // 根据当前设置值初始化预设索引
         InitializePresetIndices();
@@ -280,13 +307,32 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
         });
     }
 
-    /// <summary>保存当前水印设置到系统 AppData 预设目录</summary>
+    /// <summary>
+    /// 测试可见：覆盖预设目录，便于在临时目录验证新旧保存命令的等价行为；
+    /// 生产环境始终为 null，从而使用系统 AppData 预设目录。
+    /// </summary>
+    internal string? PresetsDirectoryOverride { get; set; }
+
+    /// <summary>保存当前水印设置到系统 AppData 预设目录（正确拼写入口）。</summary>
     [RelayCommand(AllowConcurrentExecutions = false)]
-    public async Task SaveWartermarkSettings()
+    public Task SaveWatermarkSettings() => SaveWatermarkSettingsCoreAsync();
+
+    /// <summary>
+    /// 保存当前水印设置（旧拼写兼容入口，保留至下一个主版本）。
+    /// 推荐使用 <see cref="SaveWatermarkSettings"/>；两者委托同一私有保存实现，
+    /// 文件命名、异常通知与 <see cref="SettingsFileSavedMessage"/> 广播行为完全一致。
+    /// </summary>
+    [RelayCommand(AllowConcurrentExecutions = false)]
+    public Task SaveWartermarkSettings() => SaveWatermarkSettingsCoreAsync();
+
+    /// <summary>
+    /// 旧/新保存命令共享的私有实现：确保两条公共入口在保存、异常与消息广播上不可分叉。
+    /// </summary>
+    private async Task SaveWatermarkSettingsCoreAsync()
     {
         try
         {
-            var presetsDir = WatermarkSettingListViewModel.PresetsDirectory;
+            var presetsDir = PresetsDirectoryOverride ?? WatermarkSettingListViewModel.PresetsDirectory;
 
             // 确保目录存在
             if (!Directory.Exists(presetsDir))
@@ -313,7 +359,7 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
     private void AddWatermarkText()
     {
         var newItem = new WatermarkTextItemSettings();
-        newItem.PropertyChanged += OnWatermarkTextItemPropertyChanged;
+        // 集合变化处理器负责订阅新项，这里不再手工订阅，避免重复回调。
         WatermarkTextItems.Add(newItem);
         SelectedWatermarkTextIndex = WatermarkTextItems.Count - 1;
         RefreshCanExecuteState();
@@ -329,7 +375,7 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
 
         var idx = SelectedWatermarkTextIndex;
         var item = WatermarkTextItems[idx];
-        item.PropertyChanged -= OnWatermarkTextItemPropertyChanged;
+        // 集合变化处理器负责退订被移除项。
         WatermarkTextItems.RemoveAt(idx);
 
         // 调整选中索引
@@ -381,6 +427,10 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
     /// <summary>水印文本项属性变化时的处理（触发预览）</summary>
     private void OnWatermarkTextItemPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        // 应用预设期间抑制中间回调，等待作用域结束后统一刷新。
+        if (_isApplyingSettings)
+            return;
+
         // 模板变化时刷新预览文本
         if (e.PropertyName == nameof(WatermarkTextItemSettings.Template))
         {
@@ -405,57 +455,162 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
         RequestPreview();
     }
 
-    /// <summary>触发预览请求（带防抖由 WatermarkDesignViewModel 处理）</summary>
-    private void RequestPreview()
+    /// <summary>触发预览请求（带防抖由 WatermarkDesignViewModel 处理）。</summary>
+    /// <param name="force">true 表示忽略自动预览开关，用于"加载预设后强制刷新一次图像"。</param>
+    private void RequestPreview(bool force = false)
     {
-        var previewSettings = SystemSettingsService.Current.PreviewSettings;
-        if (previewSettings.AutoPreview)
-        {
-            WeakReferenceMessenger.Default.Send(new PreviewRequestedMessage());
-        }
+        if (!force && !SystemSettingsService.Current.PreviewSettings.AutoPreview)
+            return;
+
+        PreviewRequestCount++;
+        WeakReferenceMessenger.Default.Send(new PreviewRequestedMessage());
     }
 
     /// <summary>手动触发预览（按钮点击，忽略自动预览开关）</summary>
     [RelayCommand]
     private void TriggerPreview()
     {
-        WeakReferenceMessenger.Default.Send(new PreviewRequestedMessage());
+        RequestPreview(force: true);
+    }
+
+    /// <summary>EXIF 映射回退警告是否已提示过（进程级，保证 UI 只提示一次）。</summary>
+    private static int _exifMappingWarningShown;
+
+    /// <summary>测试可见：实际发出的回退警告次数。</summary>
+    internal static int ExifMappingWarningCount { get; private set; }
+
+    /// <summary>测试用：重置一次性警告状态，避免跨用例污染。</summary>
+    internal static void ResetExifMappingWarningForTests()
+    {
+        Interlocked.Exchange(ref _exifMappingWarningShown, 0);
+        ExifMappingWarningCount = 0;
     }
 
     /// <summary>
-    /// 从配置文件加载 EXIF 字段项
+    /// 从配置文件加载 EXIF 字段项。直接消费服务返回的只读快照，避免为每个字段复制字典；
+    /// 若配置存在但损坏则按进程只提示一次非阻断警告。
     /// </summary>
     private void LoadExifFieldItems()
     {
-        var mappings = ExifFieldConfigService.LoadMappings();
+        ExifFieldMappingResult result = ExifFieldConfigService.LoadMappingsWithDiagnostics();
+
         ExifFieldItems.Clear();
-        foreach (var kvp in mappings)
+        foreach (KeyValuePair<string, string> kvp in result.Mappings)
         {
             ExifFieldItems.Add(new ExifFieldItem(kvp.Key, kvp.Value));
         }
+
+        NotifyExifMappingFallbackOnce(result);
+    }
+
+    /// <summary>
+    /// 配置损坏/空/结构错误等情况下发出一次性非阻断警告。
+    /// 使用进程级标记确保多个视图模型实例不会重复提示；仅"配置文件缺失"不提示（属正常默认）。
+    /// </summary>
+    internal static void NotifyExifMappingFallbackOnce(ExifFieldMappingResult result)
+    {
+        if (!result.HasConfigProblem)
+            return;
+
+        // 原子抢占：仅第一个调用方负责提示，后续实例直接返回。
+        if (Interlocked.Exchange(ref _exifMappingWarningShown, 1) != 0)
+            return;
+
+        ExifMappingWarningCount++;
+        ToastService.ShowWarning("EXIF 字段映射配置不可用，已回退内置默认映射。");
     }
 
     partial void OnSettingsChanged(WatermarkSettings oldValue, WatermarkSettings newValue)
     {
-        // 移除旧对象的监听
-        if (_currentSettings != null)
-        {
-            _currentSettings.PropertyChanged -= OnSettingsPropertyChanged;
-            UnsubscribeWatermarkTextItems(_currentSettings.WatermarkTextItems);
-        }
+        // 应用预设期间由 ApplySettingsCore 统一控制，避免重入。
+        if (_isApplyingSettings)
+            return;
 
-        // 监听新对象
-        if (newValue != null)
+        ApplySettingsCore(oldValue, newValue);
+    }
+
+    /// <summary>
+    /// 在单一应用作用域内完成预设的全状态同步：先退订旧对象、抑制中间回调，
+    /// 同步所有派生状态后再唯一订阅新对象，作用域结束后只请求一次图像刷新。
+    /// </summary>
+    private void ApplySettingsCore(WatermarkSettings? oldValue, WatermarkSettings? newValue)
+    {
+        _isApplyingSettings = true;
+        try
         {
+            if (oldValue != null)
+            {
+                oldValue.PropertyChanged -= OnSettingsPropertyChanged;
+                DetachTextItems(oldValue.WatermarkTextItems);
+            }
+
             _currentSettings = newValue;
-            newValue.PropertyChanged += OnSettingsPropertyChanged;
-            SubscribeWatermarkTextItems(newValue.WatermarkTextItems);
-            InitializePresetIndices();
 
-            // 选中第一个水印项
-            if (newValue.WatermarkTextItems.Count > 0)
-                SelectedWatermarkTextIndex = 0;
+            if (newValue != null)
+            {
+                newValue.PropertyChanged += OnSettingsPropertyChanged;
+                AttachTextItems(newValue.WatermarkTextItems);
+            }
+
+            SyncAllDerivedState();
         }
+        finally
+        {
+            _isApplyingSettings = false;
+        }
+
+        // 无论自动预览开关如何，加载预设后只强制刷新一次图像。
+        RequestPreview(force: true);
+    }
+
+    /// <summary>同步全部派生展示状态，确保与新设置一致且不残留旧值。</summary>
+    private void SyncAllDerivedState()
+    {
+        int count = WatermarkTextItems.Count;
+        int index = count == 0
+            ? -1
+            : (SelectedWatermarkTextIndex < 0 || SelectedWatermarkTextIndex >= count
+                ? 0
+                : SelectedWatermarkTextIndex);
+
+        if (SelectedWatermarkTextIndex != index)
+            SelectedWatermarkTextIndex = index;
+
+        UpdatePreviewText();
+        UpdateColorBrushes();
+        OnPropertyChanged(nameof(SelectedWatermarkText));
+
+        SyncSelectedTextIndices();
+        InitializePresetIndices();
+        RefreshCanExecuteState();
+    }
+
+    /// <summary>把选中文本项的定位值同步到扁平索引属性。</summary>
+    private void SyncSelectedTextIndices()
+    {
+        if (SelectedWatermarkText is not { } text)
+            return;
+
+        HorizontalAlignIndex = text.HorizontalAlignment switch
+        {
+            "Left" => 0,
+            "Right" => 2,
+            _ => 1,
+        };
+        AdvancedHAlignIndex = text.AdvancedHAlign switch
+        {
+            "Left" => 0,
+            "Right" => 2,
+            _ => 1,
+        };
+        AdvancedVAlignIndex = text.AdvancedVAlign switch
+        {
+            "Top" => 0,
+            "Center" => 1,
+            _ => 2,
+        };
+        PositionXPercent = (int)Math.Round(text.PositionX * 100);
+        PositionYPercent = (int)Math.Round(text.PositionY * 100);
     }
 
     public ICommand GetExifInfoCommand => new RelayCommand(
@@ -469,7 +624,14 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
 
         ExifInfoTree.Clear();
 
-        using var exifDoc = JsonSerializer.SerializeToDocument(ExifInfo, ImgLibUIJsonContext.Default.ExifInfo);
+        // 按实际运行时类型选择源生成类型信息，Nikon 上下文不能以基类型序列化而丢专属字段。
+        using JsonDocument exifDoc = ExifInfo switch
+        {
+            NikonExifInfo nikon => JsonSerializer.SerializeToDocument(
+                nikon, ImgLibUIJsonContext.Default.NikonExifInfo),
+            _ => JsonSerializer.SerializeToDocument(
+                ExifInfo, ImgLibUIJsonContext.Default.ExifInfo),
+        };
 
         var es = exifDoc.RootElement.EnumerateObject();
         foreach (var item in es)
@@ -481,6 +643,8 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
     partial void OnExifInfoChanged(ExifInfo? value)
     {
         ExifInfoTree.Clear();
+        // 切换元数据上下文时菜单快照失效，后续由预加载按代次重新发布。
+        ResetExifMenuSnapshot();
         UpdatePreviewText();
     }
 
@@ -533,51 +697,23 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
         RefreshCanExecuteState();
         OnPropertyChanged(nameof(SelectedWatermarkText));
 
-        // 将选中项的值同步到扁平 Settings（使预设系统正常工作）
-        if (SelectedWatermarkText != null)
-        {
-            HorizontalAlignIndex = SelectedWatermarkText.HorizontalAlignment switch
-            {
-                "Left" => 0,
-                "Right" => 2,
-                _ => 1,
-            };
-
-            AdvancedHAlignIndex = SelectedWatermarkText.AdvancedHAlign switch
-            {
-                "Left" => 0,
-                "Right" => 2,
-                _ => 1,
-            };
-
-            AdvancedVAlignIndex = SelectedWatermarkText.AdvancedVAlign switch
-            {
-                "Top" => 0,
-                "Center" => 1,
-                _ => 2,
-            };
-
-            PositionXPercent = (int)Math.Round(SelectedWatermarkText.PositionX * 100);
-            PositionYPercent = (int)Math.Round(SelectedWatermarkText.PositionY * 100);
-
-            InitializePresetIndices();
-        }
+        // 将选中项的值同步到扁平索引属性（使预设系统正常工作）
+        SyncSelectedTextIndices();
+        InitializePresetIndices();
     }
 
     private void OnSettingsPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        // 应用预设期间抑制中间回调，避免重复预览与旧派生值回写。
+        if (_isApplyingSettings)
+            return;
+
         // 更新预览文本和颜色画笔
         UpdatePreviewText();
         UpdateColorBrushes();
 
-        var previewSettings = SystemSettingsService.Current.PreviewSettings;
-        // 自动预览
-        System.Diagnostics.Debug.WriteLine($"[WatermarkSettingsViewModel] 属性变化: {e.PropertyName}, AutoPreview={previewSettings.AutoPreview}");
-        if (previewSettings.AutoPreview)
-        {
-            System.Diagnostics.Debug.WriteLine($"[WatermarkSettingsViewModel] 触发 PreviewRequested 消息");
-            WeakReferenceMessenger.Default.Send(new PreviewRequestedMessage());
-        }
+        Debug.WriteLine($"[WatermarkSettingsViewModel] 属性变化: {e.PropertyName}");
+        RequestPreview();
     }
 
     private void UpdatePreviewText()
@@ -585,12 +721,18 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
         // 多水印模式：预览选中的水印项
         if (SelectedWatermarkText != null && ExifInfo != null)
         {
-            var result = SelectedWatermarkText.Template;
-            foreach (var kvp in ExifInfo.GetTemplateReplacements())
+            try
             {
-                result = result.Replace($"{{{kvp.Key}}}", kvp.Value ?? "N/A");
+                // 复用当前上下文唯一一次替换快照，避免每次属性变化都重读元数据。
+                PreviewWatermarkText = WatermarkTemplateFormatter.Format(
+                    SelectedWatermarkText.Template, GetReplacementsSnapshot(ExifInfo));
             }
-            PreviewWatermarkText = result;
+            catch (Exception ex)
+            {
+                // 元数据不可读时降级为原始模板，避免界面线程因 EXIF 读取失败而中断。
+                Debug.WriteLine($"[WatermarkSettingsViewModel] 预览文本格式化失败: {ex.Message}");
+                PreviewWatermarkText = SelectedWatermarkText.Template;
+            }
         }
         else if (SelectedWatermarkText != null)
         {
@@ -607,28 +749,24 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
         // 多水印模式：使用选中项的颜色
         if (SelectedWatermarkText != null)
         {
-            WatermarkColorBrush = ParseColorBrush(SelectedWatermarkText.ColorHex);
-            WatermarkShadowColorBrush = ParseColorBrush(SelectedWatermarkText.ShadowColorHex);
-            WatermarkBorderColorBrush = ParseColorBrush(SelectedWatermarkText.BorderColorHex);
+            WatermarkColorBrush = ParseColorBrush(SelectedWatermarkText.ColorHex, Colors.White);
+            WatermarkShadowColorBrush = ParseColorBrush(
+                SelectedWatermarkText.ShadowColorHex, Color.FromArgb(128, 0, 0, 0));
+            WatermarkBorderColorBrush = ParseColorBrush(SelectedWatermarkText.BorderColorHex, Colors.Lime);
         }
         else
         {
-            WatermarkColorBrush = ParseColorBrush("#FFFFFF");
-            WatermarkShadowColorBrush = ParseColorBrush("#80000000");
-            WatermarkBorderColorBrush = ParseColorBrush("#00FF00");
+            WatermarkColorBrush = ParseColorBrush("#FFFFFF", Colors.White);
+            WatermarkShadowColorBrush = ParseColorBrush("#80000000", Color.FromArgb(128, 0, 0, 0));
+            WatermarkBorderColorBrush = ParseColorBrush("#00FF00", Colors.Lime);
         }
     }
 
-    private static IBrush? ParseColorBrush(string colorHex)
+    internal static IBrush ParseColorBrush(string? colorHex, Color fallback)
     {
-        try
-        {
-            return new SolidColorBrush(ParseColor(colorHex));
-        }
-        catch
-        {
-            return new SolidColorBrush(Colors.White);
-        }
+        var logicalFallback = new ArgbColor(fallback.A, fallback.R, fallback.G, fallback.B);
+        ArgbColor color = ColorHexParser.ParseOrFallback(colorHex, logicalFallback);
+        return new SolidColorBrush(Color.FromArgb(color.A, color.R, color.G, color.B));
     }
 
     /// <summary>
@@ -681,61 +819,151 @@ public partial class WatermarkSettingsViewModel : ViewModelBase
         IsTextShadowSigmaCustom = tssIdx < 0;
     }
 
-    /// <summary>订阅所有水印文本项的 PropertyChanged 事件</summary>
-    private void SubscribeWatermarkTextItems(ObservableCollection<WatermarkTextItemSettings> items)
+    /// <summary>
+    /// 订阅文本集合与每一项变化。集合变化处理器统一负责后续增删项的订阅，
+    /// 保证外部直接增删也只有一份处理器。
+    /// </summary>
+    private void AttachTextItems(ObservableCollection<WatermarkTextItemSettings> items)
     {
+        items.CollectionChanged += OnTextItemsCollectionChanged;
         foreach (var item in items)
         {
             item.PropertyChanged += OnWatermarkTextItemPropertyChanged;
         }
     }
 
-    /// <summary>取消订阅所有水印文本项的 PropertyChanged 事件</summary>
-    private void UnsubscribeWatermarkTextItems(ObservableCollection<WatermarkTextItemSettings> items)
+    /// <summary>退订文本集合与每一项变化。</summary>
+    private void DetachTextItems(ObservableCollection<WatermarkTextItemSettings> items)
     {
+        items.CollectionChanged -= OnTextItemsCollectionChanged;
         foreach (var item in items)
         {
             item.PropertyChanged -= OnWatermarkTextItemPropertyChanged;
         }
     }
 
-    private static Color ParseColor(string colorHex)
+    /// <summary>集合增删时同步单项订阅并刷新命令可用状态。</summary>
+    private void OnTextItemsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        // 移除 #
-        string hex = colorHex.TrimStart('#');
-
-        // 处理简写格式（如 #FFF -> #FFFFFF）
-        if (hex.Length == 3)
+        if (e.OldItems != null)
         {
-            hex = $"{hex[0]}{hex[0]}{hex[1]}{hex[1]}{hex[2]}{hex[2]}";
+            foreach (WatermarkTextItemSettings item in e.OldItems)
+                item.PropertyChanged -= OnWatermarkTextItemPropertyChanged;
         }
 
-        // 解析 ARGB 或 RGB
-        byte a, r, g, b;
-
-        if (hex.Length == 8) // ARGB
+        if (e.NewItems != null)
         {
-            a = Convert.ToByte(hex.Substring(0, 2), 16);
-            r = Convert.ToByte(hex.Substring(2, 2), 16);
-            g = Convert.ToByte(hex.Substring(4, 2), 16);
-            b = Convert.ToByte(hex.Substring(6, 2), 16);
-        }
-        else if (hex.Length == 6) // RGB，默认不透明
-        {
-            a = 255;
-            r = Convert.ToByte(hex.Substring(0, 2), 16);
-            g = Convert.ToByte(hex.Substring(2, 2), 16);
-            b = Convert.ToByte(hex.Substring(4, 2), 16);
-        }
-        else
-        {
-            // 默认白色
-            return Colors.White;
+            foreach (WatermarkTextItemSettings item in e.NewItems)
+                item.PropertyChanged += OnWatermarkTextItemPropertyChanged;
         }
 
-        return Color.FromArgb(a, r, g, b);
+        RefreshCanExecuteState();
+        OnPropertyChanged(nameof(SelectedWatermarkText));
+    }
+
+    // ═══ EXIF 菜单快照 ═══
+    /// <summary>
+    /// 当前图片上下文已解析的 EXIF 字段快照。未就绪时为空，菜单只显示禁用加载项。
+    /// </summary>
+    internal IReadOnlyList<ExifMenuEntry> ExifFieldValues { get; private set; } = Array.Empty<ExifMenuEntry>();
+
+    /// <summary>当前上下文的 EXIF 菜单是否已完成预加载。</summary>
+    internal bool IsExifMenuReady { get; private set; }
+
+    /// <summary>
+    /// 每上下文只调用一次 <see cref="ExifInfo.GetTemplateReplacements"/>，与字段映射合并为已解析值快照。
+    /// </summary>
+    internal IReadOnlyList<ExifMenuEntry> BuildExifFieldValues(
+        ExifInfo exif,
+        IReadOnlyList<ExifFieldItem>? definitions = null)
+    {
+        ArgumentNullException.ThrowIfNull(exif);
+
+        IReadOnlyList<ExifFieldItem> fields = definitions ?? ExifFieldItems.ToArray();
+        IReadOnlyDictionary<string, string?> replacements = GetReplacementsSnapshot(exif);
+
+        var values = new List<ExifMenuEntry>(fields.Count);
+        foreach (var field in fields)
+        {
+            replacements.TryGetValue(field.Key, out string? resolved);
+            values.Add(new ExifMenuEntry(field.Key, field.DisplayName, field.Placeholder, resolved));
+        }
+        return values;
+    }
+
+    /// <summary>
+    /// 取得指定 EXIF 上下文的只读替换快照。同一上下文只调用一次
+    /// <see cref="ExifInfo.GetTemplateReplacements"/>，供预览文本与菜单共同复用。
+    /// </summary>
+    internal IReadOnlyDictionary<string, string?> GetReplacementsSnapshot(ExifInfo exif)
+    {
+        ArgumentNullException.ThrowIfNull(exif);
+
+        lock (_replacementsLock)
+        {
+            if (ReferenceEquals(_replacementsOwner, exif) && _replacementsSnapshot != null)
+                return _replacementsSnapshot;
+
+            // 仅在成功取得快照后才更新缓存；失败时保留旧上下文，异常由调用方降级处理。
+            IReadOnlyDictionary<string, string?> snapshot = exif.GetTemplateReplacements();
+            _replacementsOwner = exif;
+            _replacementsSnapshot = snapshot;
+            return snapshot;
+        }
+    }
+
+    /// <summary>在 UI 线程发布已就绪的菜单快照，并通知视图重建菜单。</summary>
+    internal void PublishExifFieldValues(IReadOnlyList<ExifMenuEntry> values)
+    {
+        ExifFieldValues = values ?? Array.Empty<ExifMenuEntry>();
+        IsExifMenuReady = true;
+        OnPropertyChanged(nameof(IsExifMenuReady));
+        OnPropertyChanged(nameof(ExifFieldValues));
+    }
+
+    /// <summary>重置菜单快照为未就绪，菜单仅显示禁用加载项。</summary>
+    internal void ResetExifMenuSnapshot()
+    {
+        ExifFieldValues = Array.Empty<ExifMenuEntry>();
+        IsExifMenuReady = false;
+        OnPropertyChanged(nameof(IsExifMenuReady));
+        OnPropertyChanged(nameof(ExifFieldValues));
+    }
+
+    /// <summary>
+    /// 释放本 ViewModel 持有的消息与属性/集合订阅。保持 internal 以免扩大公共 API 基线；
+    /// 由应用退出或宿主统一调用，重复调用安全。释放后不再接受 LoadWatermarkSettingsMessage。
+    /// </summary>
+    internal void Dispose()
+    {
+        if (_disposed)
+            return;
+
+        _disposed = true;
+
+        // 注销全局消息，避免应用退出后仍被 Messenger 回调。
+        WeakReferenceMessenger.Default.Unregister<LoadWatermarkSettingsMessage>(this);
+
+        // 退订当前设置对象及其文本集合/每一项的属性变化。
+        if (_currentSettings is { } settings)
+        {
+            settings.PropertyChanged -= OnSettingsPropertyChanged;
+            DetachTextItems(settings.WatermarkTextItems);
+        }
+
+        _currentSettings = null;
+        ResetExifMenuSnapshot();
     }
 }
+
+/// <summary>
+/// 一条已解析的 EXIF 菜单项：字段键、显示名、占位符与实际值。
+/// </summary>
+internal sealed record ExifMenuEntry(
+    string Key,
+    string DisplayName,
+    string Placeholder,
+    string? ResolvedValue);
 
 public partial class ExifInfoNode : ObservableObject
 {

@@ -1,0 +1,32 @@
+# ImgLib 仓库统一格式规范。
+# 说明：
+# 1. 行尾由 Git（.gitattributes 的 `* text=auto`）按平台规范化，故不固定 end_of_line，
+#    避免 Windows（CRLF）与 macOS/Linux（LF）检出互相冲突。
+# 2. 本文件只声明缩进等可稳定执行的规则，不对既有文件做编码、换行或 using 重排，
+#    以符合“仅在本批统一必要格式、不重排无关代码”的约束。
+root = true
+
+[*]
+indent_style = space
+indent_size = 4
+
+[*.{cs,csx}]
+indent_style = space
+indent_size = 4
+# 花括号独立成行（Allman 风格），与现有代码保持一致，可由 `dotnet format` 校验。
+csharp_new_line_before_open_brace = all
+csharp_new_line_before_else = true
+csharp_new_line_before_catch = true
+csharp_new_line_before_finally = true
+
+[*.{axaml,xaml}]
+indent_style = space
+indent_size = 4
+
+[*.{json,jsonc,yml,yaml,props,csproj,targets}]
+indent_style = space
+indent_size = 2
+
+[*.ps1]
+indent_style = space
+indent_size = 4

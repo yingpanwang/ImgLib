@@ -1,4 +1,5 @@
 using Avalonia.Platform.Storage;
+using ImgLib.UI.Services.Export;
 
 namespace ImgLib.UI.ViewModels;
 
@@ -144,104 +145,126 @@ public partial class MainWindowViewModel(
             return;
         }
 
-        // 1. 先选择输出目录
         var folderDialogVm = serviceProvider.GetRequiredService<OpenFolderDialogViewModel>();
         var folderDialog = new FolderPickerDialog { DataContext = folderDialogVm };
         var outputDir = await folderDialog.ShowDialog<string?>(ParentWindow);
-
         if (string.IsNullOrWhiteSpace(outputDir))
             return;
 
-        // 2. 弹出缩略图选择对话框
         var dialogVm = serviceProvider.GetRequiredService<ExportDialogViewModel>();
         dialogVm.Initialize(allPaths);
-
         var dialog = new ExportDialog { DataContext = dialogVm };
-        var selectedPaths = await dialog.ShowDialog<IReadOnlyList<string>?>(ParentWindow);
+
+        IReadOnlyList<string>? selectedPaths;
+        try
+        {
+            selectedPaths = await dialog.ShowDialog<IReadOnlyList<string>?>(ParentWindow);
+        }
+        finally
+        {
+            // 与对话框 Closed 共用同一个幂等 Dispose：无论正常关闭还是异常退出都释放旧项与缩略图。
+            dialogVm.Dispose();
+        }
 
         if (selectedPaths == null || selectedPaths.Count == 0)
-            return; // 用户取消或未选择任何图片
+            return;
 
-        // 3. 获取当前水印设置
-        var options = WatermarkDesignViewModel.WatermarkSettingsViewModel.Settings.ToImageGenerateOption();
-
-        // 4. 并行导出
-        var cts = new CancellationTokenSource();
-        var maxConcurrency = Math.Max(1, Environment.ProcessorCount - 1);
-        ExportProgressViewModel.BeginExport(selectedPaths.Count, cts, maxConcurrency);
-
-        var completed = 0;
-        var failed = 0;
-        var active = 0;
-        var token = cts.Token;
-
-        var parallelOptions = new ParallelOptions
+        try
         {
-            MaxDegreeOfParallelism = maxConcurrency,
-            CancellationToken = token
-        };
- 
-        await Task.Run(async () =>
+            // 在后台工作开始前一次性冻结有序选择、完整输出目录、水印对象图和系统输出设置。
+            var systemSettings = SystemSettingsService.Current;
+            var settings = ExportSettingsSnapshot.FromSystemSettings(
+                systemSettings.DefaultOutputFormatIndex,
+                systemSettings.JpegQuality,
+                WatermarkDesignViewModel.WatermarkSettingsViewModel.Settings.ToImageGenerateOption());
+            var request = new ExportBatchRequest(selectedPaths.ToArray(), outputDir, settings);
+            await ExportBatchRequestAsync(request);
+        }
+        catch (Exception ex)
         {
-            try
+            ToastService.ShowError($"导出失败: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 批量命令与测试共用的编排入口。返回值是进度和 Toast 的唯一汇总来源，服务本身不保存跨批状态。
+    /// </summary>
+    internal async Task<ExportBatchSummary> ExportBatchRequestAsync(
+        ExportBatchRequest request,
+        bool showNotification = true)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        using var cancellation = new CancellationTokenSource();
+        ExportProgressViewModel.BeginExport(
+            request.Sources.Count,
+            cancellation,
+            ExportDefaults.MaxDegreeOfParallelism);
+
+        ExportBatchSummary summary;
+        try
+        {
+            summary = await serviceProvider
+                .GetRequiredService<IImageExportService>()
+                .ExportBatchAsync(
+                    request,
+                    new DispatcherExportProgress(ExportProgressViewModel),
+                    cancellation.Token);
+        }
+        catch (Exception ex)
+        {
+            // 防御未预期的编排边界异常；正常单项失败已由服务转成逐项结果。
+            Trace.WriteLine($"[Export] 批量命令异常：{ex}");
+            summary = new ExportBatchSummary(request.Sources.Select(source =>
+                ExportItemResult.Failure(source.SourcePath, null, ex.Message)));
+        }
+
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            ExportProgressViewModel.Complete(summary);
+            if (showNotification)
+                ShowBatchSummaryNotification(summary);
+        });
+        return summary;
+    }
+
+    private static void ShowBatchSummaryNotification(ExportBatchSummary summary)
+    {
+        if (summary.Cancelled > 0)
+        {
+            ToastService.ShowWarning(
+                $"导出已取消：{summary.Succeeded} 成功，{summary.Failed} 失败，{summary.Cancelled} 取消");
+        }
+        else if (summary.Failed > 0)
+        {
+            ToastService.ShowWarning($"导出完成：{summary.Succeeded} 成功，{summary.Failed} 失败");
+        }
+        else if (summary.Succeeded > 0)
+        {
+            // 只有所有选定项都经过完整解码校验并发布成功时才显示成功 Toast。
+            ToastService.ShowSuccess($"导出完成：共 {summary.Succeeded} 张图片");
+        }
+        else
+        {
+            ToastService.ShowWarning("没有可导出的图片");
+        }
+    }
+
+    private sealed class DispatcherExportProgress(ExportProgressViewModel target)
+        : IProgress<ExportProgressSnapshot>
+    {
+        public void Report(ExportProgressSnapshot snapshot)
+        {
+            if (Dispatcher.UIThread.CheckAccess())
             {
-                await Parallel.ForEachAsync(selectedPaths, parallelOptions, async (filePath, ct) =>
-                {
-                    Interlocked.Increment(ref active);
-
-                    // 更新 UI 进度
-                    await Dispatcher.UIThread.InvokeAsync(() =>
-                    {
-                        ExportProgressViewModel.ReportProgress(
-                            Volatile.Read(ref completed),
-                            Volatile.Read(ref failed),
-                            Volatile.Read(ref active));
-                    });
-
-                    try
-                    {
-                        await ExportSingleImageAsync(filePath, outputDir, options, ct);
-                        Interlocked.Increment(ref completed);
-                    }
-                    catch (OperationCanceledException)
-                    {
-                        throw; // 让 Parallel.ForEachAsync 处理取消
-                    }
-                    catch (Exception ex)
-                    {
-                        Interlocked.Increment(ref failed);
-                        System.Diagnostics.Debug.WriteLine($"[Export] 导出失败: {filePath}, 错误: {ex.Message}");
-                    }
-                    finally
-                    {
-                        Interlocked.Decrement(ref active);
-                    }
-                });
+                target.ReportProgress(snapshot);
+                return;
             }
-            catch (OperationCanceledException)
-            {
-                // 用户取消，正常流程
-            }
 
-            // 最终进度更新
-            await Dispatcher.UIThread.InvokeAsync(() =>
-            {
-                ExportProgressViewModel.ReportProgress(
-                    Volatile.Read(ref completed),
-                    Volatile.Read(ref failed),
-                    0);
-
-                if (token.IsCancellationRequested)
-                    ExportProgressViewModel.Cancel();
-                else
-                    ExportProgressViewModel.Complete();
-
-                if (failed > 0)
-                    ToastService.ShowWarning($"导出完成：{completed} 成功，{failed} 失败");
-                else
-                    ToastService.ShowSuccess($"导出完成：共 {completed} 张图片");
-            });
-        }, token);
+            // 同步等待 UI 应用当前快照，防止晚到的进度覆盖最终汇总；此处只运行于导出 worker。
+            Dispatcher.UIThread.InvokeAsync(() => target.ReportProgress(snapshot))
+                .GetAwaiter()
+                .GetResult();
+        }
     }
 
     /// <summary>
@@ -257,25 +280,45 @@ public partial class MainWindowViewModel(
             return;
         }
 
-        // 选择保存路径
-        var file = await storageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        ExportSettingsSnapshot defaultSettings;
+        string sourcePath;
+        try
         {
-            Title = "导出水印图片",
-            DefaultExtension = ".jpg",
-            FileTypeChoices = [new FilePickerFileType("JPEG 图片") { Patterns = ["*.jpg", "*.jpeg"] }],
-            SuggestedFileName = System.IO.Path.GetFileNameWithoutExtension(previewPath) + "_水印",
-        });
+            // 来源与默认设置以打开保存对话框时为准，后台执行期间不再读取可变的当前选择。
+            sourcePath = Path.GetFullPath(previewPath);
+            var systemSettings = SystemSettingsService.Current;
+            defaultSettings = ExportSettingsSnapshot.FromSystemSettings(
+                systemSettings.DefaultOutputFormatIndex,
+                systemSettings.JpegQuality,
+                WatermarkDesignViewModel.WatermarkSettingsViewModel.Settings.ToImageGenerateOption());
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"导出失败: {ex.Message}");
+            return;
+        }
 
+        var file = await storageProvider.SaveFilePickerAsync(
+            CreateSingleSaveOptions(sourcePath, defaultSettings));
         if (file == null)
             return;
 
-        var outputPath = file.Path.LocalPath;
-        var options = WatermarkDesignViewModel.WatermarkSettingsViewModel.Settings.ToImageGenerateOption();
-
         try
         {
-            await Task.Run(() => ExportSingleImageAsync(previewPath, outputPath, options, CancellationToken.None, isDirectPath: true));
-            ToastService.ShowSuccess("导出完成");
+            var request = CreateSingleExportRequest(sourcePath, file.Path.LocalPath, defaultSettings);
+            ExportItemResult result = await ExportSingleRequestAsync(request);
+            switch (result.Status)
+            {
+                case ExportItemStatus.Succeeded:
+                    ToastService.ShowSuccess("导出完成");
+                    break;
+                case ExportItemStatus.Cancelled:
+                    ToastService.ShowWarning("导出已取消");
+                    break;
+                default:
+                    ToastService.ShowError($"导出失败: {result.Error ?? "未知错误"}");
+                    break;
+            }
         }
         catch (Exception ex)
         {
@@ -283,68 +326,55 @@ public partial class MainWindowViewModel(
         }
     }
 
-    /// <summary>
-    /// 导出一张图片到指定目录（自动命名）或指定路径。
-    /// 调用方应确保在后台线程执行。
-    /// </summary>
-    private static async Task ExportSingleImageAsync(
+    internal Task<ExportItemResult> ExportSingleRequestAsync(
+        ExportItemRequest request,
+        CancellationToken cancellationToken = default)
+        => serviceProvider.GetRequiredService<IImageExportService>()
+            .ExportOneAsync(request, cancellationToken);
+
+    internal static FilePickerSaveOptions CreateSingleSaveOptions(
         string sourcePath,
-        string outputDirOrPath,
-        ImgLib.ImageGenerateOption options,
-        CancellationToken ct,
-        bool isDirectPath = false)
+        ExportSettingsSnapshot defaultSettings)
     {
-        ct.ThrowIfCancellationRequested();
+        ArgumentNullException.ThrowIfNull(defaultSettings);
+        var jpegType = new FilePickerFileType("JPEG 图片") { Patterns = ["*.jpg", "*.jpeg"] };
+        var pngType = new FilePickerFileType("PNG 图片") { Patterns = ["*.png"] };
+        FilePickerFileType[] fileTypeChoices = defaultSettings.Format == ExportFormat.Png
+            ? [pngType, jpegType]
+            : [jpegType, pngType];
 
-        var imageFile = ImageFile.GetImageFile(sourcePath);
-
-        // 确保 EXIF 元数据已加载
-        if (imageFile.Exif != null)
+        return new FilePickerSaveOptions
         {
-            await imageFile.Exif.EnsureMetadataLoadedAsync();
-        }
+            Title = "导出水印图片",
+            DefaultExtension = defaultSettings.Extension,
+            FileTypeChoices = fileTypeChoices,
+            SuggestedFileName = Path.GetFileNameWithoutExtension(sourcePath) + "_水印",
+        };
+    }
 
-        ct.ThrowIfCancellationRequested();
+    /// <summary>
+    /// OQ-08 默认决策：用户显式 JPEG/PNG 扩展名优先；无有效扩展名时才采用系统默认并修正后缀。
+    /// </summary>
+    internal static ExportItemRequest CreateSingleExportRequest(
+        string sourcePath,
+        string selectedOutputPath,
+        ExportSettingsSnapshot defaultSettings)
+    {
+        ArgumentNullException.ThrowIfNull(defaultSettings);
+        string outputPath = Path.GetFullPath(selectedOutputPath);
 
-        var exifInfo = imageFile.Exif is NikonExifInfo nef
-            ? nef
-            : imageFile.Exif;
-
-        string outputPath;
-        if (isDirectPath)
+        ExportSettingsSnapshot effectiveSettings;
+        if (ExportFormatRules.TryGetExplicitFormat(outputPath, out ExportFormat explicitFormat))
         {
-            outputPath = outputDirOrPath;
+            effectiveSettings = defaultSettings.WithFormat(explicitFormat);
         }
         else
         {
-            var fileName = System.IO.Path.GetFileNameWithoutExtension(sourcePath);
-            outputPath = System.IO.Path.Combine(outputDirOrPath, $"{fileName}_水印.jpg");
+            effectiveSettings = defaultSettings;
+            outputPath = Path.ChangeExtension(outputPath, defaultSettings.Extension);
         }
 
-        using var inputStream = imageFile.GetSourceStream();
-        using var original = SKBitmap.Decode(inputStream);
-        if (original == null)
-        {
-            ToastService.ShowError("无法解码图片");
-            return;
-        }
-
-        int w = original.Width;
-        int h = original.Height;
-
-        // 导出时直接使用原图作为工作图（无预览降采样）
-        using var surface = SKSurface.Create(new SKImageInfo(w, h));
-        var canvas = surface.Canvas;
-
-        var ctx = new WatermarkRenderContext(canvas, original, original, w, h, options.Scale, exifInfo);
-        var pipeline = WatermarkPipelineRunner.FromOptions(options);
-        pipeline.Execute(ctx);
-
-        using var image = surface.Snapshot();
-        using var data = image.Encode(SKEncodedImageFormat.Jpeg, 100);
-
-        using var outputStream = System.IO.File.Create(outputPath);
-        data.SaveTo(outputStream);
+        return ExportItemRequest.CreateSingle(sourcePath, outputPath, effectiveSettings);
     }
 
     [RelayCommand]
@@ -360,11 +390,30 @@ public partial class MainWindowViewModel(
 
         var window = new SettingsWindow { DataContext = settingsVm };
         await window.ShowDialog(ParentWindow);
-        ;
-        SystemSettingsService.Save(settingsVm.Capture());
 
-        // 同步到运行时 WatermarkSettings（用户可能在对话框中修改了预览设置）
-        //settingsVm.SyncToWatermarkSettings();
+        SaveSettings(settingsVm);
+    }
+
+    /// <summary>
+    /// 保存设置并在失败时明确通知用户。实现要点：
+    /// 捕获保存异常、记录诊断、Toast 失败提示，且绝不把持久化失败宣称为成功；
+    /// 失败时保持对话框使用的 <see cref="SettingsWindowViewModel"/> 不变，用户刚输入的值得以保留以便重试。
+    /// </summary>
+    internal void SaveSettings(SettingsWindowViewModel settingsVm)
+    {
+        ArgumentNullException.ThrowIfNull(settingsVm);
+
+        try
+        {
+            SystemSettingsService.Save(settingsVm.Capture());
+            ToastService.ShowSuccess("设置已保存");
+        }
+        catch (System.Exception ex)
+        {
+            // 不重新加载设置窗口，保留用户输入；仅向用户和日志呈现可诊断失败。
+            Debug.WriteLine($"[MainWindowViewModel] 保存系统设置失败：{ex.Message}");
+            ToastService.ShowError($"保存设置失败：{ex.Message}");
+        }
     }
 
     [RelayCommand]

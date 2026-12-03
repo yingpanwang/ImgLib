@@ -27,6 +27,8 @@ public class WatermarkPipelineRunner
             .Where(c => c.Enabled)
             .OrderBy(c => c.Order))
         {
+            // Save/Restore 等轻量命令之间也提供安全边界；不可中断的原生调用返回后由下一边界响应取消。
+            ctx.CancellationToken.ThrowIfCancellationRequested();
             cmd.Accept(visitor, ctx);
         }
     }
@@ -64,7 +66,10 @@ public class WatermarkPipelineRunner
 
     /// <summary>添加模糊背景</summary>
     public WatermarkPipelineRunner AddBlurBackground(float sigma = 25f)
-        => AddCommand(new BlurBackgroundCommand(sigma));
+    {
+        WatermarkRenderValidation.ValidateBlurSigma(sigma);
+        return AddCommand(new BlurBackgroundCommand(sigma));
+    }
 
     /// <summary>添加中央图片圆角阴影</summary>
     public WatermarkPipelineRunner AddImageShadow(
@@ -120,11 +125,12 @@ public class WatermarkPipelineRunner
     /// <summary>从 ImageGenerateOption 创建默认管线</summary>
     public static WatermarkPipelineRunner FromOptions(ImageGenerateOption options)
     {
+        // 调用方可在构建管线后再解码和分配全分辨率表面，非法参数因此不会触发昂贵分配。
+        WatermarkRenderValidation.ValidateOptions(options);
         var pipeline = new WatermarkPipelineRunner();
 
-        // 1. 模糊背景
-        if (options.BlurSigma > 0)
-            pipeline.AddBlurBackground(options.BlurSigma);
+        // 1. 背景：零值也必须保留命令，由访问者选择清晰直绘而非透明空背景。
+        pipeline.AddBlurBackground(options.BlurSigma);
 
         // 2. 中央图阴影
         pipeline.AddImageShadow(

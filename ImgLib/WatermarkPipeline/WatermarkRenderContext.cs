@@ -43,6 +43,11 @@ public class WatermarkRenderContext
     /// <summary>EXIF 信息（用于模板变量替换）</summary>
     public ExifInfo? Exif { get; }
 
+    /// <summary>
+    /// 本次渲染的局部取消令牌；仅由核心和桌面程序的内部渲染编排设置，不改变既有公共构造签名。
+    /// </summary>
+    internal CancellationToken CancellationToken { get; init; }
+
     // ─── 文本水印布局缓存（由 TextWatermarkHandler 计算并存储）───
 
     /// <summary>所有文本水印块的布局信息列表（按绘制顺序）</summary>

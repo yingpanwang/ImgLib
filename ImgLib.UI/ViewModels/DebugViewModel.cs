@@ -53,6 +53,7 @@ public partial class DebugViewModel : ViewModelBase
                 foreach (var file in Directory.EnumerateFiles(dir))
                     File.Delete(file);
             }
+            ThumbnailCacheService.MaintainCapacity();
             OnPropertyChanged(nameof(ThumbnailCacheSize));
             ToastService.ShowSuccess("缩略图缓存已清空");
         }

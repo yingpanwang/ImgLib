@@ -1,11 +1,11 @@
 namespace ImgLib.UI.ViewModels;
 
-public partial class ImgListItemViewModel(ImageFile sourceFile) : ViewModelBase, IDisposable
+public partial class ImgListItemViewModel : ViewModelBase, IDisposable
 {
-    public ImageFile SourceFile { get; init; } = sourceFile;
+    public ImageFile SourceFile { get; init; }
 
     [ObservableProperty]
-    public partial string? FilePath { get; private set; } = sourceFile.Path;
+    public partial string? FilePath { get; private set; }
 
     public string? FileName => FilePath is not null ? System.IO.Path.GetFileName(FilePath) : null;
 
@@ -31,103 +31,95 @@ public partial class ImgListItemViewModel(ImageFile sourceFile) : ViewModelBase,
         }
     }
 
-    public Task<Bitmap?> ImageSource => LoadImageAsync();
+    /// <summary>
+    /// 每实例唯一缩略图任务。Lazy 保证绑定重复读取、容器回收后的重新布局都复用同一个 Task，
+    /// 避免同一项被反复解码；公共属性类型仍保持 <see cref="Task{Bitmap}"/>。
+    /// </summary>
+    private readonly Lazy<Task<Bitmap?>> _imageSourceTask;
 
-    private async Task<Bitmap?> LoadImageAsync()
+    /// <summary>实际执行解码的委托；默认走磁盘/缓存，测试可注入可控完成时机。</summary>
+    private Func<CancellationToken, Task<Bitmap?>>? _thumbnailLoader;
+
+    /// <summary>取消尚未完成的加载；同时作为 Dispose 的取消来源。</summary>
+    private readonly CancellationTokenSource _loadCancellation = new();
+
+    /// <summary>0=存活，1=已释放；跨线程读写使用 Interlocked/Volatile。</summary>
+    private int _disposed;
+
+    /// <summary>Dispose 实际执行次数（幂等保护下恒为 0 或 1）；仅供测试断言资源恰好释放一次。</summary>
+    private int _disposeCount;
+
+    /// <summary>测试可观察的释放次数；不改变公共释放契约。</summary>
+    internal int DisposeCount => Volatile.Read(ref _disposeCount);
+
+    public ImgListItemViewModel(ImageFile sourceFile)
+    {
+        SourceFile = sourceFile;
+        FilePath = sourceFile.Path;
+        // 延迟创建任务：只有真正被绑定读取时才启动加载
+        _imageSourceTask = new Lazy<Task<Bitmap?>>(
+            () => LoadImageWithLifetimeAsync(ResolveLoader(), _loadCancellation.Token),
+            LazyThreadSafetyMode.ExecutionAndPublication);
+    }
+
+    /// <summary>
+    /// 测试专用：注入可控的缩略图加载委托，用于验证释放与晚完成竞争；生产调用方仍使用单参数构造函数。
+    /// </summary>
+    internal ImgListItemViewModel(ImageFile sourceFile, Func<CancellationToken, Task<Bitmap?>> thumbnailLoader)
+        : this(sourceFile)
+    {
+        _thumbnailLoader = thumbnailLoader ?? throw new ArgumentNullException(nameof(thumbnailLoader));
+    }
+
+    /// <summary>
+    /// 缩略图绑定入口。重复读取返回同一个 Lazy 任务实例，不触发重复解码。
+    /// </summary>
+    public Task<Bitmap?> ImageSource => _imageSourceTask.Value;
+
+    private Func<CancellationToken, Task<Bitmap?>> ResolveLoader()
+        => _thumbnailLoader ?? LoadImageFromDiskAsync;
+
+    /// <summary>
+    /// 生产缩略图加载入口：构造主列表用途请求并交由共享加载器统一解码/回退/缓存。
+    /// 尺寸与导出对话框不同，但用途进入缓存身份，互不覆盖。
+    /// </summary>
+    private Task<Bitmap?> LoadImageFromDiskAsync(CancellationToken cancellationToken)
+    {
+        if (FilePath is null)
+            return Task.FromResult<Bitmap?>(null);
+
+        var request = ThumbnailRequest.Create(FilePath, ThumbnailPurposes.List, 200, 120);
+        return ThumbnailLoader.LoadAsync(request, cancellationToken);
+    }
+
+    /// <summary>
+    /// 统一处理加载的生命周期：在任务结束边界检查释放标志，晚完成任务自行释放其位图。
+    /// </summary>
+    private async Task<Bitmap?> LoadImageWithLifetimeAsync(
+        Func<CancellationToken, Task<Bitmap?>> loader,
+        CancellationToken cancellationToken)
     {
         try
         {
-            return await Task.Run(LoadImage);
+            var bitmap = await loader(cancellationToken).ConfigureAwait(false);
+
+            // 结束边界：Dispose 之后才完成的加载不得把位图交给界面，需自行释放结果
+            if (Volatile.Read(ref _disposed) != 0)
+            {
+                bitmap?.Dispose();
+                return null;
+            }
+
+            return bitmap;
+        }
+        catch (OperationCanceledException)
+        {
+            return null;
         }
         catch (Exception)
         {
-            return default;
-        }
-    }
-
-    private Bitmap? LoadImage()
-    {
-        if (FilePath is null || !File.Exists(FilePath))
+            // 观察异常并降级为空缩略图，避免未观察任务异常；不重新插入已删除项
             return null;
-        try
-        {
-            return LoadThumbnail(FilePath, 200, 120);
-        }
-        catch
-        {
-            return null;
-        }
-
-        /// <summary>
-        /// 使用 SkiaSharp 加载缩略图，优先从磁盘缓存读取，
-        /// 未命中时用 SKCodec 流式解码到目标尺寸并写入缓存。
-        /// </summary>
-        static Bitmap LoadThumbnail(string path, int maxWidth, int maxHeight)
-        {
-            // 1. 检查磁盘缓存
-            var lastWrite = File.GetLastWriteTimeUtc(path);
-            var cachedFilePath = ThumbnailCacheService.TryGet(path, lastWrite);
-            if (cachedFilePath is not null)
-                return new Bitmap(cachedFilePath);
-
-            // 2. 流式解码到目标尺寸
-            using var fs = File.OpenRead(path);
-            using var codec = SKCodec.Create(fs);
-
-            if (codec is null)
-                throw new InvalidDataException("无法解码图像：" + path);
-
-            int srcW = codec.Info.Width;
-            int srcH = codec.Info.Height;
-
-            float scaleW = maxWidth > 0 ? (float)maxWidth / srcW : 1f;
-            float scaleH = maxHeight > 0 ? (float)maxHeight / srcH : 1f;
-            float scale = Math.Min(scaleW, scaleH);
-            if (scale > 1f) scale = 1f;
-
-            int dstW = Math.Max(1, (int)(srcW * scale));
-            int dstH = Math.Max(1, (int)(srcH * scale));
-
-            var scaledInfo = new SKImageInfo(dstW, dstH);
-
-            // 尝试直接解码到目标尺寸（部分 codec 不支持则回退全图）
-            using var decoded = SKBitmap.Decode(codec, scaledInfo)
-                ?? DecodeFullThenResize(path, ref scaledInfo);
-
-            if (decoded is null)
-                throw new InvalidDataException("无法缩放图像：" + path);
-
-            // 3. 编码 PNG → 存缓存 → 返回 Bitmap
-            using var skImage = SKImage.FromBitmap(decoded);
-            using var pngData = skImage.Encode(SKEncodedImageFormat.Png, 90);
-
-            using var memStream = new MemoryStream();
-            pngData.SaveTo(memStream);
-            memStream.Seek(0, SeekOrigin.Begin);
-
-            // 异步写入缓存（不阻塞返回）
-            var pngBytes = memStream.ToArray();
-            _ = Task.Run(() => ThumbnailCacheService.Save(path, lastWrite, pngBytes));
-
-            return new Bitmap(new MemoryStream(pngBytes));
-        }
-
-        /// <summary>
-        /// 回退方案：全图解码后缩放（用于 SKCodec 不支持缩放的格式）
-        /// </summary>
-        static SKBitmap DecodeFullThenResize(string path, ref SKImageInfo targetInfo)
-        {
-            using var fs = File.OpenRead(path);
-            using var full = SKBitmap.Decode(fs);
-            if (full is null)
-                throw new InvalidDataException("无法解码图像：" + path);
-
-            int w = targetInfo.Width > 0 ? targetInfo.Width : full.Width;
-            int h = targetInfo.Height > 0 ? targetInfo.Height : full.Height;
-
-            return full.Resize(
-                new SKImageInfo(w, h),
-                new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
         }
     }
 
@@ -172,8 +164,33 @@ public partial class ImgListItemViewModel(ImageFile sourceFile) : ViewModelBase,
         }
     }
 
+    /// <summary>
+    /// 释放本项拥有的缩略图资源并取消尚未完成的加载。
+    /// 已完成的位图在此处释放；晚完成的任务会在结束边界看到释放标志并自行释放结果。
+    /// </summary>
     public void Dispose()
     {
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+            return;
+
+        // 仅首次释放时计数，确保上层删除流程对同一目标多次 Dispose 也只释放一次资源
+        Interlocked.Increment(ref _disposeCount);
+
+        // 取消尚未开始的加载；已运行的同步解码无法中断，依赖结束边界释放
+        _loadCancellation.Cancel();
+
+        if (_imageSourceTask.IsValueCreated)
+        {
+            var task = _imageSourceTask.Value;
+            if (task.IsCompletedSuccessfully)
+            {
+                // 已完成任务：此处是该位图的唯一所有者，直接释放
+                task.Result?.Dispose();
+            }
+            // 未完成任务：结束边界检查 _disposed 后自行释放结果
+        }
+
+        _loadCancellation.Dispose();
         Debug.WriteLine($"{FileName} disposed !");
     }
 }

@@ -83,15 +83,20 @@
             </DockPanel>
         </Border>
 
-        <!-- ═══ 缩略图网格 ═══ -->
+        <!-- ═══ 缩略图网格（虚拟化） ═══
+             ItemsRepeater + UniformGridLayout 只实例化可视区域附近的卡片，容器回收复用；
+             选择状态仅保存在 ViewModel 的 IsSelected，容器回收/重新布局不会丢失选中态。 -->
         <ScrollViewer Grid.Row="1" Padding="12">
-            <ItemsControl ItemsSource="{Binding Items}">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel Orientation="Horizontal" />
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
+            <ItemsRepeater ItemsSource="{Binding Items}">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout
+                        MinItemWidth="158"
+                        MinItemHeight="148"
+                        MinRowSpacing="8"
+                        MinColumnSpacing="8"
+                        ItemsStretch="None" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
                     <DataTemplate DataType="vm:ExportDialogItemViewModel">
                         <ToggleButton
                             IsChecked="{Binding IsSelected, Mode=TwoWay}"
@@ -143,8 +148,8 @@
                             </Grid>
                         </ToggleButton>
                     </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
         </ScrollViewer>
 
         <!-- ═══ 底部操作栏 ═══ -->

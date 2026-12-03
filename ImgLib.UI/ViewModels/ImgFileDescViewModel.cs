@@ -1,4 +1,4 @@
-﻿namespace ImgLib.UI.ViewModels;
+namespace ImgLib.UI.ViewModels;
 
 public sealed partial class ImgFileDescViewModel : ViewModelBase
 {
@@ -33,10 +33,22 @@ public sealed partial class ImgFileDescViewModel : ViewModelBase
     public string? DimensionDisplay => PixelWidth > 0 && PixelHeight > 0
         ? $"{PixelWidth} × {PixelHeight} px"
         : null;
-    public string? MegapixelDisplay => PixelWidth > 0 && PixelHeight > 0
-        ? $"{PixelWidth * PixelHeight / 1_000_000.0:F1} MP"
-        : null;
+    public string? MegapixelDisplay
+    {
+        get
+        {
+            if (PixelWidth <= 0 || PixelHeight <= 0)
+                return null;
 
+            // 先提升为 64 位再相乘，避免合法高分辨率图片在格式化前发生 Int32 回绕。
+            long pixelCount = (long)PixelWidth * PixelHeight;
+            return $"{(double)pixelCount / 1_000_000d:F1} MP";
+        }
+    }
+
+    /// <summary>
+    /// 旧绑定兼容属性；信息面板不再为其完整解码图片，更新时只释放旧值并置空。
+    /// </summary>
     public Bitmap? ImageFileSource { get; set; }
 
     public ImgFileDescViewModel(string? filePath = null)
@@ -46,43 +58,37 @@ public sealed partial class ImgFileDescViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// 从文件路径加载并更新所有图片信息
+    /// 仅读取文件系统信息和编码器头部；任何失败都不得把上一张图片的状态留作当前结果。
     /// </summary>
     public void UpdateFromFile(string filePath)
     {
-        FilePath = filePath;
-
-        // 文件系统信息
-        if (System.IO.File.Exists(filePath))
+        Clear();
+        try
         {
+            if (!System.IO.File.Exists(filePath))
+                return;
+
             var fileInfo = new System.IO.FileInfo(filePath);
+            using var stream = System.IO.File.OpenRead(filePath);
+            using var codec = SKCodec.Create(stream);
+            if (codec is null)
+                return;
+
+            FilePath = filePath;
             FileSize = FormatFileSize(fileInfo.Length);
             FileCreationTime = fileInfo.CreationTime.ToString("yyyy-MM-dd HH:mm:ss");
             FileModifiedTime = fileInfo.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss");
-        }
-
-        // 使用 SkiaSharp 读取图片像素尺寸（仅解码头部，不加载完整图像）
-        try
-        {
-            using var stream = System.IO.File.OpenRead(filePath);
-            using var codec = SKCodec.Create(stream);
-            if (codec != null)
-            {
-                PixelWidth = codec.Info.Width;
-                PixelHeight = codec.Info.Height;
-            }
+            PixelWidth = codec.Info.Width;
+            PixelHeight = codec.Info.Height;
         }
         catch
         {
-            PixelWidth = 0;
-            PixelHeight = 0;
+            Clear();
         }
-
-        ImageFileSource = LoadImage();
     }
 
     /// <summary>
-    /// 清除所有信息
+    /// 清除所有信息，并释放旧版本可能遗留在兼容属性中的位图。
     /// </summary>
     public void Clear()
     {
@@ -94,20 +100,6 @@ public sealed partial class ImgFileDescViewModel : ViewModelBase
         FileSize = null;
         ImageFileSource?.Dispose();
         ImageFileSource = null;
-    }
-
-    private Bitmap? LoadImage()
-    {
-        if (FilePath is null || !System.IO.File.Exists(FilePath))
-            return null;
-        try
-        {
-            return new Bitmap(FilePath);
-        }
-        catch
-        {
-            return null;
-        }
     }
 
     private static string FormatFileSize(long bytes)

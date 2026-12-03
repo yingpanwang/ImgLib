@@ -1,12 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <!-- TargetFramework / Nullable / LangVersion 由仓库根 Directory.Build.props 统一提供，可在此覆盖。 -->
     <RuntimeIdentifiers>win-x64;osx-arm64</RuntimeIdentifiers>
-    <Nullable>enable</Nullable>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <LangVersion>preview</LangVersion>
     <!-- <PublishSingleFile>true</PublishSingleFile>  -->
     <!-- Aot相关 -->
     <!-- <PublishTrimmed>true</PublishTrimmed>  -->
@@ -18,6 +16,8 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="11.3.0" />
+    <!-- ItemsRepeater 官方包最新 11.x 为 11.1.5，兼容本项目 Avalonia 11.3.0；12.x 会强制升级 Avalonia 主版本，故不使用。 -->
+    <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="11.1.5" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.0" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.0" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.0" />
@@ -41,11 +41,23 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- 仅测试宿主可访问内部生命周期接口，两个既有发布 RID 和发布参数保持不变。 -->
+    <InternalsVisibleTo Include="ImgLib.Tests" />
+    <InternalsVisibleTo Include="ImgLib.UI.Tests" />
+    <!-- AOT Smoke 宿主验证导出服务与系统设置存储的真实 AOT 行为；不属于产品包。 -->
+    <InternalsVisibleTo Include="ImgLib.AotSmoke" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Folder Include="Models\" />
   </ItemGroup>
 
   <ItemGroup>
     <Content Include="ExifFieldMappings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- 设计时占位资源随项目复制到输出，避免设计器依赖开发者本机绝对路径。 -->
+    <Content Include="DesignAssets\design-placeholder.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
