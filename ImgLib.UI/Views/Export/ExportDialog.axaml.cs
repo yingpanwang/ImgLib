@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using ImgLib.UI.Services.Acrylic;
 using ImgLib.UI.ViewModels;
 
 namespace ImgLib.UI.Views;
@@ -8,7 +9,9 @@ public partial class ExportDialog : Window
 {
     public ExportDialog()
     {
+        AcrylicWindowAttachment.ConfigurePlatformDecorations(this);
         InitializeComponent();
+        AcrylicWindowAttachment.Attach(this);
         // Closed 与调用方 finally 共用同一幂等 Dispose，避免任一入口遗漏或重复释放。
         Closed += OnClosed;
     }

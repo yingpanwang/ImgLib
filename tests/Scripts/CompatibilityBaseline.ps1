@@ -11,10 +11,15 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($PSVersionTable.PSEdition -ne 'Core') {
-    throw '请使用 pwsh 运行本脚本；Windows PowerShell 5.x 无法加载 .NET 8 程序集。'
+    throw '请使用 pwsh 运行本脚本；Windows PowerShell 5.x 无法加载本项目程序集。'
 }
 
 $repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+
+# 复用脚本层 TFM 动态解析器：程序集搜索目录随“项目有效目标框架”变化，禁止硬编码具体版本。
+. (Join-Path (Join-Path $repositoryRoot 'scripts') '_common.ps1')
+$targetFramework = Get-TargetFramework -ProjectPath (Join-Path (Join-Path $repositoryRoot 'ImgLib.UI') 'ImgLib.UI.csproj') -RepositoryRoot $repositoryRoot
+
 $apiDirectory = Join-Path $repositoryRoot 'tests\Baselines\PublicApi'
 $xamlBaselinePath = Join-Path $repositoryRoot 'tests\Baselines\Xaml\compiled-bindings.txt'
 $utf8WithoutBom = [System.Text.UTF8Encoding]::new($false)
@@ -343,8 +348,8 @@ function Write-OrVerifyBaseline {
 }
 
 $searchDirectories = @(
-    [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot "ImgLib\bin\$Configuration\net8.0")),
-    [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot "ImgLib.UI\bin\$Configuration\net8.0"))
+    [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot "ImgLib\bin\$Configuration\$targetFramework")),
+    [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot "ImgLib.UI\bin\$Configuration\$targetFramework"))
 )
 
 foreach ($directory in $searchDirectories) {

@@ -23,15 +23,26 @@
                 <ControlTemplate>
                     <Border Background="Transparent">
                         <StackPanel Classes="empty-state">
-                            <Path
-                                Classes="empty-state-icon"
-                                Data="{DynamicResource IconFolderOpen}" />
+                            <!-- 柔和圆形图标底座：强调色低透明度衬托，替代裸图标，提升空状态质感 -->
+                            <Border Width="72"
+                                    Height="72"
+                                    CornerRadius="36"
+                                    Background="{DynamicResource SurfaceSelectedBrush}"
+                                    HorizontalAlignment="Center">
+                                <Path
+                                    Classes="empty-state-icon"
+                                    Data="{DynamicResource IconFolderOpen}"
+                                    Width="28"
+                                    Height="28"
+                                    Stretch="Uniform"
+                                    Fill="{DynamicResource AccentBrush}" />
+                            </Border>
                             <TextBlock
                                 Classes="empty-state-title"
                                 Text="暂无图片" />
                             <TextBlock
                                 Classes="empty-state-caption"
-                                Text="通过菜单打开图片目录" />
+                                Text="使用顶部的“打开目录”导入照片" />
                         </StackPanel>
                     </Border>
                 </ControlTemplate>
@@ -39,10 +50,10 @@
         </Style>
     </UserControl.Styles>
 
-    <DockPanel Margin="0,8,0,0">
+    <DockPanel>
         <!-- ═══ Header ═══ -->
         <Border DockPanel.Dock="Top"
-                Padding="12,6,12,10">
+                Padding="16,12,16,12">
             <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
                 <TextBlock Grid.Row="0" Grid.Column="0"
                            Classes="title3"
@@ -55,7 +66,8 @@
                     <ComboBox ItemsSource="{Binding SortModes}"
                               BorderBrush="Transparent"
                               SelectedItem="{Binding CurrentSortMode, Mode=TwoWay}"
-                              MinWidth="80" />
+                              MinWidth="80"
+                              IsVisible="{Binding HasItems}" />
                     <!-- 升降序切换：28×28 命中区 + 语义令牌边框 + 可访问名称（spec §5.11.5 / §7.3） -->
                     <Button Width="28" Height="28"
                             MinWidth="28" MinHeight="28"
@@ -66,7 +78,8 @@
                             CornerRadius="{DynamicResource RadiusControl}"
                             Cursor="Hand"
                             AutomationProperties.Name="切换排序方向"
-                            Command="{Binding ToggleSortDirectionCommand}">
+                            Command="{Binding ToggleSortDirectionCommand}"
+                            IsVisible="{Binding HasItems}">
                         <TextBlock Text="{Binding SortDirectionArrow}"
                                    Classes="body"
                                    HorizontalAlignment="Center"

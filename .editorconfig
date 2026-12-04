@@ -30,3 +30,10 @@ indent_size = 2
 [*.ps1]
 indent_style = space
 indent_size = 4
+
+# xUnit v3 引入分析器 xUnit1051（建议用 TestContext.Current.CancellationToken 替换显式 token）。
+# 本仓库测试刻意使用 CancellationToken.None / 自定义 token 验证取消语义（如“无批次取消 token 时
+# 应判失败而非取消”“已开始项取消与计数守恒”等），自动替换会改变测试意图。故仅在测试目录内抑制该
+# 风格规则，避免 `dotnet format --verify-no-changes` 误判；不涉及编译绑定、裁剪或功能门禁。
+[tests/**/*.cs]
+dotnet_diagnostic.xUnit1051.severity = none

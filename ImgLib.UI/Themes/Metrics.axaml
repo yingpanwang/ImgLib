@@ -22,16 +22,16 @@
     <Thickness x:Key="Space32">32</Thickness>
     <Thickness x:Key="Space40">40</Thickness>
 
-    <!-- ───────── 圆角：同类一致、嵌套同心（控件 6 / 卡片 8 / 面板与浮层 12）───────── -->
-    <CornerRadius x:Key="RadiusControl">6</CornerRadius>
-    <CornerRadius x:Key="RadiusCard">8</CornerRadius>
-    <CornerRadius x:Key="RadiusPanel">12</CornerRadius>
-    <CornerRadius x:Key="RadiusOverlay">12</CornerRadius>
+    <!-- ───────── 圆角：现代圆角体系（控件 8 / 卡片 12 / 面板 16 / 浮层 18）───────── -->
+    <CornerRadius x:Key="RadiusControl">8</CornerRadius>
+    <CornerRadius x:Key="RadiusCard">12</CornerRadius>
+    <CornerRadius x:Key="RadiusPanel">16</CornerRadius>
+    <CornerRadius x:Key="RadiusOverlay">18</CornerRadius>
 
-    <!-- ───────── 阴影：仅用于需浮起的元素（卡片/浮层/对话框），深色下更克制 ───────── -->
-    <BoxShadows x:Key="ShadowRaised">0 2 4 0 #14000000</BoxShadows>
-    <BoxShadows x:Key="ShadowOverlay">0 6 16 0 #1F000000</BoxShadows>
-    <BoxShadows x:Key="ShadowModal">0 12 32 0 #29000000</BoxShadows>
+    <!-- ───────── 阴影：更柔和、层次更清晰（卡片/浮层/模态）───────── -->
+    <BoxShadows x:Key="ShadowRaised">0 2 8 0 #12000000</BoxShadows>
+    <BoxShadows x:Key="ShadowOverlay">0 8 24 0 #1C000000</BoxShadows>
+    <BoxShadows x:Key="ShadowModal">0 16 48 0 #26000000</BoxShadows>
 
     <!-- ───────── 材质：仅用于功能浮层（工具栏/通知/浮层），禁止内容展示层 ─────────
          MaterialFunctional / MaterialOverlay 为半透明底色（模糊由使用处效果实现）。

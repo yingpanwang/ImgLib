@@ -67,14 +67,14 @@
 
     <!-- 次要正文 -->
     <Style Selector="TextBlock.callout">
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="LineHeight" Value="15" />
     </Style>
 
     <!-- 导航标签/次说明（导航 ≥11pt） -->
     <Style Selector="TextBlock.subheadline">
-        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="LineHeight" Value="14" />
     </Style>
@@ -84,6 +84,7 @@
         <Setter Property="FontSize" Value="10" />
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="LineHeight" Value="13" />
+        <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
     <!-- 极小标注 -->

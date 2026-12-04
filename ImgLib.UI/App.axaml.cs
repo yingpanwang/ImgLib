@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using ImgLib.UI.Services;
 using ImgLib.UI.Services.Accessibility;
+using ImgLib.UI.Services.Acrylic;
 using ImgLib.UI.Services.Export;
 using ImgLib.UI.ViewModels;
 using ImgLib.UI.ViewModels.Design;
@@ -18,6 +19,13 @@ namespace ImgLib.UI
 
         /// <summary>可访问性偏好服务（内部类型）；保留引用以在主题切换时重新下发降级资源。</summary>
         private PlatformAccessibilityPreferences? _accessibilityPreferences;
+
+        /// <summary>主窗口亚克力协商服务；保留引用以便窗口关闭/应用退出时解除订阅。</summary>
+        private IWindowAcrylicService? _windowAcrylicService;
+
+        /// <summary>供各 Window 代码后置统一获取亚克力协商服务（含后续创建的对话框窗口）。</summary>
+        internal static IWindowAcrylicService? GetWindowAcrylicService()
+            => (Application.Current as App)?._serviceProvider?.GetService(typeof(IWindowAcrylicService)) as IWindowAcrylicService;
 
         public override void Initialize()
         {
@@ -36,6 +44,16 @@ namespace ImgLib.UI
 
                 var provider = ConfigureServices(desktop);
                 _serviceProvider = provider;
+
+                // 窗口级亚克力：主窗口创建后立即接线并启用。
+                // 说明：此前 WindowAcrylicService 仅注册未 Attach，导致窗口始终保持不透明背景，
+                // 功能层的 BackdropEffect 只能模糊实色背景，视觉上等同于“没有亚克力”。
+                // 这里显式启用窗口级协商：Windows 11 优先 AcrylicBlur，确保出现真实背景模糊；
+                // 不支持或用户开启 Reduce Transparency/High Contrast 时由状态机回退为不透明。
+                _windowAcrylicService = provider.GetRequiredService<IWindowAcrylicService>();
+                _windowAcrylicService.Attach(desktop.MainWindow);
+                _windowAcrylicService.Enabled = true;
+
                 var mvm = provider.GetRequiredService<MainWindowViewModel>();
                 mvm.ParentWindow = desktop.MainWindow;
                 mvm.InitializeNavigation();
@@ -108,15 +126,35 @@ namespace ImgLib.UI
             // Toast 单例需在界面线程清空集合并释放计时器；Dispose 内部会切回 UI 线程。
             if (provider.GetService(typeof(ToastViewModel)) is ToastViewModel toast)
                 toast.Dispose();
+
+            // 窗口级亚克力服务解除对主窗口属性的订阅。
+            _windowAcrylicService?.Dispose();
+            _windowAcrylicService = null;
         }
 
-        private static IServiceProvider ConfigureServices(IClassicDesktopStyleApplicationLifetime desktop)
+        private IServiceProvider ConfigureServices(IClassicDesktopStyleApplicationLifetime desktop)
         {
             var services = new ServiceCollection();
 
             // 注册 IStorageProvider（从主窗口的 TopLevel 获取）
             var topLevel = TopLevel.GetTopLevel(desktop.MainWindow);
             services.AddSingleton(topLevel!.StorageProvider);
+
+            // ── 亚克力服务（B3）：默认通过 BackdropEffectAdapter 真实设置 BlurEffect；
+            //    窗口级服务默认关闭（Enabled=false），本批不接入 MainWindow（B4 再接线）。
+            //    可访问性偏好实例沿用启动期创建的同一对象，保证降级信号与窗口级协商同源。
+            if (_accessibilityPreferences is not null)
+            {
+                services.AddSingleton<IAccessibilityPreferences>(_accessibilityPreferences);
+            }
+
+            services.AddSingleton<IAcrylicBackdrop, BackdropEffectAdapter>();
+            services.AddSingleton<IAcrylicStateResolver, AcrylicStateResolver>();
+            services.AddSingleton<AcrylicSurfaceBudget>();
+            services.AddSingleton<IWindowAcrylicService>(sp => new WindowAcrylicService(
+                sp.GetRequiredService<IAcrylicStateResolver>(),
+                _accessibilityPreferences));
+
 
             // ── 单例 ViewModels ──
             services.AddSingleton<MainWindowViewModel>();

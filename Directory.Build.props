@@ -6,7 +6,7 @@
     （例如 PublishAot、TrimMode、JsonSerializerIsReflectionEnabledByDefault）。
   -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>preview</LangVersion>
   </PropertyGroup>

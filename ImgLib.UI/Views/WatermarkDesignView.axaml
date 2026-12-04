@@ -15,16 +15,17 @@
     x:DataType="vm:WatermarkDesignViewModel"
     mc:Ignorable="d">
     <Grid ColumnDefinitions="*,Auto">
-        <!-- ═══ 预览画布：单一签名元素（OQ-1/OQ-9 默认决策，待用户确认）═══
-             采用克制的“画廊装裱”：细 matte 边距（Space16）+ 极轻外框（1px BorderSubtle）+ 面板圆角，
-             背景用 SurfaceSunken（井区），内部画布 SurfaceBase；其余区域保持安静，把大胆只花在此处。 -->
+        <!-- 照片预览采用暗色工作台，画布与空状态各自有明确背景，不再显示大块无内容白板。 -->
         <Border Grid.Column="0"
-                Background="{DynamicResource SurfaceSunkenBrush}"
-                Padding="{DynamicResource Space16}">
+                Background="{DynamicResource PreviewMatteBrush}"
+                CornerRadius="{DynamicResource RadiusPanel}"
+                Margin="0,8,12,8"
+                Padding="{DynamicResource Space8}"
+                ClipToBounds="True">
             <Border Background="{DynamicResource SurfaceBaseBrush}"
-                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderBrush="{DynamicResource BorderStrongBrush}"
                     BorderThickness="1"
-                    CornerRadius="{DynamicResource RadiusPanel}"
+                    CornerRadius="{DynamicResource RadiusCard}"
                     ClipToBounds="True">
                 <Grid Name="PreviewGrid">
                     <paz:ZoomBorder
@@ -71,37 +72,74 @@
                         </i:Interaction.Behaviors>
                     </paz:ZoomBorder>
 
-                    <!-- ═══ 悬浮直方图 (可拖拽) ═══
-                         原深色半透明底（裸色 #E6191919）改为 SurfaceOverlay 语义令牌（不透明回退，
-                         Reduce Transparency 时可读）+ 浮层阴影；数据色由 HistogramView 内部自行声明。 -->
-                    <Border
-                        Name="HistogramOverlay"
-                        IsVisible="{Binding PreviewSettingsViewModel.ShowHistogram}"
-                        Background="{DynamicResource SurfaceOverlayBrush}"
-                        BorderBrush="{DynamicResource BorderSubtleBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{DynamicResource RadiusOverlay}"
-                        BoxShadow="{DynamicResource ShadowOverlay}"
-                        Padding="8"
-                        Margin="12"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Top"
-                        Width="200"
-                        Height="140"
-                        Cursor="Hand"
-                        ZIndex="10"
-                        AutomationProperties.Name="直方图浮层"
-                        PointerPressed="OnHistogramPointerPressed"
-                        PointerMoved="OnHistogramPointerMoved"
-                        PointerReleased="OnHistogramPointerReleased"
-                        PointerCaptureLost="OnHistogramPointerReleased">
-                        <Border.RenderTransform>
-                            <TranslateTransform
-                                X="{Binding HistogramTranslateX}"
-                                Y="{Binding HistogramTranslateY}" />
-                        </Border.RenderTransform>
-                        <v:HistogramView DataContext="{Binding HistogramViewModel}" />
+                    <Border IsVisible="{Binding PreviewImageSource, Converter={x:Static ObjectConverters.IsNull}}"
+                            Background="{DynamicResource SurfaceSunkenBrush}"
+                            CornerRadius="{DynamicResource RadiusCard}"
+                            IsHitTestVisible="False"
+                            ZIndex="4">
+                        <StackPanel Classes="empty-state"
+                                    Spacing="12"
+                                    MaxWidth="380">
+                            <Border Width="68"
+                                    Height="68"
+                                    CornerRadius="22"
+                                    Background="{DynamicResource SurfaceCardBrush}"
+                                    BoxShadow="{DynamicResource ShadowRaised}"
+                                    HorizontalAlignment="Center">
+                                <Path Data="{DynamicResource IconImage}"
+                                      Width="28"
+                                      Height="28"
+                                      Stretch="Uniform"
+                                      Fill="{DynamicResource AccentBrush}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="导入照片，开始设计"
+                                       Classes="title2"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ContentPrimaryBrush}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="打开图片目录后，照片会显示在这里。你可以缩放画布并即时预览水印效果。"
+                                       Classes="body"
+                                       Foreground="{DynamicResource ContentSecondaryBrush}"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="支持 JPG、PNG、GIF 与部分 RAW 格式"
+                                       Classes="subheadline"
+                                       Foreground="{DynamicResource ContentTertiaryBrush}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
                     </Border>
+
+                    <!-- 紧凑亚克力直方图：减少遮挡，保留可拖动定位与完整图例。 -->
+                    <Panel IsVisible="{Binding PreviewImageSource, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <Border
+                            Name="HistogramOverlay"
+                            IsVisible="{Binding PreviewSettingsViewModel.ShowHistogram}"
+                            Classes="acrylic-medium"
+                            Padding="8"
+                            Margin="12"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top"
+                            Width="176"
+                            Height="112"
+                            Cursor="Hand"
+                            ZIndex="10"
+                            AutomationProperties.Name="直方图浮层"
+                            PointerPressed="OnHistogramPointerPressed"
+                            PointerMoved="OnHistogramPointerMoved"
+                            PointerReleased="OnHistogramPointerReleased"
+                            PointerCaptureLost="OnHistogramPointerReleased">
+                            <Border.RenderTransform>
+                                <TranslateTransform
+                                    X="{Binding HistogramTranslateX}"
+                                    Y="{Binding HistogramTranslateY}" />
+                            </Border.RenderTransform>
+                            <v:HistogramView DataContext="{Binding HistogramViewModel}" />
+                        </Border>
+                    </Panel>
 
                     <!-- ═══ 展开/收起设置面板按钮：功能层语义色（原裸色 #E9060606）+ 28×28 命中区 + 可访问名；
                          chevron 由 emoji 矢量化（IconChevronLeft/Right），随面板展开状态切换。 ═══ -->
@@ -148,22 +186,32 @@
             </Border>
         </Border>
 
-        <!-- ═══ Settings Panel (右侧栏，展开时以独立列推开预览，不遮挡预览) ═══
-             内边距由离群 Padding=5 改为 Space12 栅格；宽度仍保持 380；
-             显隐过渡引用 MotionBase 动效令牌（Reduce Motion 时降级为即时）。 -->
+        <!-- 右侧设置为稳定的实色卡片；顶部标题与编辑页分离，减少设置控件拥挤感。 -->
         <Border
             Grid.Column="1"
             IsVisible="{Binding IsSettingsPanelExpanded}"
-            Background="{DynamicResource SurfaceRaisedBrush}"
+            Background="{DynamicResource SurfaceCardBrush}"
+            CornerRadius="{DynamicResource RadiusPanel}"
+            Margin="0,8,0,8"
             BorderBrush="{DynamicResource BorderSubtleBrush}"
-            BorderThickness="1,0,0,0"
+            BorderThickness="1"
             Padding="{DynamicResource Space12}"
-            Width="380"
-            MinWidth="320"
-            MaxWidth="480">
-            <ScrollViewer>
-                <v:WatermarkSettingsView DataContext="{Binding WatermarkSettingsViewModel}" />
-            </ScrollViewer>
+            ClipToBounds="True"
+            Width="360"
+            MinWidth="300"
+            MaxWidth="420">
+            <Grid RowDefinitions="Auto,*">
+                <StackPanel Grid.Row="0" Spacing="4" Margin="4,4,4,12">
+                    <TextBlock Text="水印设置"
+                               Classes="title3"
+                               Foreground="{DynamicResource ContentPrimaryBrush}" />
+                    <TextBlock Text="调整图像效果与文字样式"
+                               Classes="callout"
+                               Foreground="{DynamicResource ContentTertiaryBrush}" />
+                </StackPanel>
+                <v:WatermarkSettingsView Grid.Row="1"
+                                         DataContext="{Binding WatermarkSettingsViewModel}" />
+            </Grid>
         </Border>
     </Grid>
 </UserControl>

@@ -122,13 +122,11 @@ public partial class MainWindowViewModel(
         Dispatcher.UIThread.Post(() => WorkspaceOpacity = 1, DispatcherPriority.Render);
     }
 
-    /// <summary>刷新窗口标题：默认「ImgLib — 位置」，打开根目录后追加目录名（spec §5.9.4）。</summary>
+    /// <summary>刷新窗口标题：只显示应用和当前位置；完整目录已在工具栏展示。</summary>
     private void UpdateWindowTitle()
     {
         string location = SelectedNavigationItem?.Name ?? "图片水印工具";
-        WindowTitle = string.IsNullOrWhiteSpace(CurrentRootFolder)
-            ? $"ImgLib — {location}"
-            : $"ImgLib — {location} — {CurrentRootFolder}";
+        WindowTitle = $"ImgLib — {location}";
     }
 
     /// <summary>

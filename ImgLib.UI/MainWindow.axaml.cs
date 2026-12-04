@@ -7,6 +7,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using ImgLib.UI.Services;
+using ImgLib.UI.Services.Acrylic;
 using ImgLib.UI.ViewModels;
 
 namespace ImgLib.UI;
@@ -15,6 +16,9 @@ public partial class MainWindow : Window
 {
     /// <summary>窗口宽度低于该阈值时将导航 rail 自动折叠，避免窄窗挤压（spec §5.10 异常场景）。</summary>
     private const double NarrowWidthThreshold = 640;
+    private const double CompactNavigationThreshold = 980;
+    private const double ExpandedNavigationWidth = 176;
+    private const double CompactNavigationWidth = 72;
 
     private ColumnDefinition? _imageListCol;
     private ColumnDefinition? _splitterCol;
@@ -27,6 +31,7 @@ public partial class MainWindow : Window
 
     /// <summary>记录导航 rail 当前是否因窄窗被自动折叠，避免重复设置布局。</summary>
     private bool _navRailAutoCollapsed;
+    private bool _navRailCompact;
 
     /// <summary>当前已订阅属性变化的 ViewModel；DataContext 替换或窗口关闭时成对退订。</summary>
     private MainWindowViewModel? _viewModel;
@@ -36,6 +41,7 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        AcrylicWindowAttachment.ConfigurePlatformDecorations(this);
         InitializeComponent();
 
         _viewModelPropertyChangedHandler = OnViewModelPropertyChanged;
@@ -51,13 +57,13 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// App 菜单标题随平台：macOS 惯例显示应用名；其余平台使用通用标题「App」。
+    /// 使用一致的应用名，避免中英文混排的菜单栏。
     /// 依据 design §2.4.1 风险②（避免非 macOS 显示怪名）。
     /// </summary>
     private void ConfigurePlatformMenuHeaders()
     {
         if (this.FindControl<MenuItem>("AppMenu") is { } appMenu)
-            appMenu.Header = OperatingSystem.IsMacOS() ? "ImgLib" : "App";
+            appMenu.Header = "ImgLib";
     }
 
     /// <summary>
@@ -170,7 +176,7 @@ public partial class MainWindow : Window
             UpdateColumnWidths(vm.IsImageListVisible);
     }
 
-    /// <summary>窄窗响应：宽度低于阈值时折叠导航 rail（列宽归 0），恢复后重新展开（spec §5.10 异常场景）。</summary>
+    /// <summary>窄窗响应：窄屏使用图标导航，极窄时折叠导航；恢复宽度后回到完整导航。</summary>
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
         => UpdateResponsiveLayout(e.NewSize.Width);
 
@@ -180,14 +186,27 @@ public partial class MainWindow : Window
             return;
 
         // width<=0 视为尚未完成布局，不据此折叠。
+        if (width <= 0)
+            return;
+
         bool collapse = width > 0 && width < NarrowWidthThreshold;
-        if (collapse == _navRailAutoCollapsed)
+        bool compact = !collapse && width < CompactNavigationThreshold;
+        if (collapse == _navRailAutoCollapsed && compact == _navRailCompact)
             return;
 
         _navRailAutoCollapsed = collapse;
-        _navRailCol.Width = collapse ? new GridLength(0) : GridLength.Auto;
+        _navRailCompact = compact;
+        _navRailCol.Width = collapse
+            ? new GridLength(0)
+            : new GridLength(compact ? CompactNavigationWidth : ExpandedNavigationWidth);
         if (_navRail is not null)
+        {
             _navRail.IsVisible = !collapse;
+            if (compact && !_navRail.Classes.Contains("compact"))
+                _navRail.Classes.Add("compact");
+            else if (!compact)
+                _navRail.Classes.Remove("compact");
+        }
     }
 
     private void OnClosed(object? sender, EventArgs e)
@@ -241,7 +260,7 @@ public partial class MainWindow : Window
 
     /// <summary>Help 菜单「关于」：以轻量 Toast 呈现，避免新增对话框窗口（OQ-5 不改造自绘标题栏）。</summary>
     private void OnAboutClick(object? sender, RoutedEventArgs e)
-        => ToastService.ShowSuccess("ImgLib — 图片水印工具（Apple 风格界面）", 5000);
+        => ToastService.ShowSuccess("ImgLib — 图片水印工具", 5000);
 
     /// <summary>Help 菜单「帮助」：提示标准快捷键。</summary>
     private void OnHelpClick(object? sender, RoutedEventArgs e)

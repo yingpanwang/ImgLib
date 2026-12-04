@@ -11,7 +11,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($PSVersionTable.PSEdition -ne 'Core') {
-    throw '请使用 pwsh 运行本脚本；Windows PowerShell 5.x 无法正确加载 .NET 8 项目。'
+    throw '请使用 pwsh 运行本脚本；Windows PowerShell 5.x 无法正确加载本项目。'
 }
 
 $repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
@@ -57,6 +57,17 @@ function Test-NotContains {
     }
 }
 
+# ── 期望目标框架：复用脚本层解析器（单一真源），供后续一致性校验比对 ──
+# 解析失败时记账并保持为 $null，后续 TFM 相关校验据此跳过，避免误判。
+$expectedTfm = $null
+try {
+    . (Join-Path (Join-Path $repositoryRoot 'scripts') '_common.ps1')
+    $expectedTfm = Get-TargetFramework -ProjectPath (Join-Path (Join-Path $repositoryRoot 'ImgLib.UI') 'ImgLib.UI.csproj') -RepositoryRoot $repositoryRoot
+}
+catch {
+    Add-Failure "无法解析期望目标框架：$($_.Exception.Message)"
+}
+
 # ── 1. .editorconfig 与 Directory.Build.props ──
 $editorConfig = Test-RequiredFile '.editorconfig'
 if ($null -ne $editorConfig) {
@@ -67,7 +78,11 @@ if ($null -ne $editorConfig) {
 
 $buildProps = Test-RequiredFile 'Directory.Build.props'
 if ($null -ne $buildProps) {
-    Test-Contains $buildProps '<TargetFramework>net8\.0</TargetFramework>' 'Directory.Build.props 必须集中 net8.0 目标框架'
+    # 不再硬断言具体 TFM：改为校验 props 的 TFM 与动态解析的期望 TFM 一致（单一真源）。
+    if ($null -ne $expectedTfm) {
+        $escapedTfm = [System.Text.RegularExpressions.Regex]::Escape($expectedTfm)
+        Test-Contains $buildProps "<TargetFramework>\s*$escapedTfm\s*</TargetFramework>" "Directory.Build.props 的 TargetFramework 必须等于期望 TFM（$expectedTfm）"
+    }
     Test-Contains $buildProps '<Nullable>enable</Nullable>' 'Directory.Build.props 必须集中 Nullable=enable'
     Test-Contains $buildProps '<LangVersion>[^<]+</LangVersion>' 'Directory.Build.props 必须集中 LangVersion'
     Test-NotContains $buildProps '<PublishAot>|<TrimMode>|<JsonSerializerIsReflectionEnabledByDefault>' 'Directory.Build.props 不得改变 AOT/裁剪/JSON 发布语义'
@@ -87,13 +102,15 @@ foreach ($projectFile in $projectFiles) {
         continue
     }
 
-    # 若项目自身覆盖 TargetFramework，也必须是 net8.0，避免改变目标框架。
-    $frameworkMatches = [System.Text.RegularExpressions.Regex]::Matches(
-        $text,
-        '<TargetFramework>([^<]+)</TargetFramework>')
-    foreach ($match in $frameworkMatches) {
-        if ($match.Groups[1].Value -ne 'net8.0') {
-            Add-Failure "$projectFile 的 TargetFramework 必须是 net8.0，实际为 $($match.Groups[1].Value)"
+    # 项目自身若覆盖 TargetFramework，必须与期望 TFM 一致（单一真源），不得漂移到其它 TFM。
+    if ($null -ne $expectedTfm) {
+        $frameworkMatches = [System.Text.RegularExpressions.Regex]::Matches(
+            $text,
+            '<TargetFramework>\s*([^<]+?)\s*</TargetFramework>')
+        foreach ($match in $frameworkMatches) {
+            if ($match.Groups[1].Value -ne $expectedTfm) {
+                Add-Failure "$projectFile 的 TargetFramework 必须等于期望 TFM（$expectedTfm），实际为 $($match.Groups[1].Value)"
+            }
         }
     }
 
@@ -111,6 +128,47 @@ if ($null -ne $workflow) {
     Test-Contains $workflow 'PublishAot=true' 'CI AOT 发布必须保留 PublishAot=true'
     Test-Contains $workflow 'TrimMode=partial' 'CI AOT 发布必须保留 TrimMode=partial'
     Test-Contains $workflow 'JsonSerializerIsReflectionEnabledByDefault=false' 'CI 必须保持 AOT 不启用反射式 JSON'
+}
+
+# ── 3b. Avalonia 包族一致性、Diagnostics 移除与旧 TFM 无残留 ──
+$uiProject = Test-RequiredFile 'ImgLib.UI\ImgLib.UI.csproj'
+if ($null -ne $uiProject) {
+    # 官方 Avalonia 主包族必须统一为 12.2.1（与 design §2.2.1 版本矩阵一致）。
+    foreach ($packageName in @('Avalonia', 'Avalonia.Desktop', 'Avalonia.Themes.Fluent', 'Avalonia.Fonts.Inter')) {
+        $escapedPackage = [System.Text.RegularExpressions.Regex]::Escape($packageName)
+        Test-Contains $uiProject "Include=`"$escapedPackage`"\s+Version=`"12\.2\.1`"" "ImgLib.UI.csproj 中 $packageName 必须为 12.2.1"
+    }
+    # Avalonia.Diagnostics 无 12.x 版本且本仓库未使用，必须已移除。
+    Test-NotContains $uiProject 'Include="Avalonia\.Diagnostics"' 'ImgLib.UI.csproj 不得再引用 Avalonia.Diagnostics（12.x 已移除）'
+}
+
+$uiTestProject = Test-RequiredFile 'tests\ImgLib.UI.Tests\ImgLib.UI.Tests.csproj'
+if ($null -ne $uiTestProject) {
+    Test-Contains $uiTestProject 'Include="Avalonia\.Headless\.XUnit"\s+Version="12\.2\.1"' 'tests/ImgLib.UI.Tests 的 Avalonia.Headless.XUnit 必须为 12.2.1'
+    Test-NotContains $uiTestProject 'Include="Avalonia\.Diagnostics"' 'tests/ImgLib.UI.Tests 不得引用 Avalonia.Diagnostics'
+}
+
+# 仓库脚本/CI 不得残留旧目标框架；历史文档（.codeartsdoer/**、docs/**）不在扫描范围。
+# 通过字符拼接构造旧 TFM，避免本校验代码（自身位于 tests/Scripts）被扫描误报。
+$legacyTfm = 'net' + '8.0'
+$scriptScanRoots = @(
+    (Join-Path $repositoryRoot 'scripts'),
+    (Join-Path $repositoryRoot 'tests\Scripts'),
+    (Join-Path $repositoryRoot '.github')
+)
+$scriptExtensions = @('.ps1', '.psm1', '.cmd', '.sh', '.yml', '.yaml')
+foreach ($scanRoot in $scriptScanRoots) {
+    if (-not (Test-Path -LiteralPath $scanRoot -PathType Container)) { continue }
+    $scanFiles = Get-ChildItem -LiteralPath $scanRoot -Recurse -File -ErrorAction SilentlyContinue
+    foreach ($scanFile in $scanFiles) {
+        if ($scriptExtensions -notcontains $scanFile.Extension.ToLowerInvariant()) { continue }
+        $relativeScanPath = [System.IO.Path]::GetRelativePath($repositoryRoot, $scanFile.FullName)
+        if ($relativeScanPath -match '[\\/](bin|obj)[\\/]') { continue }
+        $scanContent = [System.IO.File]::ReadAllText($scanFile.FullName)
+        if ($scanContent.IndexOf($legacyTfm, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            Add-Failure "脚本/CI 仍残留旧目标框架 [$legacyTfm]：$relativeScanPath"
+        }
+    }
 }
 
 # ── 4. 仓库不得残留具体开发者本机绝对路径 ──
@@ -157,6 +215,26 @@ if (Test-Path -LiteralPath $colorScanScript -PathType Leaf) {
     }
 }
 
+# ── 5b. 亚克力表面静态门禁（强表面同屏 ≤3 / 内容层禁止 acrylic-* / 禁止亚克力嵌套）──
+# 依据 tasks.md 5.12、design §2.4.6：与运行时 AcrylicSurfaceBudget、真机视觉复核形成三重保障。
+$acrylicScanScript = Join-Path $PSScriptRoot 'AcrylicSurfaceScan.ps1'
+if (Test-Path -LiteralPath $acrylicScanScript -PathType Leaf) {
+    & pwsh -NoProfile -File $acrylicScanScript -Root $repositoryRoot
+    if ($LASTEXITCODE -ne 0) {
+        Add-Failure 'AcrylicSurfaceScan.ps1 亚克力表面门禁未通过（强表面同屏>3 / 内容层出现 acrylic-* / 嵌套亚克力）'
+    }
+}
+
+# ── 5c. 导出像素隔离静态断言（tasks.md 6.4；spec §7.10 / AC10）──
+# 导出服务不得引用 Themes/、Services/Acrylic、TopLevel 透明 API 或 Avalonia UI 类型，保证亚克力开/关不影响导出位图。
+$exportScanScript = Join-Path $PSScriptRoot 'ExportIsolationScan.ps1'
+if (Test-Path -LiteralPath $exportScanScript -PathType Leaf) {
+    & pwsh -NoProfile -File $exportScanScript -Root $repositoryRoot
+    if ($LASTEXITCODE -ne 0) {
+        Add-Failure 'ExportIsolationScan.ps1 导出服务引用了 UI/亚克力/TopLevel（违反导出像素隔离）'
+    }
+}
+
 # ── 6. 可选的重量级校验：还原、格式、构建、测试 ──
 if ($RunDotnetChecks) {
     $solution = Join-Path $repositoryRoot 'ImgLib.sln'
@@ -192,4 +270,5 @@ if ($failures.Count -gt 0) {
     exit 1
 }
 
-Write-Host '工程规范校验通过：目标框架仍为 .NET 8，RID 与四发布参数不变，无开发者本机绝对路径。' -ForegroundColor Green
+$tfmDisplay = if ($null -ne $expectedTfm) { $expectedTfm } else { '（未解析）' }
+Write-Host "工程规范校验通过：目标框架为 $tfmDisplay 且 props/项目一致，Avalonia 包族为 12.2.1，RID 与四发布参数不变，无开发者本机绝对路径。" -ForegroundColor Green

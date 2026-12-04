@@ -281,8 +281,18 @@ public class SkiaWatermarkRenderer : IWatermarkCommandVisitor
         float watermarkAreaTop = ctx.ImageDestRect.Top + ctx.NewHeight;
         float watermarkAreaHeight = ctx.Height - watermarkAreaTop;
 
-        float blockCenterY = watermarkAreaTop + watermarkAreaHeight * (1 - cmd.VerticalPosition);
-        float blockTop = blockCenterY - totalBlockHeight / 2f;
+        // 文本块无法完整落入模糊留白时，改用整个画布作为定位区域，避免贴底文字被裁切。
+        if (watermarkAreaHeight < totalBlockHeight + 20)
+        {
+            watermarkAreaTop = 0;
+            watermarkAreaHeight = ctx.Height;
+        }
+
+        float verticalInset = Math.Min(10f, Math.Max(0f, (watermarkAreaHeight - totalBlockHeight) / 2f));
+        float availableTravel = Math.Max(0f, watermarkAreaHeight - totalBlockHeight - verticalInset * 2f);
+        float normalizedPosition = Math.Clamp(cmd.VerticalPosition, 0f, 1f);
+        // VerticalPosition 0 = 底部，1 = 顶部；将位置映射到文本块边缘而非中心。
+        float blockTop = watermarkAreaTop + verticalInset + availableTravel * (1f - normalizedPosition);
         float firstLineBaselineY = blockTop + ascentAbove;
 
         return (GetSimpleX(cmd, ctx, maxLineWidth, fontSize), blockTop,

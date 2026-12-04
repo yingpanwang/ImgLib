@@ -6,6 +6,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:ImgLib.UI.ViewModels"
     xmlns:views="using:ImgLib.UI.Views"
+    xmlns:shared="using:ImgLib.UI.Views.Shared"
     Title="水印预设"
     Width="560"
     Height="500"
@@ -13,6 +14,8 @@
     MinHeight="300"
     WindowStartupLocation="CenterOwner"
     CanResize="True"
+    Background="{DynamicResource SurfaceBaseBrush}"
+    TransparencyBackgroundFallback="{DynamicResource SurfaceBaseBrush}"
     x:DataType="vm:WatermarkSettingListViewModel"
     mc:Ignorable="d">
     <!--
@@ -24,19 +27,23 @@
               列表空状态与按钮命中区在子视图内统一处理，本窗口仅承载外壳与令牌化说明文字。
         ════════════════════════════════════════════════════════════════════════
     -->
-    <Grid RowDefinitions="Auto,*,Auto">
-        <!-- 顶部标题与说明 -->
-        <StackPanel Grid.Row="0" Spacing="4" Margin="16,16,16,8">
-            <TextBlock
-                Classes="title2"
-                Text="水印预设"
-                Foreground="{DynamicResource ContentPrimaryBrush}" />
-            <TextBlock
-                Classes="footnote"
-                Text="选择已保存的水印设置加载到当前面板，或删除不再需要的预设。"
-                Foreground="{DynamicResource ContentTertiaryBrush}"
-                TextWrapping="Wrap" />
-        </StackPanel>
+    <Grid RowDefinitions="Auto,*">
+        <shared:AcrylicTitleBar Grid.Row="0" />
+        <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto">
+        <!-- 顶部标题与说明（B4 5.10：外壳标题区轻量亚克力；预设列表内容保持不透明） -->
+        <Border Grid.Row="0" Classes="acrylic-medium" CornerRadius="0" Padding="16,16,16,8">
+            <StackPanel Spacing="4">
+                <TextBlock
+                    Classes="title2"
+                    Text="水印预设"
+                    Foreground="{DynamicResource ContentPrimaryBrush}" />
+                <TextBlock
+                    Classes="footnote"
+                    Text="选择已保存的水印设置加载到当前面板，或删除不再需要的预设。"
+                    Foreground="{DynamicResource ContentTertiaryBrush}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
 
         <!-- 预设列表内容区 -->
         <views:WatermarkSettingListView Grid.Row="1" />
@@ -49,5 +56,6 @@
             HorizontalAlignment="Right"
             Content="关闭"
             Click="OnCloseClick" />
+        </Grid>
     </Grid>
 </Window>

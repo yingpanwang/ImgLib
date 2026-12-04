@@ -169,10 +169,69 @@ function Get-RuntimeIdentifier {
     return $RuntimeIdentifier
 }
 
+# ── 目标框架（TFM）动态解析 ────────────────────────────────────────────
+# 单一真源：脚本不再硬编码任何具体 TFM，而是在运行时解析
+# “项目有效目标框架”，以适配 Directory.Build.props 的升级与项目级覆盖。
+# 解析优先级（对应 design §2.3.1）：
+#   1. dotnet msbuild <csproj> -getProperty:TargetFramework（最可靠，含 props/条件属性）；
+#   2. 回退解析仓库根 Directory.Build.props 的 <TargetFramework>；
+#   3. 若两者均存在且不一致，或均为空 → 抛出可读中文错误，防止“props 与项目覆盖不一致”。
+# 返回：非空 TFM 字符串（如 net10.0）；失败抛出中文异常。
+function Get-TargetFramework {
+    param(
+        [Parameter(Mandatory)][string]$ProjectPath,
+        [Parameter(Mandatory)][string]$RepositoryRoot
+    )
+
+    if (-not (Test-Path -LiteralPath $ProjectPath -PathType Leaf)) {
+        throw "无法解析目标框架：找不到项目文件 $ProjectPath。"
+    }
+
+    # 1) 优先通过 dotnet msbuild 解析项目有效 TFM。
+    $msbuildTfm = $null
+    $dotnetCommand = Get-Command dotnet -ErrorAction SilentlyContinue
+    if ($dotnetCommand) {
+        # -getProperty 仅输出属性值；stderr 丢弃，stdout 逐行提取形如 net10.0 的 TFM。
+        $rawLines = & dotnet msbuild $ProjectPath -getProperty:TargetFramework -nologo 2>$null
+        if ($LASTEXITCODE -eq 0 -and $rawLines) {
+            $candidateLine = @($rawLines) |
+                ForEach-Object { ([string]$_).Trim() } |
+                Where-Object { $_ -match '^net[0-9]+(\.[0-9]+)?(-[A-Za-z0-9]+)?$' } |
+                Select-Object -Last 1
+            if ($candidateLine) { $msbuildTfm = $candidateLine }
+        }
+    }
+
+    # 2) 解析 Directory.Build.props 作为回退与交叉校验来源。
+    $propsTfm = $null
+    $propsPath = Join-Path $RepositoryRoot 'Directory.Build.props'
+    if (Test-Path -LiteralPath $propsPath -PathType Leaf) {
+        $propsText = [System.IO.File]::ReadAllText($propsPath)
+        $propsMatch = [System.Text.RegularExpressions.Regex]::Match(
+            $propsText,
+            '<TargetFramework>\s*([^<]+?)\s*</TargetFramework>')
+        if ($propsMatch.Success -and -not [string]::IsNullOrWhiteSpace($propsMatch.Groups[1].Value)) {
+            $propsTfm = $propsMatch.Groups[1].Value.Trim()
+        }
+    }
+
+    # 3) 冲突检测：msbuild 与 props 都解析到值但彼此不一致 → 拒绝继续（防不一致）。
+    if ($msbuildTfm -and $propsTfm -and ($msbuildTfm -ne $propsTfm)) {
+        throw "目标框架不一致：dotnet msbuild 解析为 '$msbuildTfm'，而 Directory.Build.props 声明为 '$propsTfm'。请修正项目级 TargetFramework 覆盖，保持单一真源。"
+    }
+
+    $tfm = if ($msbuildTfm) { $msbuildTfm } elseif ($propsTfm) { $propsTfm } else { $null }
+    if ([string]::IsNullOrWhiteSpace($tfm)) {
+        throw '无法解析目标框架：dotnet msbuild 与 Directory.Build.props 均未能提供有效的 TargetFramework。'
+    }
+
+    return $tfm
+}
+
 # ── 前置体检 ──────────────────────────────────────────────────────────
 function Assert-PowerShellCore {
     if ($PSVersionTable.PSEdition -ne 'Core') {
-        throw '请改用 pwsh（PowerShell 7+）运行本脚本；Windows PowerShell 5.x 无法正确加载 .NET 8 项目。'
+        throw '请改用 pwsh（PowerShell 7+）运行本脚本；Windows PowerShell 5.x 无法正确加载本项目。'
     }
 }
 
@@ -194,7 +253,7 @@ function Assert-RidPlatformMatch {
 function Test-DotnetAvailable {
     $command = Get-Command dotnet -ErrorAction SilentlyContinue
     if (-not $command) {
-        throw '未找到 dotnet 命令，请安装 .NET 8 SDK 并确保其位于 PATH 中。'
+        throw '未找到 dotnet 命令，请安装匹配目标 TFM 的 SDK 并确保其位于 PATH 中。'
     }
     & dotnet --version *> $null
     if ($LASTEXITCODE -ne 0) {

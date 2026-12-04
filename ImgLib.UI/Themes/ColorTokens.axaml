@@ -32,19 +32,23 @@
         <!-- ───────────── Light：浅色外观 ───────────── -->
         <ResourceDictionary x:Key="Light">
             <!-- Surface 分层：窗口底 / 卡片面板 / 输入井区 / 浮层不透明回退 -->
-            <SolidColorBrush x:Key="SurfaceBaseBrush" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FAFBFC" />
-            <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#F9FAFB" />
+            <SolidColorBrush x:Key="SurfaceBaseBrush" Color="#F3F5F8" />
+            <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#EDF0F4" />
             <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#FFFFFF" />
             <!-- 交互态：悬停底 / 选中底（与旧 HoverBg/SelectedBg 浅色一致；深色侧另给适配值） -->
-            <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#EEF0F7" />
-            <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="#E8ECFB" />
+            <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#F0F2F6" />
+            <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="#E8EEFF" />
+            <!-- 内容卡片保持不透明，避免透明窗口在深色桌面上透成灰黑底。 -->
+            <SolidColorBrush x:Key="SurfaceCardBrush" Color="#FFFFFF" />
+            <!-- 预览台：柔和石板灰过渡到画布，保留独立工作区轮廓。 -->
+            <SolidColorBrush x:Key="PreviewMatteBrush" Color="#D8DDE5" />
 
             <!-- Content 分级：主 / 次 / 三 / 占位 / 禁用 -->
             <SolidColorBrush x:Key="ContentPrimaryBrush" Color="#1F2937" />
             <SolidColorBrush x:Key="ContentSecondaryBrush" Color="#4B5563" />
-            <SolidColorBrush x:Key="ContentTertiaryBrush" Color="#6B7280" />
-            <SolidColorBrush x:Key="ContentPlaceholderBrush" Color="#6B7280" />
+            <SolidColorBrush x:Key="ContentTertiaryBrush" Color="#626B78" />
+            <SolidColorBrush x:Key="ContentPlaceholderBrush" Color="#626B78" />
             <SolidColorBrush x:Key="ContentDisabledBrush" Color="#A1A1A6" />
 
             <!-- Accent：基础 / 悬停 / 按下 / 强调底上文字 -->
@@ -74,13 +78,17 @@
         <!-- ───────────── Dark：深色外观 ───────────── -->
         <ResourceDictionary x:Key="Dark">
             <!-- Surface 分层：深色下越靠前越亮，层级由明度差体现 -->
-            <SolidColorBrush x:Key="SurfaceBaseBrush" Color="#1C1C1E" />
-            <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#2C2C2E" />
-            <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#3A3A3C" />
-            <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#2C2C2E" />
+            <SolidColorBrush x:Key="SurfaceBaseBrush" Color="#181A20" />
+            <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#24272E" />
+            <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#1D2026" />
+            <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#24272E" />
             <!-- 交互态：悬停底（略亮于 raised）/ 选中底（偏强调蓝的深色，避免与主操作填充混淆） -->
-            <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#3A3A3C" />
+            <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#343840" />
             <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="#33406E" />
+            <!-- 深色卡片层：略亮的半透明黑，保持层级而非纯黑块 -->
+            <SolidColorBrush x:Key="SurfaceCardBrush" Color="#2A2E36" />
+            <!-- 深色预览台：接近纯黑，突出图片本身 -->
+            <SolidColorBrush x:Key="PreviewMatteBrush" Color="#101318" />
 
             <!-- Content 分级：深底高对比（primary #F5F5F7；secondary/tertiary 提亮以保证 raised 上仍达标） -->
             <SolidColorBrush x:Key="ContentPrimaryBrush" Color="#F5F5F7" />

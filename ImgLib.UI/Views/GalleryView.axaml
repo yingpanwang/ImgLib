@@ -7,7 +7,12 @@
     <!-- 空状态/占位视图：背景 SurfaceBase 令牌（原裸色 #FAFAFA），
          主标题用 LargeTitle（26）文本样式，说明用 Body，颜色全部走 content 语义令牌。 -->
     <Border Padding="{DynamicResource Space40}"
-            Background="{DynamicResource SurfaceBaseBrush}">
+            Background="{DynamicResource SurfaceCardBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="1"
+            CornerRadius="{DynamicResource RadiusPanel}"
+            BoxShadow="{DynamicResource ShadowRaised}"
+            Margin="8">
         <StackPanel Spacing="16"
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">

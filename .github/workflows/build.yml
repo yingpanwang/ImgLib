@@ -34,7 +34,16 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
+
+      # 解析项目有效目标框架并写入 GITHUB_ENV，供后续步骤复用（不硬编码具体 TFM）。
+      - name: Resolve target framework
+        shell: pwsh
+        run: |
+          $tfm = (dotnet msbuild ImgLib.UI/ImgLib.UI.csproj -getProperty:TargetFramework -nologo).Trim()
+          if ([string]::IsNullOrWhiteSpace($tfm)) { throw '无法解析目标框架（TargetFramework 为空）' }
+          "TFM=$tfm" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "解析到目标框架：$tfm"
 
       # 记录运行时、架构与 SDK 信息，便于定位环境相关的偶发问题（design.md §2.7.3-5）。
       - name: Record environment
@@ -147,7 +156,16 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: 8.0.x
+          dotnet-version: 10.0.x
+
+      # 解析项目有效目标框架并写入 GITHUB_ENV，供后续发布/上传步骤复用（不硬编码具体 TFM）。
+      - name: Resolve target framework
+        shell: pwsh
+        run: |
+          $tfm = (dotnet msbuild ImgLib.UI/ImgLib.UI.csproj -getProperty:TargetFramework -nologo).Trim()
+          if ([string]::IsNullOrWhiteSpace($tfm)) { throw '无法解析目标框架（TargetFramework 为空）' }
+          "TFM=$tfm" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "解析到目标框架：$tfm"
 
       - name: Record environment
         shell: pwsh
@@ -194,7 +212,7 @@ jobs:
         if: ${{ matrix.aot == true }}
         shell: pwsh
         run: |
-          $publishDir = 'tests/ImgLib.AotSmoke/bin/Release/net8.0/${{ matrix.rid }}/publish'
+          $publishDir = "tests/ImgLib.AotSmoke/bin/Release/$env:TFM/${{ matrix.rid }}/publish"
           $exeName = if ($IsWindows) { 'ImgLib.AotSmoke.exe' } else { 'ImgLib.AotSmoke' }
           $exePath = Join-Path $publishDir $exeName
           if (-not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
@@ -243,7 +261,7 @@ jobs:
       - name: Verify publish output
         shell: pwsh
         run: |
-          $publishDir = 'ImgLib.UI/bin/Release/net8.0/${{ matrix.rid }}/publish'
+          $publishDir = "ImgLib.UI/bin/Release/$env:TFM/${{ matrix.rid }}/publish"
           $exeName = if ($IsWindows) { 'ImgLib.UI.exe' } else { 'ImgLib.UI' }
           $exePath = Join-Path $publishDir $exeName
           if (-not (Test-Path -LiteralPath $exePath -PathType Leaf)) {
@@ -255,7 +273,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ImgLib-${{ matrix.name }}
-          path: ImgLib.UI/bin/Release/net8.0/${{ matrix.rid }}/publish/
+          path: ImgLib.UI/bin/Release/${{ env.TFM }}/${{ matrix.rid }}/publish/
           if-no-files-found: error
 
       # AOT 矩阵额外上传 Smoke 运行日志，作为真实 AOT 行为的诊断证据。

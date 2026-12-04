@@ -11,7 +11,7 @@ public partial class ImgListItemViewModel : ViewModelBase, IDisposable
 
     public string? FileExtension => FilePath is not null ? System.IO.Path.GetExtension(FilePath) : null;
 
-    public string? FileCreationTime => SourceFile.Created.ToString("yyyy-MM-dd HH:mm:ss");
+    public string? FileCreationTime => SourceFile.Created.ToString("yyyy.MM.dd");
 
     /// <summary>缓存文件大小，只计算一次</summary>
     private string? _cachedFileSize;

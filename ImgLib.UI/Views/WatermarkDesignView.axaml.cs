@@ -1,7 +1,5 @@
-using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Input;
-using ImgLib.UI.Services;
 using ImgLib.UI.ViewModels;
 
 namespace ImgLib.UI;
@@ -16,8 +14,8 @@ public partial class WatermarkDesignView : UserControl
     private bool _initialPositionSet;
     private IPointer? _capturedPointer;
 
-    const double histogramWidth = 200;
-    const double histogramHeight = 140;
+    const double histogramWidth = 176;
+    const double histogramHeight = 112;
     const double margin = 12;
 
     public WatermarkDesignView()
@@ -35,12 +33,15 @@ public partial class WatermarkDesignView : UserControl
         // 先移除旧处理器，避免重复附加导致同一 handler 被订阅多次。
         PreviewGrid.LayoutUpdated -= OnPreviewGridLayoutUpdated;
         PreviewGrid.LayoutUpdated += OnPreviewGridLayoutUpdated;
+        PreviewGrid.SizeChanged -= OnPreviewGridSizeChanged;
+        PreviewGrid.SizeChanged += OnPreviewGridSizeChanged;
     }
 
     protected override void OnDetachedFromVisualTree(global::Avalonia.VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         PreviewGrid.LayoutUpdated -= OnPreviewGridLayoutUpdated;
+        PreviewGrid.SizeChanged -= OnPreviewGridSizeChanged;
 
         // 复位一次性布局状态，确保重新 attach 后能再次重新订阅并完成首次定位。
         _initialPositionSet = false;
@@ -62,11 +63,28 @@ public partial class WatermarkDesignView : UserControl
         if (grid.Bounds.Width <= 0 || grid.Bounds.Height <= 0)
             return;
 
-        vm.HistogramTranslateX = grid.Bounds.Width - histogramWidth - margin * 2;
-        vm.HistogramTranslateY = grid.Bounds.Height - histogramHeight - margin * 2;
+        vm.HistogramTranslateX = Math.Max(0, grid.Bounds.Width - histogramWidth - margin * 2);
+        vm.HistogramTranslateY = Math.Max(0, grid.Bounds.Height - histogramHeight - margin * 2);
         _initialPositionSet = true;
 
         PreviewGrid.LayoutUpdated -= OnPreviewGridLayoutUpdated;
+    }
+
+    private void OnPreviewGridSizeChanged(object? sender, SizeChangedEventArgs e)
+        => ClampHistogramPosition();
+
+    private void ClampHistogramPosition()
+    {
+        if (!_initialPositionSet || DataContext is not WatermarkDesignViewModel vm ||
+            PreviewGrid.Bounds.Width <= 0 || PreviewGrid.Bounds.Height <= 0)
+        {
+            return;
+        }
+
+        double maxX = Math.Max(0, PreviewGrid.Bounds.Width - histogramWidth - margin * 2);
+        double maxY = Math.Max(0, PreviewGrid.Bounds.Height - histogramHeight - margin * 2);
+        vm.HistogramTranslateX = Math.Clamp(vm.HistogramTranslateX, 0, maxX);
+        vm.HistogramTranslateY = Math.Clamp(vm.HistogramTranslateY, 0, maxY);
     }
 
     /// <summary>
@@ -75,11 +93,12 @@ public partial class WatermarkDesignView : UserControl
     public void ResetHistogramPosition()
     {
         _initialPositionSet = false;
-        if (DataContext is WatermarkDesignViewModel vm && PreviewGrid.Bounds.Width > 0)
+        if (DataContext is WatermarkDesignViewModel vm &&
+            PreviewGrid.Bounds.Width > 0 && PreviewGrid.Bounds.Height > 0)
         {
 
-            vm.HistogramTranslateX = PreviewGrid.Bounds.Width - histogramWidth - margin * 2;
-            vm.HistogramTranslateY = PreviewGrid.Bounds.Height - histogramHeight - margin * 2;
+            vm.HistogramTranslateX = Math.Max(0, PreviewGrid.Bounds.Width - histogramWidth - margin * 2);
+            vm.HistogramTranslateY = Math.Max(0, PreviewGrid.Bounds.Height - histogramHeight - margin * 2);
             _initialPositionSet = true;
         }
     }
@@ -113,25 +132,11 @@ public partial class WatermarkDesignView : UserControl
 
         var transX = _initialTranslateX + deltaX;
         var transY = _initialTranslateY + deltaY;
+        double maxX = Math.Max(0, PreviewGrid.Bounds.Width - histogramWidth - margin * 2);
+        double maxY = Math.Max(0, PreviewGrid.Bounds.Height - histogramHeight - margin * 2);
 
-
-        if (transX <= 0 && transX + (histogramWidth / 2) < 0)
-        {
-            EndDrag();
-            ToastService.ShowInfo("直方图拖动位置超出限制");
-            return;
-        }
-        else if (transX >= PreviewGrid.Bounds.Width - (histogramWidth / 2))
-        {
-            EndDrag();
-            ToastService.ShowInfo("直方图拖动位置超出限制");
-            return;
-        }
-
-        vm.HistogramTranslateX = transX;
-        vm.HistogramTranslateY = transY;
-
-        Debug.WriteLine($"直方图坐标 ({transX},{transY})");
+        vm.HistogramTranslateX = Math.Clamp(transX, 0, maxX);
+        vm.HistogramTranslateY = Math.Clamp(transY, 0, maxY);
     }
 
     public void OnHistogramPointerReleased(object? sender, PointerReleasedEventArgs e)

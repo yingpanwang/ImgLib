@@ -1,0 +1,105 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="using:System"
+                    xmlns:media="using:Avalonia.Media">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        亚克力材质令牌（AcrylicTokens）— 功能层毛玻璃材质的“单一数值真源”
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.3 / §5.4 / §6.1 / §6.2；design §2.4.4 / §2.4.5 / §2.4.6 / §2.4.10；
+              tasks.md 4.2。
+        组织：ThemeDictionaries 提供 Light / Dark 两套同名 acrylic.* 令牌，外加“降级不透明”键
+              （*OpaqueBrush）。视图只通过样式类（Styles/Acrylic.axaml）或 DynamicResource 引用，
+              禁止在视图内联裸色/裸不透明度。
+        取值纪律（spec §6.1）：
+          · tint 浅色偏白、深色偏深灰，品牌色参与 ≤ 8%（本文件 tint 为中性、不含品牌色）；
+          · tint opacity 浅 0.40–0.70 / 深 0.50–0.80；
+          · material opacity 0.55–0.85（强更通透、弱更实）；
+          · blur 弱 8–16px / 强 20–32px；
+          · hairline 1px 高光；阴影/圆角复用既有 Shadow*/Radius*（不在此新增冲突值）。
+        资源所有权：本文件只“定义”令牌；运行期降级覆写由 AccessibilityResourceApplicator
+              .ApplyAcrylicDegradation 写入 Application.Resources 的顶层键（关闭即 Remove 回落本文件默认）。
+        三层结构说明（design §2.4.4.A）：单层 Border 施加 BackdropEffect 时，渲染顺序为
+              “窗口后方内容(被模糊) → Border.Background(tint 层) → Border 子内容(内容层)”，
+              与“透明 Backdrop 层 / tint 层 / 内容层”三层等价；tint 为半透明故不遮挡模糊。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ───────── 模糊效果资源：供样式类 Setter 通过 DynamicResource 引用（类型引用，AOT 安全）─────────
+         半径与下面对应的 AcrylicBlurRadiusStrong/Weak 令牌保持一致（strong=24、weak=12）。 -->
+    <media:BlurEffect x:Key="AcrylicBlurStrongEffect" Radius="24" />
+    <media:BlurEffect x:Key="AcrylicBlurWeakEffect" Radius="12" />
+
+    <ResourceDictionary.ThemeDictionaries>
+
+        <!-- ───────────── Light：浅色外观 ───────────── -->
+        <ResourceDictionary x:Key="Light">
+            <!-- tint：偏冷的高亮白，不含品牌色；更通透以呈现桌面材质 -->
+            <SolidColorBrush x:Key="AcrylicTintBrush" Color="#FBFCFE" />
+            <x:Double x:Key="AcrylicTintOpacityLight">0.55</x:Double>
+            <x:Double x:Key="AcrylicTintOpacityDark">0.65</x:Double>
+
+            <!-- 材质整体不透明度：兼顾通透与可读，避免大面积灰板（0.55–0.90） -->
+            <x:Double x:Key="AcrylicMaterialOpacityStrong">0.62</x:Double>
+            <x:Double x:Key="AcrylicMaterialOpacityMedium">0.75</x:Double>
+            <x:Double x:Key="AcrylicMaterialOpacityWeak">0.85</x:Double>
+
+            <!-- Backdrop 模糊半径（px）：弱 8–16 / 强 20–32 -->
+            <x:Double x:Key="AcrylicBlurRadiusWeak">12</x:Double>
+            <x:Double x:Key="AcrylicBlurRadiusStrong">24</x:Double>
+
+            <!-- 1px hairline 高光（浅色偏白半透明，增强玻璃边缘） -->
+            <SolidColorBrush x:Key="AcrylicBorderHighlightBrush" Color="#99FFFFFF" />
+            <!-- 降级不透明回退色（映射 SurfaceOverlay #FFFFFF） -->
+            <SolidColorBrush x:Key="AcrylicFallbackBrush" Color="#FFFFFF" />
+            <!-- 噪声默认关闭（AOT 安全，无外部资源） -->
+            <x:Double x:Key="AcrylicNoiseOpacity">0.0</x:Double>
+
+            <!-- 合成面：tint + material opacity 预合成（alpha 按 0.62/0.72/0.82 ≈ #9E/#B8/#D1）。
+                 视图直接引用，避免各视图自行合成。 -->
+            <SolidColorBrush x:Key="AcrylicSurfaceStrongBrush" Color="#9EFBFCFE" />
+            <SolidColorBrush x:Key="AcrylicSurfaceMediumBrush" Color="#BFFBFCFE" />
+            <SolidColorBrush x:Key="AcrylicSurfaceWeakBrush" Color="#D9FBFCFE" />
+
+            <!-- 降级三态：Reduce Transparency / High Contrast 时由降级器覆写为不透明 -->
+            <SolidColorBrush x:Key="AcrylicSurfaceStrongOpaqueBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AcrylicSurfaceMediumOpaqueBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AcrylicSurfaceWeakOpaqueBrush" Color="#FFFFFF" />
+
+            <!-- 特性开关：运行期一键回退（AcrylicFeature.Enabled=false → 全回退 tint/不透明） -->
+            <sys:Boolean x:Key="AcrylicFeatureEnabled">True</sys:Boolean>
+        </ResourceDictionary>
+
+        <!-- ───────────── Dark：深色外观 ───────────── -->
+        <ResourceDictionary x:Key="Dark">
+            <!-- tint：深色带一丝冷调，避免死黑 -->
+            <SolidColorBrush x:Key="AcrylicTintBrush" Color="#18181C" />
+            <x:Double x:Key="AcrylicTintOpacityLight">0.55</x:Double>
+            <x:Double x:Key="AcrylicTintOpacityDark">0.65</x:Double>
+
+            <x:Double x:Key="AcrylicMaterialOpacityStrong">0.62</x:Double>
+            <x:Double x:Key="AcrylicMaterialOpacityMedium">0.75</x:Double>
+            <x:Double x:Key="AcrylicMaterialOpacityWeak">0.85</x:Double>
+
+            <x:Double x:Key="AcrylicBlurRadiusWeak">12</x:Double>
+            <x:Double x:Key="AcrylicBlurRadiusStrong">24</x:Double>
+
+            <!-- 深色 hairline 更克制 -->
+            <SolidColorBrush x:Key="AcrylicBorderHighlightBrush" Color="#33FFFFFF" />
+            <!-- 降级不透明回退色（映射 SurfaceRaised #2C2C2E） -->
+            <SolidColorBrush x:Key="AcrylicFallbackBrush" Color="#2C2C2E" />
+            <x:Double x:Key="AcrylicNoiseOpacity">0.0</x:Double>
+
+            <SolidColorBrush x:Key="AcrylicSurfaceStrongBrush" Color="#9E18181C" />
+            <SolidColorBrush x:Key="AcrylicSurfaceMediumBrush" Color="#BF18181C" />
+            <SolidColorBrush x:Key="AcrylicSurfaceWeakBrush" Color="#D918181C" />
+
+            <SolidColorBrush x:Key="AcrylicSurfaceStrongOpaqueBrush" Color="#2C2C2E" />
+            <SolidColorBrush x:Key="AcrylicSurfaceMediumOpaqueBrush" Color="#2C2C2E" />
+            <SolidColorBrush x:Key="AcrylicSurfaceWeakOpaqueBrush" Color="#2C2C2E" />
+
+            <sys:Boolean x:Key="AcrylicFeatureEnabled">True</sys:Boolean>
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

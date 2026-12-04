@@ -19,10 +19,11 @@
         尺寸：关闭/取消按钮均 ≥28，关闭按钮补 AutomationProperties.Name。
         ════════════════════════════════════════════════════════════════════════
     -->
+    <!-- B4 5.7：进度卡接入强亚克力（acrylic-strong）；旧 MaterialOverlay 键保留为回退，
+         Reduce Transparency 时由降级器覆写为不透明。进度 0..1、取消/关闭语义与绑定不变。 -->
     <Border
         IsVisible="{Binding IsVisible}"
-        Classes="progress-card"
-        Background="{DynamicResource MaterialOverlay}">
+        Classes="progress-card acrylic-strong">
         <DockPanel>
             <!-- 顶栏：标题 + 关闭按钮（导出中隐藏） -->
             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">

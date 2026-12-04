@@ -61,8 +61,8 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
         <Setter Property="Padding" Value="12,0" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Cursor" Value="Hand" />
@@ -96,8 +96,8 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
         <Setter Property="Padding" Value="12,0" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Cursor" Value="Hand" />
@@ -131,8 +131,8 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
         <Setter Property="Padding" Value="6,0" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="MinWidth" Value="28" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Cursor" Value="Hand" />
@@ -159,8 +159,8 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusControl}" />
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Width" Value="28" />
-        <Setter Property="Height" Value="28" />
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
         <Setter Property="MinWidth" Value="20" />
         <Setter Property="MinHeight" Value="20" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
@@ -188,8 +188,8 @@
         <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="4,0" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -215,7 +215,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="10,4" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Style Selector="^:focus /template/ Border#PART_BorderElement">
@@ -241,7 +241,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="8,0" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
         <Style Selector="^:focus /template/ Border#PART_BorderElement">
@@ -261,7 +261,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="8,0" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="FontSize" Value="13" />
         <Style Selector="^:focus /template/ Border#PART_BorderElement">
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
@@ -275,7 +275,7 @@
     </Style>
 
     <Style Selector="ToggleSwitch">
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="MinHeight" Value="32" />
         <Setter Property="FontSize" Value="13" />
         <Style Selector="^:disabled">
             <Setter Property="Opacity" Value="0.6" />
@@ -295,7 +295,7 @@
 
     <Style Selector="ListBoxItem">
         <Setter Property="Padding" Value="0" />
-        <Setter Property="Margin" Value="4,2" />
+        <Setter Property="Margin" Value="3,2" />
         <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="MinHeight" Value="28" />
@@ -356,8 +356,8 @@
     <Style Selector="TabItem">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Medium" />
-        <Setter Property="Padding" Value="14,8" />
-        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="MinHeight" Value="34" />
         <Setter Property="Foreground" Value="{DynamicResource ContentSecondaryBrush}" />
         <Style Selector="^:selected">
             <Setter Property="Foreground" Value="{DynamicResource ContentPrimaryBrush}" />

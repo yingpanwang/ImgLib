@@ -11,6 +11,8 @@
     MinHeight="360"
     WindowStartupLocation="CenterOwner"
     CanResize="True"
+    Background="{DynamicResource SurfaceBaseBrush}"
+    TransparencyBackgroundFallback="{DynamicResource SurfaceBaseBrush}"
     x:DataType="vm:ExportDialogViewModel">
     <!--
         ════════════════════════════════════════════════════════════════════════
@@ -46,12 +48,15 @@
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="Auto,*,Auto">
-        <!-- ═══ 顶部标题栏 ═══ -->
+    <Grid RowDefinitions="Auto,*">
+        <shared:AcrylicTitleBar Grid.Row="0" />
+        <Grid Grid.Row="1" RowDefinitions="Auto,*,Auto">
+        <!-- ═══ 顶部标题栏（B4 5.8：chrome 中亚克力；缩略图内容区保持不透明）═══ -->
         <Border
             Grid.Row="0"
+            Classes="acrylic-medium"
+            CornerRadius="0"
             Padding="20,16,20,12"
-            Background="{DynamicResource SurfaceRaisedBrush}"
             BorderBrush="{DynamicResource BorderSubtleBrush}"
             BorderThickness="0,0,0,1">
             <DockPanel>
@@ -95,8 +100,8 @@
             </DockPanel>
         </Border>
 
-        <!-- ═══ 缩略图网格（虚拟化）+ 空状态叠层 ═══ -->
-        <Grid Grid.Row="1">
+        <!-- ═══ 缩略图网格（虚拟化）+ 空状态叠层（B4 5.8：内容层保持不透明 SurfaceRaised，绝不透明化）═══ -->
+        <Grid Grid.Row="1" Background="Transparent">
             <ScrollViewer Padding="12">
                 <ItemsRepeater ItemsSource="{Binding Items}">
                     <ItemsRepeater.Layout>
@@ -170,11 +175,12 @@
                 SecondaryText="请先在主界面打开包含图片的文件夹，再回到此处选择导出。" />
         </Grid>
 
-        <!-- ═══ 底部操作栏 ═══ -->
+        <!-- ═══ 底部操作栏（B4 5.8：chrome 中亚克力；按钮语义不变）═══ -->
         <Border
             Grid.Row="2"
+            Classes="acrylic-medium"
+            CornerRadius="0"
             Padding="20,12"
-            Background="{DynamicResource SurfaceRaisedBrush}"
             BorderBrush="{DynamicResource BorderSubtleBrush}"
             BorderThickness="0,1,0,0">
             <DockPanel>
@@ -202,5 +208,6 @@
                     Content="取消" />
             </DockPanel>
         </Border>
+        </Grid>
     </Grid>
 </Window>

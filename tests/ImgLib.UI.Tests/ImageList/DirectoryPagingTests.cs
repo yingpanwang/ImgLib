@@ -193,7 +193,7 @@ public sealed class DirectoryPagingTests
         try
         {
             using var stream = new MemoryStream();
-            bitmap.Save(stream);
+            bitmap.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             return false;
         }
         catch

@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 if ($PSVersionTable.PSEdition -ne 'Core') {
-    throw '请使用 pwsh 运行本脚本；Windows PowerShell 5.x 无法正确加载 .NET 8 项目。'
+    throw '请使用 pwsh 运行本脚本；Windows PowerShell 5.x 无法正确加载本项目。'
 }
 
 # Native AOT 的链接步骤需要 vswhere.exe 在 PATH 中定位 MSVC 工具链。
@@ -42,6 +42,10 @@ function Add-VswhereToPath {
 $repositoryRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $projectPath = Join-Path $repositoryRoot 'tests\ImgLib.AotSmoke\ImgLib.AotSmoke.csproj'
 
+# 复用脚本层 TFM 动态解析器：发布目录随“项目有效目标框架”变化，禁止硬编码具体版本。
+. (Join-Path (Join-Path $repositoryRoot 'scripts') '_common.ps1')
+$targetFramework = Get-TargetFramework -ProjectPath $projectPath -RepositoryRoot $repositoryRoot
+
 if ([string]::IsNullOrWhiteSpace($RuntimeIdentifier)) {
     if ($IsWindows) {
         $RuntimeIdentifier = 'win-x64'
@@ -54,7 +58,7 @@ if ([string]::IsNullOrWhiteSpace($RuntimeIdentifier)) {
     }
 }
 
-$publishDirectory = Join-Path $repositoryRoot "tests\ImgLib.AotSmoke\bin\$Configuration\net8.0\$RuntimeIdentifier\publish"
+$publishDirectory = Join-Path $repositoryRoot "tests\ImgLib.AotSmoke\bin\$Configuration\$targetFramework\$RuntimeIdentifier\publish"
 $executableName = if ($IsWindows) { 'ImgLib.AotSmoke.exe' } else { 'ImgLib.AotSmoke' }
 
 Write-Host "===== ImgLib AOT Smoke 执行器 =====" -ForegroundColor Cyan

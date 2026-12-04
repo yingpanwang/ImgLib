@@ -7,8 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MetadataExtractor" Version="2.8.1" />
-    <PackageReference Include="SkiaSharp" Version="3.119.0" />
+    <!-- 升级 Avalonia 12：SkiaSharp 对齐 Avalonia.Skia 12.2.1 官方依赖 3.119.4；MetadataExtractor 升 2.9.3。 -->
+    <PackageReference Include="MetadataExtractor" Version="2.9.3" />
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
   </ItemGroup>
 
   <ItemGroup>

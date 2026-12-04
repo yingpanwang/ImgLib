@@ -197,14 +197,25 @@ internal sealed class PlatformAccessibilityPreferences : IAccessibilityPreferenc
 /// 把可访问性偏好翻译为 <see cref="Application.Resources"/> 上的降级资源覆写，视图无需感知即可生效：
 /// · Reduce Motion：把 <c>MotionFast/Base/Slow</c> 置为 <see cref="TimeSpan.Zero"/>（仅保留即时/淡入）。
 /// · Reduce Transparency：把 <c>MaterialFunctional/MaterialOverlay</c> 覆写为不透明 <c>SurfaceOverlayBrush</c>。
-/// · High Contrast：B0 阶段仅读取状态，预留切换高对比度字典（design §2.2.7 的可选项）。
-/// 说明：以顶层 key 覆写合并字典中的默认令牌，禁用时移除覆写即可回落到 Metrics 默认值。
+/// · High Contrast：高对比时把亚克力表面降级为不透明并增强边框（见 <see cref="ApplyAcrylicDegradation"/>）。
+/// 说明：以顶层 key 覆写合并字典中的默认令牌，禁用时移除覆写即可回落到 Metrics/AcrylicTokens 默认值。
 /// </summary>
 internal static class AccessibilityResourceApplicator
 {
     private static readonly TimeSpan MotionFastDefault = TimeSpan.FromMilliseconds(120);
     private static readonly TimeSpan MotionBaseDefault = TimeSpan.FromMilliseconds(200);
     private static readonly TimeSpan MotionSlowDefault = TimeSpan.FromMilliseconds(300);
+
+    // 亚克力表面三档的默认键与对应“不透明回退”键（降级时一一覆写）。
+    private static readonly string[] AcrylicSurfaceKeys =
+    {
+        "AcrylicSurfaceStrongBrush", "AcrylicSurfaceMediumBrush", "AcrylicSurfaceWeakBrush"
+    };
+
+    private static readonly string[] AcrylicOpaqueKeys =
+    {
+        "AcrylicSurfaceStrongOpaqueBrush", "AcrylicSurfaceMediumOpaqueBrush", "AcrylicSurfaceWeakOpaqueBrush"
+    };
 
     /// <summary>按偏好一次性下发全部降级资源。</summary>
     internal static void Apply(IAccessibilityPreferences preferences, IResourceDictionary? resources, ThemeVariant? theme = null)
@@ -216,6 +227,8 @@ internal static class AccessibilityResourceApplicator
 
         ApplyReduceMotion(resources, preferences.ReduceMotion);
         ApplyReduceTransparency(resources, preferences.ReduceTransparency, theme);
+        // 亚克力降级挂接到同一入口，避免“首帧闪透明”，并保证新旧材质键同源覆写（design §2.4.7 / §2.4.8）。
+        ApplyAcrylicDegradation(resources, preferences.ReduceTransparency, preferences.HighContrast, theme);
     }
 
     /// <summary>Reduce Motion：开启时动效时长归零；关闭时恢复到 Metrics 默认时长。</summary>
@@ -240,6 +253,71 @@ internal static class AccessibilityResourceApplicator
         IBrush opaque = ResolveSurfaceOverlay(resources, theme);
         resources["MaterialFunctional"] = opaque;
         resources["MaterialOverlay"] = opaque;
+    }
+
+    /// <summary>
+    /// 亚克力降级：Reduce Transparency 或 High Contrast 为真时，把三档 <c>AcrylicSurface*Brush</c> 与
+    /// <c>AcrylicTintBrush</c> 顶层覆写为对应的不透明回退（*OpaqueBrush / SurfaceOverlay）；
+    /// High Contrast 额外把 <c>AcrylicBorderHighlightBrush</c> 覆写为 <c>BorderStrongBrush</c> 增强边界。
+    /// 关闭时移除覆写，回落到 AcrylicTokens 默认半透明值（design §2.4.7 / §2.4.8；spec §5.5.2–5.5.4）。
+    /// <para>
+    /// 新旧同源：与 <see cref="ApplyReduceTransparency"/> 一样走“顶层覆写、关闭即 Remove”，
+    /// 保证旧视图（Material*）与新视图（AcrylicSurface*）在 Reduce Transparency 下同时不透明，避免观感不一致。
+    /// macOS 三项偏好恒 false（本类不涉及平台读取），故 macOS 以 Blur→None / 不透明回退为主。
+    /// </para>
+    /// </summary>
+    internal static void ApplyAcrylicDegradation(
+        IResourceDictionary resources, bool reduceTransparency, bool highContrast, ThemeVariant? theme = null)
+    {
+        if (resources is null)
+        {
+            return;
+        }
+
+        bool degrade = reduceTransparency || highContrast;
+
+        if (!degrade)
+        {
+            // 移除顶层覆写：合并字典中的 AcrylicTokens 半透明默认值重新生效。
+            foreach (string key in AcrylicSurfaceKeys)
+            {
+                resources.Remove(key);
+            }
+
+            resources.Remove("AcrylicTintBrush");
+            resources.Remove("AcrylicBorderHighlightBrush");
+            return;
+        }
+
+        // 三档表面统一覆写为对应的不透明回退画刷。
+        for (int i = 0; i < AcrylicSurfaceKeys.Length; i++)
+        {
+            resources[AcrylicSurfaceKeys[i]] = ResolveBrush(resources, AcrylicOpaqueKeys[i], theme);
+        }
+
+        // tint 同步覆写为不透明 SurfaceOverlay（避免残留半透明 tint 造成“旧视图透明”观感）。
+        resources["AcrylicTintBrush"] = ResolveBrush(resources, "SurfaceOverlayBrush", theme);
+
+        // 高对比：增强 1px hairline 边界为 BorderStrong；Reduce Transparency 单独开启时恢复默认高光。
+        if (highContrast)
+        {
+            resources["AcrylicBorderHighlightBrush"] = ResolveBrush(resources, "BorderStrongBrush", theme);
+        }
+        else
+        {
+            resources.Remove("AcrylicBorderHighlightBrush");
+        }
+    }
+
+    /// <summary>按资源键与主题解析画刷；失败回退为不透明白（保证可读底线）。</summary>
+    private static IBrush ResolveBrush(IResourceDictionary resources, string key, ThemeVariant? theme)
+    {
+        if (resources.TryGetResource(key, theme, out object? value) && value is IBrush brush)
+        {
+            return brush;
+        }
+
+        return new SolidColorBrush(Colors.White);
     }
 
     private static IBrush ResolveSurfaceOverlay(IResourceDictionary resources, ThemeVariant? theme)

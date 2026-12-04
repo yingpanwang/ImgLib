@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using ImgLib.UI.Services.Acrylic;
 using ImgLib.UI.ViewModels;
 
 namespace ImgLib.UI.Views;
@@ -9,7 +10,9 @@ public partial class FolderPickerDialog : Window
 {
     public FolderPickerDialog()
     {
+        AcrylicWindowAttachment.ConfigurePlatformDecorations(this);
         InitializeComponent();
+        AcrylicWindowAttachment.Attach(this);
     }
 
     /// <summary>
@@ -63,7 +66,8 @@ public partial class FolderPickerDialog : Window
     /// <summary>
     /// TextBox 获得焦点 → 展开完整路径，方便用户编辑
     /// </summary>
-    private void OnTextBoxGotFocus(object? sender, GotFocusEventArgs e)
+    // 迁移点（Avalonia 12）：GotFocus/LostFocus 的事件参数由 GotFocusEventArgs 合并为 FocusChangedEventArgs。
+    private void OnTextBoxGotFocus(object? sender, FocusChangedEventArgs e)
     {
         if (DataContext is OpenFolderDialogViewModel vm)
         {

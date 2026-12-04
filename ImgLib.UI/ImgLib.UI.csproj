@@ -15,25 +15,21 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="11.3.0" />
-    <!-- ItemsRepeater 官方包最新 11.x 为 11.1.5，兼容本项目 Avalonia 11.3.0；12.x 会强制升级 Avalonia 主版本，故不使用。 -->
-    <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="11.1.5" />
-    <PackageReference Include="Avalonia.Desktop" Version="11.3.0" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.0" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.0" />
-    <!--Condition below is needed to remove Avalonia.Diagnostics package from build output in Release configuration.-->
-    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.0">
-      <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
-      <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <!-- 升级 Avalonia 12：ItemsRepeater 官方最新 12.0.0，依赖 Avalonia >= 12.0.0，与 12.2.1 兼容。 -->
+    <PackageReference Include="Avalonia.Controls.ItemsRepeater" Version="12.0.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <!-- Avalonia 12.x 已无 Avalonia.Diagnostics 包，且本仓库未调用 AttachDevTools，故移除（如后续需要可改用 AvaloniaUI.DiagnosticsSupport，仅 Debug）。 -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
-    <PackageReference Include="PanAndZoom" Version="11.3.0.5" />
+    <PackageReference Include="PanAndZoom" Version="12.2.0" />
     <!-- <PackageReference Include="ReactiveUI" Version="20.4.1" /> -->
     <PackageReference Include="System.Reactive" Version="6.0.1" />
-    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="11.3.0.12" />
-    <PackageReference Include="Xaml.Behaviors.Interactions" Version="11.3.0.12" />
-    <PackageReference Include="Xaml.Behaviors.Interactions.Events" Version="11.3.0.12" />
+    <PackageReference Include="Xaml.Behaviors.Avalonia" Version="12.2.0" />
+    <PackageReference Include="Xaml.Behaviors.Interactions" Version="12.2.0" />
+    <PackageReference Include="Xaml.Behaviors.Interactions.Events" Version="12.2.0" />
   </ItemGroup>
 
   <ItemGroup>

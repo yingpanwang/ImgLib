@@ -5,8 +5,8 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="using:ImgLib.UI.ViewModels"
-    d:DesignHeight="140"
-    d:DesignWidth="200"
+    d:DesignHeight="112"
+    d:DesignWidth="176"
     x:DataType="vm:HistogramViewModel"
     mc:Ignorable="d">
     <!--
@@ -27,25 +27,40 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- 图例：字号归入 Caption（10，≥10pt 下限）；R/G/B 文字使用数据通道色（数据可视化例外） -->
-        <StackPanel Orientation="Horizontal" Spacing="8" Grid.Row="0" Margin="0,0,0,4">
-            <StackPanel Orientation="Horizontal" Spacing="3">
-                <Border Width="12" Height="12" Background="#FF5252" CornerRadius="2"/>
-                <TextBlock Text="R" Classes="caption" Foreground="#FF5252" VerticalAlignment="Center"/>
+        <!-- 紧凑标题与 RGB 图例；通道色仅用于说明对应的数据序列。 -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,5">
+            <TextBlock Text="RGB"
+                       Classes="caption"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource ContentPrimaryBrush}"
+                       VerticalAlignment="Center" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="7">
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                    <Border Width="6" Height="6" Background="#FF5252" CornerRadius="3"/>
+                    <TextBlock Text="R" Classes="caption" Foreground="#FF5252" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                    <Border Width="6" Height="6" Background="#69F0AE" CornerRadius="3"/>
+                    <TextBlock Text="G" Classes="caption" Foreground="#69F0AE" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="3">
+                    <Border Width="6" Height="6" Background="#448AFF" CornerRadius="3"/>
+                    <TextBlock Text="B" Classes="caption" Foreground="#448AFF" VerticalAlignment="Center"/>
+                </StackPanel>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="3">
-                <Border Width="12" Height="12" Background="#69F0AE" CornerRadius="2"/>
-                <TextBlock Text="G" Classes="caption" Foreground="#69F0AE" VerticalAlignment="Center"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="3">
-                <Border Width="12" Height="12" Background="#448AFF" CornerRadius="2"/>
-                <TextBlock Text="B" Classes="caption" Foreground="#448AFF" VerticalAlignment="Center"/>
-            </StackPanel>
-        </StackPanel>
+        </Grid>
 
-        <!-- 直方图绘制区域 -->
+        <!-- 直方图绘制区域：弱网格作为参考，不争夺通道曲线注意力。 -->
         <Border Grid.Row="1" ClipToBounds="True">
             <Grid>
+                <Border Height="1"
+                        Background="{DynamicResource SeparatorBrush}"
+                        Opacity="0.6"
+                        VerticalAlignment="Center" />
+                <Border Height="1"
+                        Background="{DynamicResource SeparatorBrush}"
+                        Opacity="0.6"
+                        VerticalAlignment="Bottom" />
                 <!-- 加载指示：原白色旋转菱形改为标准 loading-state（矢量图标 + 文案）。
                      以居中的小尺寸浮块呈现（不整体拉伸），背景走 SurfaceOverlay 语义令牌（不透明回退）。 -->
                 <Border

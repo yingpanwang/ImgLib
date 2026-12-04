@@ -26,10 +26,11 @@
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
             <DataTemplate DataType="vm:ToastMessage">
-                <!-- 卡片：材质背景 + 令牌样式；Opacity 绑定保留关闭淡出动画 -->
+                <!-- 卡片：B4 5.6 接入强亚克力（acrylic-strong）；旧 MaterialFunctional 键保留为
+                     “未迁移/不支持”回退，Reduce Transparency 时由降级器覆写为不透明。
+                     图标/文字/signal 三重表达与 Opacity 关闭淡出均不变。 -->
                 <Border
-                    Classes="toast"
-                    Background="{DynamicResource MaterialFunctional}"
+                    Classes="toast acrylic-strong"
                     Opacity="{Binding Opacity}">
                     <Border.Transitions>
                         <Transitions>

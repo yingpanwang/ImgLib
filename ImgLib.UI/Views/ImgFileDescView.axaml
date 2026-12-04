@@ -16,7 +16,7 @@
     -->
     <Border
         Padding="16,12"
-        Background="{DynamicResource SurfaceRaisedBrush}"
+        Background="Transparent"
         BorderBrush="{DynamicResource BorderSubtleBrush}"
         BorderThickness="0,0,0,1"
         CornerRadius="0">

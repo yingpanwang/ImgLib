@@ -73,10 +73,10 @@ function Show-Help {
     Write-Host '  或使用薄包装：scripts/build-debug.ps1 / run-release.ps1 / run-aot.ps1 ...'
     Write-Host ''
     Write-Host '模式（-Mode）：' -ForegroundColor Green
-    Write-Host '  debug       常规 Debug 构建，产物 ImgLib.UI/bin/Debug/net8.0/'
-    Write-Host '  release     常规 Release 构建，产物 ImgLib.UI/bin/Release/net8.0/'
-    Write-Host '  aot         Native AOT 发布（11 项参数对齐 CI），产物 .../net8.0/<RID>/publish/'
-    Write-Host '  singlefile  框架依赖单文件发布（默认 SelfContained=false），产物 .../net8.0/<RID>/publish/'
+    Write-Host '  debug       常规 Debug 构建，产物 ImgLib.UI/bin/Debug/<TFM>/'
+    Write-Host '  release     常规 Release 构建，产物 ImgLib.UI/bin/Release/<TFM>/'
+    Write-Host '  aot         Native AOT 发布（11 项参数对齐 CI），产物 .../<TFM>/<RID>/publish/'
+    Write-Host '  singlefile  框架依赖单文件发布（默认 SelfContained=false），产物 .../<TFM>/<RID>/publish/'
     Write-Host ''
     Write-Host '意图（-Action）：' -ForegroundColor Green
     Write-Host '  build       仅构建/发布（默认）'
@@ -105,7 +105,7 @@ function Show-Help {
     Write-Host '  * 需要 pwsh 7+（PowerShell Core）；Windows PowerShell 5.x 不受支持。'
     Write-Host '  * RID 仅支持 win-x64 / osx-arm64（Linux 未验证/不支持）。'
     Write-Host '  * Native AOT 必须在目标平台本机构建：Windows 使用 MSVC(vswhere)，macOS 使用 Xcode/Clang；不支持跨平台 AOT。'
-    Write-Host '  * singlefile 默认框架依赖，目标机需安装 .NET 8 运行时；可用 -SelfContained 切换自包含。'
+    Write-Host '  * singlefile 默认框架依赖，目标机需安装匹配目标 TFM 的运行时；可用 -SelfContained 切换自包含。'
     Write-Host '  * ImgLib.UI 为桌面程序，运行需图形环境；无桌面环境时构建可成功但界面无法显示。'
     Write-Host ''
     Write-Host '退出码：0 成功/帮助；2 参数错误；3 前置校验失败；4 构建/发布失败；5 产物缺失/运行失败。' -ForegroundColor Green
@@ -124,11 +124,14 @@ function Get-UiPaths {
     $projectPath = [System.IO.Path]::Combine([string[]]@($repoRoot, 'ImgLib.UI', 'ImgLib.UI.csproj'))
     $executableName = if ($IsWindows) { 'ImgLib.UI.exe' } else { 'ImgLib.UI' }
 
+    # 动态解析项目有效目标框架（单一真源），产物路径随 TFM 变化，禁止硬编码具体版本。
+    $targetFramework = Get-TargetFramework -ProjectPath $projectPath -RepositoryRoot $repoRoot
+
     if ($Mode -eq 'aot' -or $Mode -eq 'singlefile') {
-        $outputDir = [System.IO.Path]::Combine([string[]]@($repoRoot, 'ImgLib.UI', 'bin', $Configuration, 'net8.0', $RuntimeIdentifier, 'publish'))
+        $outputDir = [System.IO.Path]::Combine([string[]]@($repoRoot, 'ImgLib.UI', 'bin', $Configuration, $targetFramework, $RuntimeIdentifier, 'publish'))
     }
     else {
-        $outputDir = [System.IO.Path]::Combine([string[]]@($repoRoot, 'ImgLib.UI', 'bin', $Configuration, 'net8.0'))
+        $outputDir = [System.IO.Path]::Combine([string[]]@($repoRoot, 'ImgLib.UI', 'bin', $Configuration, $targetFramework))
     }
 
     return [pscustomobject]@{
@@ -253,10 +256,10 @@ function Invoke-SingleFileMode {
     }
 
     if ($SelfContained) {
-        Write-Info '自包含单文件：目标机无需预装 .NET 8 运行时。'
+        Write-Info '自包含单文件：目标机无需预装 .NET 运行时。'
     }
     else {
-        Write-Info '框架依赖单文件：目标机需安装 .NET 8 运行时（可用 -SelfContained 切换）。'
+        Write-Info '框架依赖单文件：目标机需安装匹配目标 TFM 的运行时（可用 -SelfContained 切换）。'
     }
     Write-Info "产物路径：$($Paths.ExecutablePath)"
 }

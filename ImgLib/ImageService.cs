@@ -256,8 +256,20 @@ public sealed partial class ImageService
                 };
 
                 // 垂直位置
-                float blockCenterY = watermarkAreaTop + watermarkAreaHeight * (1 - item.VerticalPosition);
-                float blockTop = blockCenterY - totalBlockHeight / 2f;
+                float positioningAreaTop = watermarkAreaTop;
+                float positioningAreaHeight = watermarkAreaHeight;
+                if (positioningAreaHeight < totalBlockHeight + 20)
+                {
+                    positioningAreaTop = 0;
+                    positioningAreaHeight = height;
+                }
+
+                float verticalInset = Math.Min(10f,
+                    Math.Max(0f, (positioningAreaHeight - totalBlockHeight) / 2f));
+                float availableTravel = Math.Max(0f,
+                    positioningAreaHeight - totalBlockHeight - verticalInset * 2f);
+                float normalizedPosition = Math.Clamp(item.VerticalPosition, 0f, 1f);
+                float blockTop = positioningAreaTop + verticalInset + availableTravel * (1f - normalizedPosition);
                 float firstLineBaselineY = blockTop + ascentAbove;
 
                 // 水平对齐

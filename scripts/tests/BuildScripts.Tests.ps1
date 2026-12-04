@@ -32,6 +32,12 @@ $script:BuildScript = Join-Path $script:ScriptsDir 'build.ps1'
 $script:PwshPath = (Get-Command pwsh -ErrorAction Stop).Source
 $script:ExeName = if ($IsWindows) { 'ImgLib.UI.exe' } else { 'ImgLib.UI' }
 
+# 动态解析项目有效目标框架（与 build.ps1 共用同一真源 Get-TargetFramework），
+# 使断言路径不再硬编码具体 TFM；TFM 变化时测试自动跟随。
+$script:RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $script:ScriptsDir '..'))
+. (Join-Path $script:ScriptsDir '_common.ps1')
+$script:TargetFramework = Get-TargetFramework -ProjectPath (Join-Path $script:RepoRoot 'ImgLib.UI\ImgLib.UI.csproj') -RepositoryRoot $script:RepoRoot
+
 # RID 基线：Windows→win-x64，macOS→osx-arm64；其它平台仅跳过 RID 相关用例。
 $script:ExpectedRid = if ($IsWindows) { 'win-x64' } elseif ($IsMacOS) { 'osx-arm64' } else { $null }
 $script:OppositeRid = if ($IsWindows) { 'osx-arm64' } elseif ($IsMacOS) { 'win-x64' } else { $null }
@@ -42,10 +48,10 @@ function Join-Parts {
     return [System.IO.Path]::Combine($Parts)
 }
 
-$script:DebugExeTail = Join-Parts -Parts @('ImgLib.UI', 'bin', 'Debug', 'net8.0', $script:ExeName)
-$script:ReleaseExeTail = Join-Parts -Parts @('ImgLib.UI', 'bin', 'Release', 'net8.0', $script:ExeName)
+$script:DebugExeTail = Join-Parts -Parts @('ImgLib.UI', 'bin', 'Debug', $script:TargetFramework, $script:ExeName)
+$script:ReleaseExeTail = Join-Parts -Parts @('ImgLib.UI', 'bin', 'Release', $script:TargetFramework, $script:ExeName)
 $script:AotPublishTail = if ($script:ExpectedRid) {
-    Join-Parts -Parts @('ImgLib.UI', 'bin', 'Release', 'net8.0', $script:ExpectedRid, 'publish', $script:ExeName)
+    Join-Parts -Parts @('ImgLib.UI', 'bin', 'Release', $script:TargetFramework, $script:ExpectedRid, 'publish', $script:ExeName)
 } else { $null }
 
 # AOT 11 项发布参数（与 .github/workflows/build.yml:223-240 逐项对齐）。
@@ -391,6 +397,36 @@ Test-Case '薄包装 run-release 透传 --clean 到 release/run' {
     Assert-Equal 0 $result.ExitCode 'run-release --clean -WhatIf 退出码'
     Assert-Contains $result.Output '模式：release，动作：run' '包装未固定 release/run'
     Assert-Order $result.Output 'dotnet clean' 'dotnet build' '包装 --clean 未先于 build'
+}
+
+# =============================================================================
+# 任务 2.3：脚本/CI 目标框架无残留检查
+# =============================================================================
+
+Test-Case '仓库脚本/CI 不得残留旧目标框架' {
+    # 通过字符拼接构造旧 TFM，避免断言字符串自身被扫描命中而误报。
+    $legacyTfm = 'net' + '8.0'
+    $scanRoots = @(
+        (Join-Path $script:RepoRoot 'scripts'),
+        (Join-Path $script:RepoRoot 'tests\Scripts'),
+        (Join-Path $script:RepoRoot '.github')
+    )
+    $extensions = @('.ps1', '.psm1', '.cmd', '.sh', '.yml', '.yaml')
+    $offenders = New-Object 'System.Collections.Generic.List[string]'
+    foreach ($root in $scanRoots) {
+        if (-not (Test-Path -LiteralPath $root -PathType Container)) { continue }
+        $files = Get-ChildItem -LiteralPath $root -Recurse -File -ErrorAction SilentlyContinue
+        foreach ($file in $files) {
+            if ($extensions -notcontains $file.Extension.ToLowerInvariant()) { continue }
+            $relative = [System.IO.Path]::GetRelativePath($script:RepoRoot, $file.FullName)
+            if ($relative -match '[\\/](bin|obj)[\\/]') { continue }
+            $content = [System.IO.File]::ReadAllText($file.FullName)
+            if ($content.IndexOf($legacyTfm, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                $offenders.Add($relative)
+            }
+        }
+    }
+    Assert-True ($offenders.Count -eq 0) ("以下脚本/CI 仍残留旧目标框架 [$legacyTfm]：" + ($offenders -join '，'))
 }
 
 # =============================================================================

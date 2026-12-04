@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using ImgLib.UI.Services.Acrylic;
 
 namespace ImgLib.UI.Views;
 
@@ -11,7 +12,9 @@ public partial class SettingsWindow : Window
 
     public SettingsWindow()
     {
+        AcrylicWindowAttachment.ConfigurePlatformDecorations(this);
         InitializeComponent();
+        AcrylicWindowAttachment.Attach(this);
     }
 
     /// <summary>

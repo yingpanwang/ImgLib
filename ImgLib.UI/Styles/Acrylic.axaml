@@ -1,0 +1,51 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--
+        ════════════════════════════════════════════════════════════════════════
+        亚克力样式类（Acrylic）— acrylic-strong / acrylic-medium / acrylic-weak
+        ────────────────────────────────────────────────────────────────────────
+        依据：spec §5.3 / §5.4 / §6.1 / §6.2；design §2.4.4.A / §2.4.6 / §2.4.8；tasks.md 4.7。
+        使用：视图只引用样式类（Classes="acrylic-medium"），禁止内联裸色/裸不透明度。
+        三档：
+          · acrylic-strong：强（Toast/进度卡/对话框工具区），真实 Backdrop + 强模糊(24px) + ShadowOverlay；
+          · acrylic-medium：中（菜单/工具栏/侧边栏），真实 Backdrop + 弱模糊(12px) + ShadowOverlay；
+          · acrylic-weak  ：弱（列表背景层），仅轻量半透明 tint，**不设 BackdropEffect** + ShadowRaised。
+        三层等价说明：对单层 Border 施加 BackdropEffect 时，渲染顺序为
+          “窗口后方内容(被模糊) → Background(tint 层) → 子内容(内容层)”，
+          与“透明 Backdrop 层 / tint 层 / 内容层”三层结构等价（tint 半透明，不遮挡模糊）。
+        资源所有权：颜色/圆角/阴影/模糊半径全部引用令牌（AcrylicTokens/Metrics），此处不出现裸值。
+        ════════════════════════════════════════════════════════════════════════
+    -->
+
+    <!-- ───────── 强档：真实 Backdrop + 强模糊 ───────── -->
+    <Style Selector="Border.acrylic-strong">
+        <Setter Property="Background" Value="{DynamicResource AcrylicSurfaceStrongBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AcrylicBorderHighlightBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusOverlay}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowOverlay}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="BackdropEffect" Value="{DynamicResource AcrylicBlurStrongEffect}" />
+    </Style>
+
+    <!-- ───────── 中档：真实 Backdrop + 弱模糊（更克制）───────── -->
+    <Style Selector="Border.acrylic-medium">
+        <Setter Property="Background" Value="{DynamicResource AcrylicSurfaceMediumBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AcrylicBorderHighlightBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusPanel}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowOverlay}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="BackdropEffect" Value="{DynamicResource AcrylicBlurWeakEffect}" />
+    </Style>
+
+    <!-- ───────── 弱档：仅轻量半透明 tint，不设 BackdropEffect（内容清晰优先）───────── -->
+    <Style Selector="Border.acrylic-weak">
+        <Setter Property="Background" Value="{DynamicResource AcrylicSurfaceWeakBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AcrylicBorderHighlightBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{DynamicResource RadiusCard}" />
+        <Setter Property="BoxShadow" Value="{DynamicResource ShadowRaised}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+</Styles>

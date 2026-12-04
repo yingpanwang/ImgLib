@@ -19,6 +19,8 @@
                 <ResourceInclude Source="avares://ImgLib.UI/Themes/ColorTokens.axaml" />
                 <ResourceInclude Source="avares://ImgLib.UI/Themes/Metrics.axaml" />
                 <ResourceInclude Source="avares://ImgLib.UI/Themes/Icons.axaml" />
+                <!-- 亚克力材质令牌（B3）：acrylic.* 三态令牌（Light/Dark/降级），供样式类与降级器引用。 -->
+                <ResourceInclude Source="avares://ImgLib.UI/Themes/AcrylicTokens.axaml" />
                 <!-- 旧键兼容别名（扁平资源）：StaticResource 无法解析 ThemeDictionaries，故单列扁平别名保证
                      未迁移视图仍可解析；后续批次迁移后逐键删除并最终移除本文件。 -->
                 <ResourceInclude Source="avares://ImgLib.UI/Themes/LegacyAliases.axaml" />
@@ -38,6 +40,10 @@
              说明：迁移后 App.axaml 不再保留控件内联样式块；旧资源键（SidebarBg/TextPrimary…）
                    仍由 Themes/LegacyAliases.axaml 提供别名，保证未迁移视图不回归。 -->
         <StyleInclude Source="avares://ImgLib.UI/Styles/Controls.axaml" />
+
+        <!-- 亚克力样式类（B3）：acrylic-strong/medium/weak，引用 acrylic.* 令牌与 Radius*/Shadow*，
+             置于 Controls 之后使其样式类可叠加生效；视图只需 Classes 引用，不写裸值。 -->
+        <StyleInclude Source="avares://ImgLib.UI/Styles/Acrylic.axaml" />
 
         <!-- 统一焦点环（B1 任务 3.6）：置于 Controls 之后，确保 FocusAdorner 覆盖控件默认焦点视觉。 -->
         <StyleInclude Source="avares://ImgLib.UI/Styles/Focus.axaml" />
